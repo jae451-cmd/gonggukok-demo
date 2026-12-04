@@ -1108,7 +1108,7 @@ function showTab(name) {
   $('searchBtn').hidden = false;
   $('recentBtn').hidden = false; $('alertsBtn').hidden = false;
   ({
-    home: renderHome, agenda: renderAgenda, likes: renderLikes, more: renderMore,
+    home: renderHome, agenda: renderAgenda, likes: renderLikes, more: renderMore, koktalk: () => window.renderKoktalk(),
     search: renderSearch, report: renderReport, supplies: renderSupplies, feeding: renderFeeding,
     tools: renderTools, night: renderNight, firstaid: renderFirstAid, weekend: renderWeekend, care: renderCare
   })[name]();
