@@ -722,5 +722,264 @@ button:active,.btn:active,.act-go:active,.agenda__row:active,.tool-tile:active,.
 /* ---------- 동작 줄이기: 모든 모션·변형 끄기 ---------- */
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  button:active,.btn:active,.act-go:active,.agenda__row:active,.tool-tile:active,.summary-tile:active,.aid-tile:active,.ing-tile:active,.story-item:active,.region-chip:active,.daily-chip:active,.suggest-chip:active,.ratio-chip:active,.stage-stop:active{transform:none!important}
+  button:active,.btn:active,.act-go:active,.agenda__row:active,.tool-tile:active,.summary-tile:active,.aid-tile:active,.ing-tile:active,.story-item:active,.region-chip:active,.daily-chip:active,.suggest-chip:active,.ratio-chip:active,.stage-stop:active,.hero-seg:active,.kok-like:active{transform:none!important}
 }
+
+/* ==========================================================================
+   8차 디자인 시스템: 공구가 주인공인 홈 · 그림으로 보이는 최저가 · 개성 있는 "콕 찜"
+   ========================================================================== */
+.top__in{height:52px}
+.top #searchBtn{display:grid!important}
+.top #searchBtn[hidden]{display:none!important}
+.avatar--sm{width:42px;height:42px;font-size:18px}
+
+/* 1. 콤팩트 아침 카드 ("오늘의 콕") — 첫 화면에 공구 사진이 보이게 */
+.hello{margin:6px 0 8px}
+.morning-card--compact{padding:8px 12px 8px;border-radius:18px}
+.morning-card--compact .morning-card__top{margin-bottom:0;min-height:30px}
+.morning-card--compact .morning-card__hello{font-size:13px}
+.morning-card--compact .band-control summary{min-height:44px;margin:-8px 0;padding:0 2px}
+.morning-card--compact .baby-hero__btn{min-height:46px;gap:10px;padding:1px 0}
+.morning-card--compact #ageTitle{font-size:19px;line-height:1.2}
+.morning-card--compact .baby-hero__meta{font-size:12px;line-height:1.35}
+.morning-card--compact .baby-hero__edit{font-size:11px;padding:4px 8px}
+.daily-check--inline{margin-top:6px;padding-top:6px;border-top:1px solid var(--c-line)}
+.daily-check__rail{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding:1px 0}
+.daily-check__rail::-webkit-scrollbar{display:none}
+.daily-check--inline .daily-check__label{flex:none;font-size:12px;font-weight:700;color:var(--c-muted);white-space:nowrap}
+.daily-check--inline .daily-check__streak{flex:none;white-space:nowrap;font-size:11px;padding:3px 8px}
+.daily-check--inline .daily-check__list{display:flex;flex-wrap:nowrap;gap:6px;flex:none}
+.daily-check--inline .daily-chip{flex:none;min-height:44px;padding:6px 10px;font-size:12.5px;white-space:nowrap}
+
+/* 섹션 제목 키우기 + 넉넉한 섹션 여백 */
+.home-section{margin-top:28px}
+.home-hero-section{margin-top:6px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;min-height:44px}
+.sec-head__title{display:flex;align-items:center;gap:7px;min-width:0}
+.sec-head h2{font:400 22px/1.25 var(--font-head);color:var(--c-ink);margin:0;letter-spacing:-.02em}
+.sec-badge{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:var(--c-tint);color:var(--c-main);font:800 12px/1 var(--font-body);font-variant-numeric:tabular-nums;flex:none}
+.sec-more{flex:none;display:inline-flex;align-items:center;justify-content:flex-end;min-height:44px;min-width:44px;padding:6px 2px;border:0;background:none;color:var(--c-muted);font:700 13px/1 var(--font-body);white-space:nowrap}
+.sec-more:hover{color:var(--c-ink)}
+
+/* 세그먼트 칩: 오늘 열림 / 마감 임박 / 곧 열려요 */
+.hero-segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.hero-seg{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:8px 6px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-card);color:var(--c-muted);font:700 13px/1.2 var(--font-body);white-space:nowrap;box-shadow:0 1px 2px rgba(47,42,38,.04);transition:background-color .14s,color .14s,border-color .14s,transform var(--motion-press) var(--ease-out)}
+.hero-seg__n{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;opacity:.75}
+.hero-seg[aria-pressed="true"]{background:var(--c-ink);border-color:var(--c-ink);color:var(--c-card);box-shadow:0 2px 8px rgba(47,42,38,.14)}
+.hero-seg[aria-pressed="true"] .hero-seg__n{color:var(--c-point);opacity:1}
+
+/* 오늘의 공구 대표 큰 사진 카드 가로 넘김 (다음 카드 살짝 보임) */
+.hero-deals.mini-deals{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}
+.hero-deals.mini-deals::-webkit-scrollbar{display:none}
+.hero-deals.mini-deals>.hero-deal{flex:0 0 88%;scroll-snap-align:start;padding:0;overflow:hidden;border:1px solid var(--c-line);border-radius:20px;background:var(--c-card);box-shadow:var(--shadow-card);display:flex;flex-direction:column}
+.hero-deals .hero-deal__photo{aspect-ratio:16/9;border-radius:0;overflow:hidden;position:relative;background:var(--c-soft)}
+.hero-deals .hero-deal__photo .product-photo{aspect-ratio:16/9;width:100%;height:100%;object-fit:cover}
+.hero-deal__photo .photo-status{left:10px;top:10px;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:800;letter-spacing:-.01em;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.hero-deal__photo .photo-caption{left:10px;bottom:8px;font-size:10.5px;padding:2px 6px;border-radius:5px;background:rgba(255,253,250,.88)}
+
+/* 살아 있는 카운트다운 */
+.live-countdown{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:rgba(47,42,38,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#FFFDFB;font:700 12px/1.25 var(--font-body);font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.hero-deal__photo .live-countdown{position:absolute;right:10px;bottom:8px;z-index:2;pointer-events:none}
+.live-countdown__dot{width:6px;height:6px;border-radius:50%;background:#FF7A59;flex:none;animation:live-pulse 1.4s ease-in-out infinite}
+.live-countdown--open .live-countdown__dot{background:#FFE27A}
+@keyframes live-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.detail-timer-row{margin:4px 0 6px}
+.detail-timer-row .live-countdown{background:var(--c-ink);color:var(--c-card)}
+
+.hero-deal__body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.hero-deal__body .photo-meta-row{margin:0;gap:6px}
+.hero-deal__cat{font-size:11px;font-weight:700;color:var(--c-muted);background:var(--c-soft);padding:2px 7px;border-radius:6px}
+.hero-deal__name{min-height:44px;display:flex;align-items:center}
+.hero-deal__name h3{font:700 17px/1.35 var(--font-body);margin:0;color:var(--c-ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hero-deal__body .opening-copy{margin:0;font-size:13px;font-weight:700;color:var(--c-main)}
+.hero-deal__actions.actions{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-top:auto;padding-top:2px}
+.hero-deal__actions .act-cal{min-height:46px;padding:0 13px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-foundation);color:var(--c-ink);text-decoration:none;font-weight:700;font-size:13px;justify-content:center}
+.hero-deal__actions .act-go{min-height:46px;border-radius:12px;font-size:14px;font-weight:700;padding:8px 10px}
+.hero-deal__actions .act-notify{grid-column:1/-1}
+.hero-deal__body .cal-menu{margin-top:4px}
+
+.hero-empty{width:100%;padding:24px 16px;border:1px dashed var(--c-line);border-radius:18px;background:var(--c-card);text-align:center}
+.hero-empty p{margin:0 0 12px;font-size:14px;color:var(--c-muted)}
+.hero-empty__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.hero-empty__btn{min-height:44px;padding:8px 14px;border-radius:12px;border:0;background:var(--c-ink);color:var(--c-card);font:700 13px/1.2 var(--font-body)}
+.hero-empty__btn--ghost{background:var(--c-foundation);color:var(--c-ink);border:1px solid var(--c-line)}
+
+/* 2. 그림으로 보이는 최저가 비교 블록 */
+.price-compare{padding:11px 12px 10px;border-radius:14px;background:var(--c-foundation);border:1px solid var(--c-line);display:grid;gap:7px}
+.price-compare--cheaper{background:#FFF8F4;border-color:#F2D7CC}
+.price-compare--neutral{background:var(--c-foundation);border-color:var(--c-line)}
+.price-compare--none{padding:10px 12px;background:var(--c-foundation);border-color:var(--c-line)}
+.pc__head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pc__title{font-size:11.5px;font-weight:700;color:var(--c-muted)}
+.pc__chip{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font:800 12px/1.25 var(--font-body);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pc__chip--strong{background:#FFE2D7;color:var(--c-main)}
+.pc__chip--soft{background:var(--c-soft);color:var(--c-ink)}
+.pc__chip--neutral{background:var(--c-soft);color:var(--c-ink);font-weight:700;white-space:normal;border-radius:8px;padding:4px 9px}
+.pc__grid{display:grid;grid-template-columns:minmax(0,1fr) auto 60px;align-items:center;gap:5px 7px}
+.pc__label{font-size:11.5px;font-weight:600;color:var(--c-muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc__label--deal{color:var(--c-ink);font-weight:700}
+.pc__price{font-size:13px;font-weight:600;color:var(--c-muted);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pc__price--deal{font-size:15px;font-weight:800;color:var(--c-ink)}
+.pc__track{display:block;height:8px;border-radius:999px;background:rgba(47,42,38,.09);overflow:hidden}
+.pc__bar{display:block;height:100%;border-radius:999px}
+.pc__bar--deal{background:var(--c-brand)}
+.pc__bar--low{background:#B5ACA0}
+.pc__bar--neutral{background:#786E65}
+.pc__foot{display:block;font-size:11px;line-height:1.4;color:var(--c-muted)}
+.pc__none-row{display:flex;align-items:baseline;gap:8px}
+.pc__none-tag{margin-left:auto;font-size:12px;font-weight:600;color:var(--c-muted)}
+
+/* 상세 시트용 큰 비교 블록 */
+.price-compare--lg{padding:14px 15px 12px;border-radius:16px;gap:9px;margin:4px 0 6px}
+.price-compare--lg .pc__title{font-size:12.5px}
+.price-compare--lg .pc__chip{font-size:13px;padding:4px 10px}
+.price-compare--lg .pc__grid{grid-template-columns:minmax(0,1fr) auto 74px;gap:7px 9px}
+.price-compare--lg .pc__label{font-size:12.5px}
+.price-compare--lg .pc__price{font-size:14px}
+.price-compare--lg .pc__price--deal{font-size:18px}
+.price-compare--lg .pc__track{height:10px}
+.price-compare--lg .pc__foot{font-size:12px}
+
+/* 작은 카드(가로 목록·순위·2열 그리드) 축약형 비교 */
+.pc-mini{display:grid;gap:3px;margin:3px 0 5px;min-width:0}
+.pc-mini__top{display:flex;align-items:center;gap:6px;min-width:0}
+.pc-mini__chip{display:inline-flex;align-items:center;padding:2px 6px;border-radius:6px;font:800 11px/1.3 var(--font-body);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.pc-mini__chip--strong{background:#FFE2D7;color:var(--c-main)}
+.pc-mini__chip--soft{background:var(--c-soft);color:var(--c-ink)}
+.pc-mini__chip--neutral{background:var(--c-soft);color:var(--c-ink);font-weight:700;white-space:normal;font-size:11px;line-height:1.35}
+.pc-mini__track{flex:1;min-width:24px;height:6px;border-radius:999px;background:#D9D1C7;overflow:hidden}
+.pc-mini__fill{display:block;height:100%;border-radius:999px;background:var(--c-brand)}
+.pc-mini__meta{font-size:11px;line-height:1.35;color:var(--c-muted);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-mini__none{font-size:11.5px;color:var(--c-muted)}
+
+/* 최저가보다 많이 싼 공구 순위 (1·2·3) */
+.rank-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rank-item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 10px 10px 12px;border:1px solid var(--c-line);border-radius:18px;background:var(--c-card);box-shadow:var(--shadow-card)}
+.rank-num{font:400 26px/1 var(--font-head);text-align:center;font-variant-numeric:tabular-nums;color:var(--c-muted)}
+.rank-num--1{color:var(--c-main);font-size:30px}
+.rank-num--2{color:var(--c-ink)}
+.rank-item__main{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;gap:10px;min-width:0;padding:0;border:0;background:none;text-align:left;color:var(--c-ink);min-height:68px}
+.rank-item__thumb{aspect-ratio:1;border-radius:12px;width:68px;height:68px;flex:none}
+.rank-item__thumb .product-photo{aspect-ratio:1}
+.rank-item__thumb .photo-status{left:3px;top:3px;padding:1px 4px;font-size:9.5px;border-radius:5px}
+.rank-item__copy{display:grid;gap:2px;min-width:0}
+.rank-item__meta{display:flex;align-items:center;gap:4px;min-width:0}
+.rank-item__meta .tag--ad{margin:0;font-size:10px;padding:1px 4px}
+.rank-item__title{font:700 14.5px/1.35 var(--font-body);color:var(--c-ink);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.rank-item__price{font:800 15px/1.25 var(--font-body);font-variant-numeric:tabular-nums;color:var(--c-ink)}
+.rank-item__like .kok-like{position:static;margin:0;background:var(--c-foundation);border:1px solid var(--c-line);box-shadow:none}
+
+/* 홈 하위 섹션 정리 */
+.home-cat-section .persistent-search{margin:12px 0 4px}
+.home-summary-section .morning-tip{margin:0 0 12px}
+.home-summary-section .summary-grid.summary-tiles{margin-bottom:4px}
+
+/* 3. 개성 있는 찜 = "콕 찜" (점 달린 SVG 하트 · 반투명 원 · 톡 + 점 퍼짐) */
+.like.kok-like::before{content:none!important;display:none!important}
+.kok-like{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid rgba(47,42,38,.1);border-radius:50%;background:rgba(255,253,250,.76);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:0;overflow:visible;color:var(--c-ink);box-shadow:0 2px 10px rgba(47,42,38,.14);transition:background-color .16s var(--ease-out),border-color .16s var(--ease-out),transform var(--motion-press) var(--ease-out)}
+.photo-wrap>.kok-like{position:absolute;top:8px;right:8px;margin:0;z-index:3}
+.photo-row .photo-wrap>.kok-like{top:auto;bottom:2px;right:2px}
+.deal__head .kok-like,.story-foot .kok-like{background:var(--c-foundation);border:1px solid var(--c-line);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;margin:0}
+.kok-like[aria-pressed="true"]{background:rgba(255,253,250,.94);border-color:rgba(255,122,89,.4)}
+.deal__head .kok-like[aria-pressed="true"],.story-foot .kok-like[aria-pressed="true"],.rank-item__like .kok-like[aria-pressed="true"]{background:#FFF2EC;border-color:#F2C5B6}
+
+.kok-heart{width:24px;height:24px;display:block;overflow:visible}
+.kok-heart__shape{fill:none;stroke:#2F2A26;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;transition:fill .16s var(--ease-out),stroke .16s var(--ease-out)}
+.kok-heart__dot{fill:none;stroke:#2F2A26;stroke-width:1.9;transition:fill .16s var(--ease-out),stroke .16s var(--ease-out)}
+.kok-like[aria-pressed="true"] .kok-heart__shape{fill:#FF7A59;stroke:#C9452B}
+.kok-like[aria-pressed="true"] .kok-heart__dot{fill:#FFE27A;stroke:#C9452B;stroke-width:1.5}
+
+.kok-like.is-bursting .kok-heart{animation:kok-heartbeat 380ms cubic-bezier(.22,1.28,.36,1) forwards}
+@keyframes kok-heartbeat{0%{transform:scale(1)}28%{transform:scale(1.28)}54%{transform:scale(.92)}78%{transform:scale(1.1)}100%{transform:scale(1)}}
+.kok-sparks{position:absolute;inset:0;pointer-events:none}
+.kok-sparks i{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;opacity:0;transform:translate(0,0) scale(0)}
+.kok-sparks i:nth-child(1){--tx:0px;--ty:-20px;background:#FF7A59}
+.kok-sparks i:nth-child(2){--tx:17px;--ty:-11px;background:#FFE27A}
+.kok-sparks i:nth-child(3){--tx:17px;--ty:10px;background:#C9452B}
+.kok-sparks i:nth-child(4){--tx:0px;--ty:19px;background:#FF7A59}
+.kok-sparks i:nth-child(5){--tx:-17px;--ty:10px;background:#FFE27A}
+.kok-sparks i:nth-child(6){--tx:-17px;--ty:-11px;background:#C9452B}
+.kok-like.is-bursting .kok-sparks i{animation:kok-spark-burst 380ms cubic-bezier(.16,1,.3,1) forwards}
+@keyframes kok-spark-burst{0%{opacity:0;transform:translate(0,0) scale(.3)}26%{opacity:1;transform:translate(calc(var(--tx) * .55),calc(var(--ty) * .55)) scale(1.15)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.15)}}
+
+/* 찜 탭 아이콘·빈 화면·일정 하트 통일 */
+.icon--kok{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.icon--kok .icon--kok-dot{fill:none;stroke:currentColor;stroke-width:1.8}
+.tabbar button[aria-current="page"][data-tab="likes"] .icon--kok path{fill:var(--c-brand);stroke:var(--c-main)}
+.tabbar button[aria-current="page"][data-tab="likes"] .icon--kok .icon--kok-dot{fill:var(--c-point);stroke:var(--c-main);stroke-width:1.5}
+.summary-tile--likes .icon--kok path{fill:var(--c-brand);stroke:var(--c-main)}
+.summary-tile--likes .icon--kok .icon--kok-dot{fill:var(--c-point);stroke:var(--c-main);stroke-width:1.5}
+.kok-heart--xs{width:18px;height:18px}
+.kok-heart--xs .kok-heart__shape{fill:#FF7A59;stroke:#C9452B;stroke-width:1.7}
+.kok-heart--xs .kok-heart__dot{fill:#FFE27A;stroke:#C9452B;stroke-width:1.4}
+.empty--likes{display:flex;flex-direction:column;align-items:center;gap:10px;padding:36px 20px!important}
+#likeList .empty--likes::before{content:none!important;display:none!important}
+.empty--likes p{margin:0}
+.empty-kok-mark{width:54px;height:54px;border-radius:50%;background:var(--c-card);border:1px solid var(--c-line);display:grid;place-items:center;box-shadow:var(--shadow-card)}
+.kok-heart--empty{width:30px;height:30px}
+.kok-heart--empty .kok-heart__shape{fill:#FFE4DA;stroke:#C9452B;stroke-width:1.9}
+.kok-heart--empty .kok-heart__dot{fill:#FFE27A;stroke:#C9452B;stroke-width:1.5}
+
+/* 스토리 뷰어 안 비교 블록 간격 */
+.story-body .price-compare{margin-top:8px}
+
+/* 8차 다크 모드 */
+@media(prefers-color-scheme:dark){
+  .sec-badge{background:#493027;color:#FFA48D}
+  .hero-seg{background:var(--c-card);border-color:var(--c-line);color:var(--c-muted);box-shadow:none}
+  .hero-seg[aria-pressed="true"]{background:#F8EDDF;border-color:#F8EDDF;color:#1C1917;box-shadow:none}
+  .hero-seg[aria-pressed="true"] .hero-seg__n{color:#AB3925}
+  .hero-deal__photo .photo-caption{background:rgba(28,25,23,.82);color:#F8EDDF}
+  .live-countdown{background:rgba(28,25,23,.88);color:#F8EDDF}
+  .detail-timer-row .live-countdown{background:#352E29;color:#F8EDDF}
+  .price-compare{background:#231F1C;border-color:var(--c-line)}
+  .price-compare--cheaper{background:#32241F;border-color:#5A3A30}
+  .pc__chip--strong,.pc-mini__chip--strong{background:#4E2E24;color:#FFA48D}
+  .pc__chip--soft,.pc__chip--neutral,.pc-mini__chip--soft,.pc-mini__chip--neutral{background:#3B332D;color:#F8EDDF}
+  .pc__track{background:rgba(248,237,223,.12)}
+  .pc__bar--deal,.pc-mini__fill{background:#FF8A6B}
+  .pc__bar--low{background:#7A6E63}
+  .pc__bar--neutral{background:#A39689}
+  .pc-mini__track{background:#463D36}
+  .rank-num--1{color:#FFA48D}
+  .rank-num--2{color:#F8EDDF}
+  .kok-like,.photo-wrap>.like.kok-like{background:rgba(28,25,23,.76);border-color:rgba(248,237,223,.24);box-shadow:none}
+  .kok-like .kok-heart__shape,.kok-like .kok-heart__dot{stroke:#F8EDDF}
+  .kok-like[aria-pressed="true"],.photo-wrap>.like.kok-like[aria-pressed="true"]{background:rgba(41,36,32,.94);border-color:rgba(255,138,107,.55)}
+  .deal__head .kok-like,.story-foot .kok-like,.rank-item__like .kok-like{background:#352E29;border-color:var(--c-line)}
+  .deal__head .kok-like[aria-pressed="true"],.story-foot .kok-like[aria-pressed="true"],.rank-item__like .kok-like[aria-pressed="true"]{background:#493027;border-color:#7A4436}
+  .kok-like[aria-pressed="true"] .kok-heart__shape{fill:#FF7A59;stroke:#FFA48D}
+  .kok-like[aria-pressed="true"] .kok-heart__dot{fill:#FFE27A;stroke:#FFA48D}
+  .tabbar button[aria-current="page"][data-tab="likes"] .icon--kok path{fill:#FF7A59;stroke:#FFA48D}
+  .tabbar button[aria-current="page"][data-tab="likes"] .icon--kok .icon--kok-dot{fill:#FFE27A;stroke:#FFA48D}
+  .empty-kok-mark{background:#292420;border-color:var(--c-line)}
+  .kok-heart--empty .kok-heart__shape{fill:#493027;stroke:#FFA48D}
+  .kok-heart--empty .kok-heart__dot{fill:#FFE27A;stroke:#FFA48D}
+  .hero-empty__btn{background:#F8EDDF;color:#1C1917}
+  .hero-empty__btn--ghost{background:#292420;color:#F8EDDF;border-color:var(--c-line)}
+}
+
+/* 8차 동작 줄이기: 콕 찜 점 퍼짐·하트 톡·카운트다운 펄스 모두 끄기 */
+@media(prefers-reduced-motion:reduce){
+  .kok-like.is-bursting .kok-heart,.kok-like.is-bursting .kok-sparks i,.live-countdown__dot{animation:none!important}
+  .kok-sparks{display:none!important}
+  .hero-seg:active,.kok-like:active{transform:none!important}
+}
+
+/* 키워드 알림 (Claude, 2026-12-05) */
+.kw-hint { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.kw-toggle { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 14px; border-radius:999px; border:1px solid var(--c-line); background:var(--c-card); color:var(--c-ink); font:inherit; font-size:14px; font-weight:700; box-shadow:var(--shadow-card); transition:transform var(--motion-press); }
+.kw-toggle .icon { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; }
+.kw-toggle[aria-pressed="true"] { background:var(--c-sage-bg); border-color:transparent; color:var(--c-sage); }
+.kw-toggle:active { transform:scale(.97); }
+.kw-section .kw-row { display:inline-flex; align-items:center; margin:0 6px 8px 0; border-radius:999px; background:var(--c-card); border:1px solid var(--c-line); box-shadow:var(--shadow-card); }
+.kw-chip, .kw-del { min-height:44px; border:0; background:none; color:var(--c-ink); font:inherit; font-size:14px; }
+.kw-chip { padding:0 4px 0 14px; font-weight:700; display:inline-flex; align-items:center; gap:6px; }
+.kw-chip b { color:var(--c-muted); font-weight:600; font-variant-numeric:tabular-nums; }
+.kw-new { font-style:normal; font-size:12px; font-weight:800; color:#fff; background:var(--c-main); border-radius:999px; padding:2px 7px; }
+.kw-del { min-width:40px; color:var(--c-muted); font-size:18px; }
+.kw-form { display:flex; gap:8px; margin-top:6px; }
+.kw-form input { flex:1; min-width:0; min-height:44px; padding:0 12px; border:1px solid var(--c-line); border-radius:12px; background:var(--c-card); color:var(--c-ink); font:inherit; }
+@media (prefers-reduced-motion: reduce) { .kw-toggle { transition:none; } .kw-toggle:active { transform:none; } }
+.kw-form .kw-add { width:auto; flex:none; min-height:44px; padding:0 18px; margin:0; }
+.kw-list { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 8px; } .kw-list .kw-row { margin:0; }

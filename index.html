@@ -164,7 +164,7 @@
     <!-- 탭: 우리 아기 -->
     <section id="tab-home" class="tab" hidden>
       <div class="hello">
-        <div class="morning-card" id="morningCard">
+        <div class="morning-card morning-card--compact" id="morningCard">
           <div class="morning-card__top">
             <div class="morning-card__greet">
               <span class="morning-card__hello" id="homeGreeting">좋은 아침이에요</span>
@@ -175,7 +175,7 @@
           <div class="baby-hero" id="babyHero">
             <h1 class="baby-hero__heading">
               <button type="button" class="baby-hero__btn" id="homeProfileBtn" aria-label="아기 프로필 바꾸기">
-                <span class="avatar avatar--md" id="homeAvatar" aria-hidden="true"></span>
+                <span class="avatar avatar--sm" id="homeAvatar" aria-hidden="true"></span>
                 <span class="baby-hero__copy">
                   <span class="baby-hero__title-row">
                     <span id="ageTitle"></span>
@@ -190,45 +190,127 @@
               <button type="button" class="link-btn" id="bandResetBtn">우리 아기로 돌아가기</button>
             </div>
           </div>
-          <div class="morning-pulse" id="morningPulse"></div>
-          <p class="morning-tip" id="morningTip" hidden></p>
-          <div class="daily-check" id="dailyCheck">
-            <div class="daily-check__head">
+          <div class="daily-check daily-check--inline" id="dailyCheck">
+            <div class="daily-check__rail">
               <span class="daily-check__label">오늘 체크</span>
               <span class="daily-check__streak" id="dailyStreak" hidden></span>
+              <div class="daily-check__list" id="dailyCheckList"></div>
             </div>
-            <div class="daily-check__list" id="dailyCheckList"></div>
           </div>
         </div>
       </div>
       <div id="homeDashboard">
-        <div class="summary-grid summary-tiles">
-          <button type="button" class="summary-tile summary-tile--open" data-home-scope="today">
-            <span class="summary-tile__ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg></span>
-            <span class="summary-tile__body"><span class="summary-tile__label">오늘 오픈</span><strong id="todayCount" class="summary-value">0</strong></span>
-          </button>
-          <button type="button" class="summary-tile summary-tile--closing" data-home-scope="closing">
-            <span class="summary-tile__ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M3 12h3m12 0h3M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1"/></svg></span>
-            <span class="summary-tile__body"><span class="summary-tile__label">마감 임박</span><strong id="closingCount" class="summary-value">0</strong></span>
-          </button>
-          <button type="button" class="summary-tile summary-tile--likes" data-home-scope="likes">
-            <span class="summary-tile__ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M20 5c-3-3-6-1-8 1-2-2-5-4-8-1-4 4 0 9 8 15 8-6 12-11 8-15Z"/></svg></span>
-            <span class="summary-tile__body"><span class="summary-tile__label">찜한 공구</span><strong id="savedCount" class="summary-value">0</strong></span>
-          </button>
-          <button type="button" class="summary-tile summary-tile--care" data-tab="care">
-            <span class="summary-tile__ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4m-7 6 2 2 4-4"/></svg></span>
-            <span class="summary-tile__body"><span class="summary-tile__label">검진·접종</span><strong id="careCount" class="summary-value">0/0</strong></span>
-          </button>
-        </div>
-        <section class="story-section" id="homeStoriesSection" hidden>
-          <div class="dashboard-heading"><h2>셀러 공구 스토리</h2><span class="story-section__hint">눌러서 넘겨 보기</span></div>
+        <div id="homeSupplyUrgent" class="home-supply-urgent" hidden></div>
+        <section id="homeSupplyDeals" aria-label="곧 떨어질 소모품 공구" hidden></section>
+
+        <!-- 8차 1: 공구가 주인공 — 오늘의 공구 대표 가로 넘김 -->
+        <section class="home-section home-hero-section dashboard-upcoming" id="homeHeroSection">
+          <div class="sec-head">
+            <div class="sec-head__title">
+              <h2 id="pickTitle">오늘의 공구</h2>
+              <span class="sec-badge" id="heroCountBadge">0</span>
+            </div>
+            <button type="button" class="sec-more" data-home-view="deals">전체 보기 →</button>
+          </div>
+          <div class="hero-segments" id="heroSegments" role="group" aria-label="오늘의 공구 구분">
+            <button type="button" class="hero-seg" data-hero-seg="today" aria-pressed="true">오늘 열림 <span class="hero-seg__n" id="segCountToday">0</span></button>
+            <button type="button" class="hero-seg" data-hero-seg="closing" aria-pressed="false">마감 임박 <span class="hero-seg__n" id="segCountClosing">0</span></button>
+            <button type="button" class="hero-seg" data-hero-seg="soon" aria-pressed="false">곧 열려요 <span class="hero-seg__n" id="segCountSoon">0</span></button>
+          </div>
+          <div id="miniDeals" class="hero-deals mini-deals" aria-label="오늘의 대표 공구"></div>
+          <p id="miniAdNote" class="dashboard-ad-note" hidden>[광고] 이 링크로 구매하면 지금콕이 수수료를 받을 수 있어요.</p>
+        </section>
+
+        <!-- 셀러 스토리 -->
+        <section class="home-section story-section" id="homeStoriesSection" hidden>
+          <div class="sec-head">
+            <div class="sec-head__title">
+              <h2>셀러 공구 스토리</h2>
+              <span class="sec-badge" id="storyCountBadge">0</span>
+            </div>
+            <span class="story-section__hint">눌러서 넘겨 보기</span>
+          </div>
           <div id="homeStories" class="story-rail" role="list" aria-label="셀러별 공구 스토리"></div>
         </section>
-        <section class="dashboard-upcoming">
-          <div class="dashboard-heading"><h2>곧 열리는·마감되는 공구</h2></div>
-          <div id="miniDeals" class="mini-deals" aria-label="공구 미리보기"></div>
-          <p id="miniAdNote" class="dashboard-ad-note" hidden>[광고] 이 링크로 구매하면 지금콕이 수수료를 받을 수 있어요.</p>
-          <button type="button" class="dashboard-all" data-home-view="deals" id="allDealsButton">전체 공구 보기</button>
+
+        <!-- 8차 1: 최저가보다 많이 싼 공구 순위 -->
+        <section class="home-section rank-section" id="homeRankSection" hidden>
+          <div class="sec-head">
+            <div class="sec-head__title">
+              <h2>최저가보다 많이 싼 공구</h2>
+              <span class="sec-badge" id="rankCountBadge">0</span>
+            </div>
+            <button type="button" class="sec-more" data-home-sort="saving">전체 보기 →</button>
+          </div>
+          <ol id="homeRanking" class="rank-list"></ol>
+        </section>
+
+        <!-- 카테고리 + 빠른 검색 -->
+        <section class="home-section home-cat-section" id="homeCatSection">
+          <div class="sec-head">
+            <div class="sec-head__title">
+              <h2>카테고리별 공구</h2>
+            </div>
+            <button type="button" class="sec-more" data-home-view="deals" id="allDealsButton">전체 보기 →</button>
+          </div>
+          <div id="homeCategories" class="category-rail"></div>
+          <div class="persistent-search">
+            <button type="button" class="search-bar-btn" data-tab="search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><span>어떤 공구를 찾으세요?</span></button>
+            <div id="homeSuggestions" class="suggestion-row" aria-label="추천 검색어"></div>
+          </div>
+          <p id="swipeHint" class="swipe-hint">사진·카테고리를 옆으로 밀어보세요 <button type="button" data-dismiss-swipe aria-label="스와이프 안내 닫기">×</button></p>
+        </section>
+
+        <!-- 이번 주 공구 -->
+        <section class="home-section week-section">
+          <div class="sec-head">
+            <div class="sec-head__title">
+              <h2>이번 주 공구</h2>
+            </div>
+            <button type="button" class="sec-more" data-tab="agenda">전체 일정 →</button>
+          </div>
+          <div id="weekStrip" class="week-strip"></div>
+          <div id="weekDeals"></div>
+        </section>
+
+        <!-- 곧 열려요 (가로 요약) -->
+        <section class="home-section soon-section" id="homeSoonSection">
+          <div class="sec-head">
+            <div class="sec-head__title">
+              <h2>곧 열려요</h2>
+              <span class="sec-badge" id="soonCountBadge">0</span>
+            </div>
+            <button type="button" class="sec-more" data-hero-jump="soon">대표로 보기 →</button>
+          </div>
+          <div id="upcomingDeals" class="upcoming-rail"></div>
+        </section>
+
+        <!-- 내 활동 요약 & 이번 달 팁 -->
+        <section class="home-section home-summary-section">
+          <div class="sec-head">
+            <div class="sec-head__title">
+              <h2>한눈에 보기</h2>
+            </div>
+          </div>
+          <p class="morning-tip" id="morningTip" hidden></p>
+          <div class="summary-grid summary-tiles">
+            <button type="button" class="summary-tile summary-tile--open" data-home-scope="today">
+              <span class="summary-tile__ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg></span>
+              <span class="summary-tile__body"><span class="summary-tile__label">오늘 오픈</span><strong id="todayCount" class="summary-value">0</strong></span>
+            </button>
+            <button type="button" class="summary-tile summary-tile--closing" data-home-scope="closing">
+              <span class="summary-tile__ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M3 12h3m12 0h3M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1"/></svg></span>
+              <span class="summary-tile__body"><span class="summary-tile__label">마감 임박</span><strong id="closingCount" class="summary-value">0</strong></span>
+            </button>
+            <button type="button" class="summary-tile summary-tile--likes" data-home-scope="likes">
+              <span class="summary-tile__ico" aria-hidden="true"><svg class="icon icon--kok" viewBox="0 0 28 28"><path d="M13 22.8C13 22.8 4.2 17.3 4.2 10.9C4.2 7.9 6.6 5.7 9.4 5.7C11.1 5.7 12.4 6.6 13 7.8C13.6 6.6 14.9 5.7 16.6 5.7C19.4 5.7 21.8 7.9 21.8 10.9C21.8 17.3 13 22.8 13 22.8Z"/><circle class="icon--kok-dot" cx="23.2" cy="5.5" r="2.2"/></svg></span>
+              <span class="summary-tile__body"><span class="summary-tile__label">찜한 공구</span><strong id="savedCount" class="summary-value">0</strong></span>
+            </button>
+            <button type="button" class="summary-tile summary-tile--care" data-tab="care">
+              <span class="summary-tile__ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4m-7 6 2 2 4-4"/></svg></span>
+              <span class="summary-tile__body"><span class="summary-tile__label">검진·접종</span><strong id="careCount" class="summary-value">0/0</strong></span>
+            </button>
+          </div>
         </section>
       </div>
       <div id="homeDeals" hidden>
@@ -380,7 +462,7 @@
   <nav class="tabbar" id="tabbar" hidden>
     <button type="button" data-tab="home"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3Z"/></svg>우리 아기<i class="badge" id="newBadge" hidden></i></button>
     <button type="button" data-tab="agenda"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-13 5h2m4 0h2"/></svg>일정</button>
-    <button type="button" data-tab="likes"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5c-3-3-6-1-8 1-2-2-5-4-8-1-4 4 0 9 8 15 8-6 12-11 8-15Z"/></svg>찜<i class="badge badge--soft" id="likeBadge" hidden></i></button>
+    <button type="button" data-tab="likes"><svg class="icon icon--kok" viewBox="0 0 28 28" aria-hidden="true"><path d="M13 22.8C13 22.8 4.2 17.3 4.2 10.9C4.2 7.9 6.6 5.7 9.4 5.7C11.1 5.7 12.4 6.6 13 7.8C13.6 6.6 14.9 5.7 16.6 5.7C19.4 5.7 21.8 7.9 21.8 10.9C21.8 17.3 13 22.8 13 22.8Z"/><circle class="icon--kok-dot" cx="23.2" cy="5.5" r="2.2"/></svg>찜<i class="badge badge--soft" id="likeBadge" hidden></i></button>
     <button type="button" data-tab="tools"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>도우미</button>
     <button type="button" data-tab="more"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>더보기</button>
   </nav>
