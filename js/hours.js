@@ -5,7 +5,7 @@
   const ORDER = ['월', '화', '수', '목', '금', '토', '일'];
   // "1, 2, 3, 4, 5 째주 09:00~18:00" → 매주라서 주차 표시는 뺌. 일부 주만이면 "1·3째주 09:00~18:00"
   function clean(v) {
-    if (!v) return '';
+    if (!v || /^-+$/.test(String(v).trim())) return ''; // 원문 "-" = 시간 없음(휴진인지 확실치 않음 → 화면에서 "전화로 확인")
     const m = String(v).match(/^([\d,\s]+)째주\s*(.*)$/);
     if (!m) return String(v).trim();
     const weeks = m[1].split(',').map((s) => s.trim()).filter(Boolean);
