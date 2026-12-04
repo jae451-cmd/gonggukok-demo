@@ -32,15 +32,9 @@ function renderWeekend() {
 ${!pick.sido ? '<p class="note">위에서 지역을 골라 주세요.</p>' : picks.length ? `<p class="moon-count">${esc(weekendRegionName(pick))} · ${picks.length}곳</p>${picks.map(weekendRow).join('')}` : weekendEmpty(pick)}</section>
 <p class="note">운영 시간·요금·예약은 바뀔 수 있어요. 가기 전에 꼭 확인하세요.</p><p class="sample-source">${esc(window.WEEKEND_DATA.checkedAt.replace(/-/g, '.'))} 확인</p>`;
 }
-// 홈 카드: 한 곳만 미리 보여 주고 나머지는 주말 화면으로
+// 홈 카드: 7차 결정으로 홈에서 빼고 도우미 탭에서만 보여 준다.
 function renderWeekendHome() {
-  const box = $('homeWeekend'), pick = state.night || {}, picks = weekendPicksNow();
-  box.hidden = weekendMonths() < 0;
-  if (box.hidden) return;
-  box.innerHTML = `<div class="dashboard-heading"><h2>이번 주말 우리 동네</h2><button type="button" class="link-btn" data-tab="weekend">${pick.sido ? '전체 보기' : '지역 고르기'}</button></div>`
-    + (!pick.sido ? '<p class="note">지역을 고르면 아이랑 갈 만한 곳을 매주 골라 드려요.</p>'
-      : picks.length ? weekendRow(picks[0]) + (picks.length > 1 ? `<p class="note">${esc(weekendRegionName(pick))}에 ${picks.length - 1}곳 더 있어요.</p>` : '')
-        : `<p class="note">이번 주말 ${esc(weekendRegionName(pick))}에는 아직 고른 곳이 없어요.</p>`);
+  const box = $('homeWeekend');
+  if (box) box.hidden = true;
 }
-document.getElementById('careSection').insertAdjacentHTML('afterend', '<section class="dashboard-weekend" id="homeWeekend" aria-label="이번 주말 우리 동네" hidden></section>');
 document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="tab-weekend" class="tab" hidden><button type="button" class="link-btn back-link" data-tab="tools">← 육아 도우미</button><h1 class="page-title">이번 주말 우리 동네</h1><div class="menu" id="weekendContent"></div></section>');

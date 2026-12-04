@@ -30,44 +30,199 @@
   <div class="demo" id="demoBar" hidden>샘플 데이터로 보는 화면이에요. 실제 공구가 아니에요.</div>
 
   <main class="wrap">
-    <!-- 시작 -->
+    <!-- 시작: 단계형 아기 프로필 만들기 -->
     <section id="start" hidden>
-      <div class="start-intro">
-        <h1 class="hero">우리 아기 이번 달,<br>콕 집어 챙겨요</h1>
-        <div class="art art--hero" aria-hidden="true"></div>
+      <div class="wiz-bar" id="wizBar" hidden>
+        <button type="button" class="wiz-bar__btn" id="wizBack" aria-label="이전 단계">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+          <span>뒤로</span>
+        </button>
+        <span class="wiz-bar__step" id="wizStepLabel" aria-live="polite">1 / 3</span>
+        <button type="button" class="wiz-bar__skip" id="wizSkip" hidden>건너뛰기</button>
+        <div class="wiz-progress" aria-hidden="true"><span id="wizProgressBar"></span></div>
       </div>
-      <form id="startForm" class="panel">
-        <label class="field">
-          <span>아기 생일 <small>(아직 태어나기 전이면 출산 예정일)</small></span>
-          <input type="date" id="birth" required>
+
+      <!-- 0단계: 환영 -->
+      <div class="wiz-step" id="wizStep0">
+        <div class="welcome__brand">
+          <img class="logo" src="assets/icon-192.png" alt="" width="36" height="36">
+          <span>지금콕</span>
+        </div>
+        <h1 class="welcome__title">우리 아기 이번 달,<br>콕 집어 챙겨요</h1>
+        <p class="welcome__sub">개월수에 맞춘 육아 정보와 공구 일정을 한곳에서 챙겨요.</p>
+        <div class="welcome__art" aria-hidden="true">
+          <img src="assets/img/welcome.webp" alt="" width="960" height="640">
+        </div>
+        <ul class="welcome__values">
+          <li>
+            <span class="welcome__icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18m-12 5 2 2 4-4"/></svg></span>
+            <div><strong>이번 달 챙길 것</strong><span>개월수에 맞는 검진·접종 시기를 확인해요</span></div>
+          </li>
+          <li>
+            <span class="welcome__icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4ZM10 21h4"/></svg></span>
+            <div><strong>공구 오픈·마감 알림</strong><span>최저가 비교와 캘린더 일정을 바로 정리해요</span></div>
+          </li>
+          <li>
+            <span class="welcome__icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg></span>
+            <div><strong>밤 진료·응급처치</strong><span>우리 동네 달빛어린이병원과 대처법을 봐요</span></div>
+          </li>
+        </ul>
+        <button type="button" class="btn" id="wizStartBtn">시작하기</button>
+        <p class="lock welcome__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 4v3"/></svg><span>가입 없이, 이 폰에만 저장돼요.</span></p>
+      </div>
+
+      <!-- 1단계: 아기 정보 (필수) -->
+      <form id="startForm" class="wiz-step" hidden novalidate>
+        <div class="wiz-head">
+          <h1 class="wiz-title">아기를 알려 주세요</h1>
+          <p class="wiz-sub">개월수에 맞춰 챙길 것과 공구를 골라 드려요.</p>
+        </div>
+
+        <div class="photo-field">
+          <label class="avatar-pick" for="wizPhotoInput">
+            <span class="avatar avatar--lg" id="wizAvatarPreview" aria-hidden="true"></span>
+            <span class="avatar-pick__badge" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4Z"/><circle cx="12" cy="13.5" r="3.2"/></svg></span>
+            <span class="sr-only">아기 사진 고르기 (선택)</span>
+          </label>
+          <input type="file" id="wizPhotoInput" accept="image/*" class="sr-only">
+          <div class="photo-field__actions" id="wizPhotoActions" hidden>
+            <button type="button" class="link-btn" id="wizPhotoChange">바꾸기</button>
+            <button type="button" class="link-btn link-btn--danger" id="wizPhotoRemove">지우기</button>
+          </div>
+          <p class="photo-field__cta" id="wizPhotoHint">사진을 누르면 앨범·카메라에서 고를 수 있어요 (선택)</p>
+          <p class="form-err field-error" id="wizPhotoErr" role="alert" hidden></p>
+          <p class="lock photo-lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 4v3"/></svg><span>사진은 이 폰에만 저장돼요. 지금콕 서버로 보내지 않아요.</span></p>
+        </div>
+
+        <label class="field" for="babyName">
+          <span>아기 이름 또는 애칭 <small>(선택 · 최대 10자)</small></span>
+          <input type="text" id="babyName" maxlength="10" placeholder="예: 콕이 (비우면 '우리 아기')" autocomplete="off">
         </label>
+
+        <div class="field">
+          <span class="field__label">출산 여부</span>
+          <div class="feature-segment" role="group" aria-label="출산 여부">
+            <button type="button" data-birth-mode="born" aria-pressed="true">태어났어요</button>
+            <button type="button" data-birth-mode="expecting" aria-pressed="false">아직 뱃속이에요</button>
+          </div>
+        </div>
+
+        <label class="field" for="birth">
+          <span id="birthFieldLabel">아기 생일 <em>*</em></span>
+          <input type="date" id="birth" required aria-describedby="birthPreview birthError">
+          <small class="birth-preview" id="birthPreview" aria-live="polite" hidden></small>
+          <small class="form-err field-error" id="birthError" role="alert" hidden></small>
+        </label>
+
+        <button class="btn" type="submit" id="wizNext1">다음</button>
+      </form>
+
+      <!-- 2단계: 우리 동네 (선택) -->
+      <div class="wiz-step" id="wizStep2" hidden>
+        <div class="wiz-head">
+          <h1 class="wiz-title">우리 동네를 알려 주세요</h1>
+          <p class="wiz-sub">밤·휴일 소아과와 주말 아이랑 갈 곳을 바로 보여 드려요.</p>
+          <p class="note wiz-note">목록에 없는 동네가 있다면 시·도만 골라도 돼요.</p>
+        </div>
+        <div class="region-picker">
+          <p class="region-picker__label">시·도</p>
+          <div class="chips region-chips" id="wizRegionSido" role="group" aria-label="시·도 선택"></div>
+          <div id="wizRegionGuWrap" hidden>
+            <p class="region-picker__label">시·군·구</p>
+            <div class="chips region-chips" id="wizRegionGu" role="group" aria-label="시·군·구 선택"></div>
+          </div>
+          <p class="region-picker__picked" id="wizRegionPicked" aria-live="polite"></p>
+        </div>
+        <button type="button" class="btn" id="wizNext2">다음</button>
+      </div>
+
+      <!-- 3단계: 관심 있는 것 (선택) -->
+      <div class="wiz-step" id="wizStep3" hidden>
+        <div class="wiz-head">
+          <h1 class="wiz-title">관심 있는 것을 골라 주세요</h1>
+          <p class="wiz-sub">고른 카테고리의 공구를 먼저 보여 드려요.</p>
+        </div>
         <fieldset class="field">
-          <legend>관심 있는 것 <small>(안 골라도 돼요)</small></legend>
+          <legend class="sr-only">관심 있는 카테고리</legend>
           <div class="chips" id="catChips"></div>
         </fieldset>
-        <p class="lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 4v3"/></svg> 생일은 이 폰(브라우저)에만 저장돼요. 가입도, 서버 저장도 없어요.</p>
-        <button class="btn" type="submit">시작하기</button>
-      </form>
+        <p class="note wiz-cat-hint" id="wizCatHint">안 골라도 모든 공구를 볼 수 있어요.</p>
+        <button type="button" class="btn" id="wizFinishBtn">프로필 완성하기</button>
+      </div>
+
+      <!-- 4단계: 완료 -->
+      <div class="wiz-step wiz-done" id="wizStep4" hidden>
+        <div class="avatar avatar--xl" id="wizDoneAvatar" aria-hidden="true"></div>
+        <h1 class="wiz-done__title" id="wizDoneTitle">우리 아기 프로필이<br>만들어졌어요</h1>
+        <dl class="wiz-done__summary" id="wizDoneSummary"></dl>
+        <p class="form-err" id="wizDonePhotoWarn" role="status" hidden></p>
+        <p class="lock wiz-done__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 4v3"/></svg><span>입력한 정보는 이 폰 브라우저에만 저장돼요.</span></p>
+        <button type="button" class="btn" id="wizGoHomeBtn">우리 아기 보러 가기</button>
+      </div>
     </section>
 
     <!-- 탭: 우리 아기 -->
     <section id="tab-home" class="tab" hidden>
       <div class="hello">
-        <div><p id="homeDate" class="home-date"></p><h1 id="ageTitle"></h1></div>
-        <details class="band-control"><summary>다른 개월 보기</summary><label class="band-pick">다른 개월 보기 <select id="bandSelect"></select></label></details>
+        <div class="morning-card" id="morningCard">
+          <div class="morning-card__top">
+            <div class="morning-card__greet">
+              <span class="morning-card__hello" id="homeGreeting">좋은 아침이에요</span>
+              <span id="homeDate" class="home-date"></span>
+            </div>
+            <details class="band-control"><summary>다른 개월</summary><label class="band-pick">다른 개월 보기 <select id="bandSelect"></select></label></details>
+          </div>
+          <div class="baby-hero" id="babyHero">
+            <h1 class="baby-hero__heading">
+              <button type="button" class="baby-hero__btn" id="homeProfileBtn" aria-label="아기 프로필 바꾸기">
+                <span class="avatar avatar--md" id="homeAvatar" aria-hidden="true"></span>
+                <span class="baby-hero__copy">
+                  <span class="baby-hero__title-row">
+                    <span id="ageTitle"></span>
+                    <span class="baby-hero__edit" aria-hidden="true">수정</span>
+                  </span>
+                  <span class="baby-hero__meta" id="babyMeta"></span>
+                </span>
+              </button>
+            </h1>
+            <div class="baby-hero__band-bar" id="bandBanner" hidden>
+              <span id="bandBannerText"></span>
+              <button type="button" class="link-btn" id="bandResetBtn">우리 아기로 돌아가기</button>
+            </div>
+          </div>
+          <div class="morning-pulse" id="morningPulse"></div>
+          <p class="morning-tip" id="morningTip" hidden></p>
+          <div class="daily-check" id="dailyCheck">
+            <div class="daily-check__head">
+              <span class="daily-check__label">오늘 체크</span>
+              <span class="daily-check__streak" id="dailyStreak" hidden></span>
+            </div>
+            <div class="daily-check__list" id="dailyCheckList"></div>
+          </div>
+        </div>
       </div>
       <div id="homeDashboard">
-        <div class="summary-grid">
-          <button type="button" class="summary-tile" data-home-scope="today"><span>오늘 오픈</span><strong id="todayCount" class="summary-value">0</strong></button>
-          <button type="button" class="summary-tile" data-home-scope="closing"><span>마감 임박</span><strong id="closingCount" class="summary-value">0</strong></button>
-          <button type="button" class="summary-tile" data-home-scope="care"><span>이번 달 챙길 것</span><strong id="careCount" class="summary-value">0/0</strong></button>
-          <button type="button" class="summary-tile" data-home-scope="likes"><span>찜</span><strong id="savedCount" class="summary-value">0</strong></button>
+        <div class="summary-grid summary-tiles">
+          <button type="button" class="summary-tile summary-tile--open" data-home-scope="today">
+            <span class="summary-tile__ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg></span>
+            <span class="summary-tile__body"><span class="summary-tile__label">오늘 오픈</span><strong id="todayCount" class="summary-value">0</strong></span>
+          </button>
+          <button type="button" class="summary-tile summary-tile--closing" data-home-scope="closing">
+            <span class="summary-tile__ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M3 12h3m12 0h3M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1"/></svg></span>
+            <span class="summary-tile__body"><span class="summary-tile__label">마감 임박</span><strong id="closingCount" class="summary-value">0</strong></span>
+          </button>
+          <button type="button" class="summary-tile summary-tile--likes" data-home-scope="likes">
+            <span class="summary-tile__ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M20 5c-3-3-6-1-8 1-2-2-5-4-8-1-4 4 0 9 8 15 8-6 12-11 8-15Z"/></svg></span>
+            <span class="summary-tile__body"><span class="summary-tile__label">찜한 공구</span><strong id="savedCount" class="summary-value">0</strong></span>
+          </button>
+          <button type="button" class="summary-tile summary-tile--care" data-tab="care">
+            <span class="summary-tile__ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4m-7 6 2 2 4-4"/></svg></span>
+            <span class="summary-tile__body"><span class="summary-tile__label">검진·접종</span><strong id="careCount" class="summary-value">0/0</strong></span>
+          </button>
         </div>
-        <section class="dashboard-care" id="careSection">
-          <div class="dashboard-heading"><h2>이번 달 챙길 것</h2><button type="button" class="link-btn" id="careExpand" data-care aria-expanded="false">전체 보기</button></div>
-          <progress id="careProgress" max="1" value="0" aria-label="이번 달 챙길 것 완료"></progress>
-          <div class="panel" id="infoList"></div>
-          <p class="disclaimer">일반 정보예요. 아이 상태는 소아청소년과 전문의와 상담하세요.</p>
+        <section class="story-section" id="homeStoriesSection" hidden>
+          <div class="dashboard-heading"><h2>셀러 공구 스토리</h2><span class="story-section__hint">눌러서 넘겨 보기</span></div>
+          <div id="homeStories" class="story-rail" role="list" aria-label="셀러별 공구 스토리"></div>
         </section>
         <section class="dashboard-upcoming">
           <div class="dashboard-heading"><h2>곧 열리는·마감되는 공구</h2></div>
@@ -78,11 +233,25 @@
       </div>
       <div id="homeDeals" hidden>
         <button type="button" class="link-btn dashboard-back" data-home-view="dashboard">← 우리 아기</button>
+        <div id="dealsStories" class="story-rail story-rail--compact" role="list" aria-label="셀러별 공구 스토리"></div>
         <h2 class="sec"><span id="dealViewTitle">지금 열린 공구</span> <span class="count" id="dealCount"></span></h2>
         <div class="chips chips--filter" id="filterChips"></div>
         <div id="dealList" class="deals"></div>
         <p class="note">공구 날짜·가격은 셀러 사정으로 바뀔 수 있어요. 오픈 전에 다시 확인하세요.</p>
       </div>
+    </section>
+
+    <!-- 도우미 하위: 검진·접종 챙기기 (홈에서 이동) -->
+    <section id="tab-care" class="tab" hidden>
+      <button type="button" class="link-btn back-link" data-tab="tools">← 육아 도우미</button>
+      <h1 class="page-title">검진·접종 챙기기</h1>
+      <section class="dashboard-care" id="careSection">
+        <div class="dashboard-heading"><h2 id="careBandTitle">이번 달 챙길 것</h2><button type="button" class="link-btn" id="careExpand" data-care aria-expanded="true" hidden>접기</button></div>
+        <div id="monthTimeline" class="month-timeline"></div>
+        <progress id="careProgress" max="1" value="0" aria-label="이번 달 챙길 것 완료"></progress>
+        <div class="panel" id="infoList"></div>
+        <p class="disclaimer">일반 정보예요. 아이 상태는 소아청소년과 전문의와 상담하세요.</p>
+      </section>
     </section>
 
     <!-- 탭: 일정 -->
@@ -148,21 +317,36 @@
       <h1 class="page-title">더보기</h1>
       <div class="menu">
         <h2 class="menu__heading">내 정보</h2>
-        <button type="button" class="menu__item" id="editBtn">아기 생일·관심 바꾸기 <span id="birthNow"></span></button>
+        <button type="button" class="menu__item menu__item--icon" id="editBtn">
+          <span class="menu__badge" id="moreAvatar" aria-hidden="true"></span>
+          <span class="menu__body"><b>아기 프로필 바꾸기</b><span id="birthNow"></span></span>
+        </button>
         <h2 class="menu__heading">도움</h2>
-        <details class="menu__item">
-          <summary>홈 화면에 앱처럼 추가하기</summary>
+        <details class="menu__item menu__item--icon">
+          <summary>
+            <span class="menu__badge" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 10v4m-2-2h4"/></svg></span>
+            <span class="menu__body"><b>홈 화면에 앱처럼 추가하기</b><span>주소창 없이 바로 열어요</span></span>
+          </summary>
           <div class="howto">
             <p><b>아이폰 (사파리)</b><br>아래 공유 버튼 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M5 11v10h14V11"/></svg> → <b>홈 화면에 추가</b> → 추가</p>
             <p><b>안드로이드 (크롬)</b><br>오른쪽 위 ⋮ → <b>홈 화면에 추가</b> (또는 <b>앱 설치</b>)</p>
             <p class="note">홈 화면에서 열면 주소창 없이 앱처럼 열려요.</p>
           </div>
         </details>
-        <a class="menu__item" id="kakaoMenu" href="#" target="_blank" rel="noopener" hidden>카톡 채널 친구 추가 (주간 공구 알림)</a>
+        <a class="menu__item menu__item--icon" id="kakaoMenu" href="#" target="_blank" rel="noopener" hidden>
+          <span class="menu__badge" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4C6.8 4 3 7.1 3 11c0 2.3 1.4 4.3 3.5 5.6L5.5 20l4-2.1c.8.1 1.6.2 2.5.2 5.2 0 9-3.1 9-7.1S17.2 4 12 4Z"/></svg></span>
+          <span class="menu__body"><b>카톡 채널 친구 추가</b><span>주간 공구 알림</span></span>
+        </a>
         <h2 class="menu__heading">운영</h2>
-        <button type="button" class="menu__item" data-tab="report">공구 제보하기 <span>(셀러님·공구 소식 아는 분)</span></button>
-        <details class="menu__item">
-          <summary>지금콕은 어떻게 운영되나요?</summary>
+        <button type="button" class="menu__item menu__item--icon" data-tab="report">
+          <span class="menu__badge" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 11V7l14-3v16L4 17v-4m0-2h4v6H4"/></svg></span>
+          <span class="menu__body"><b>공구 제보하기</b><span>셀러님·공구 소식 아는 분</span></span>
+        </button>
+        <details class="menu__item menu__item--icon">
+          <summary>
+            <span class="menu__badge" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span>
+            <span class="menu__body"><b>지금콕은 어떻게 운영되나요?</b><span>최저가 기준 · 광고 · 건강 정보 출처</span></span>
+          </summary>
           <div class="howto">
             <p>화면의 그림은 AI로 만든 일러스트예요.</p>
             <p>공구 정보는 운영자가 직접 찾아 정리해요. 최저가는 게시 직전에 같은 상품·구성으로 검색한 값이고, 확인한 날짜와 출처를 같이 적어요.</p>
@@ -170,7 +354,10 @@
             <p>건강 정보는 질병관리청, 국민건강보험공단, 대한소아청소년과학회 등 공식 자료만 옮겨요. 일반 정보이며 아이 상태는 소아청소년과 전문의와 상담하세요.</p>
           </div>
         </details>
-        <button type="button" class="menu__item menu__item--danger" id="resetBtn">이 폰에 저장된 내 정보 지우기</button>
+        <button type="button" class="menu__item menu__item--icon menu__item--danger" id="resetBtn">
+          <span class="menu__badge menu__badge--danger" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2m-8 0 1 12h8l1-12"/></svg></span>
+          <span class="menu__body"><b>이 폰에 저장된 내 정보 지우기</b><span>아기 프로필·사진·동네·찜·기록 모두 삭제</span></span>
+        </button>
       </div>
     </section>
   </main>
@@ -181,6 +368,11 @@
       <button type="button" class="sheet__close" id="sheetClose" aria-label="닫기"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
       <div id="sheetBody"></div>
     </div>
+  </div>
+
+  <!-- 7차 C3: 셀러 공구 스토리 전체 화면 뷰어 -->
+  <div class="story-viewer" id="storyViewer" role="dialog" aria-modal="true" aria-label="셀러 공구 스토리" hidden>
+    <div class="story-viewer__frame" id="storyFrame"></div>
   </div>
 
   <div class="toast" id="toast" role="status" hidden></div>
