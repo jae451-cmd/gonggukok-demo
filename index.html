@@ -190,6 +190,7 @@
               <button type="button" class="link-btn" id="bandResetBtn">우리 아기로 돌아가기</button>
             </div>
           </div>
+          <div id="homeOverview" class="overview-grid" aria-label="오늘의 육아 요약"></div>
           <div class="daily-check daily-check--inline" id="dailyCheck">
             <div class="daily-check__rail">
               <span class="daily-check__label">오늘 체크</span>
@@ -211,6 +212,10 @@
               <span class="sec-badge" id="heroCountBadge">0</span>
             </div>
             <button type="button" class="sec-more" data-home-view="deals">전체 보기 →</button>
+          </div>
+          <div class="age-scope" role="group" aria-label="공구 개월 필터">
+            <button type="button" data-age-scope="matched" aria-pressed="true" id="matchedAgeChip">개월 맞춤</button>
+            <button type="button" data-age-scope="all" aria-pressed="false">전체 개월</button>
           </div>
           <div class="hero-segments" id="heroSegments" role="group" aria-label="오늘의 공구 구분">
             <button type="button" class="hero-seg" data-hero-seg="today" aria-pressed="true">오늘 열림 <span class="hero-seg__n" id="segCountToday">0</span></button>
@@ -249,7 +254,7 @@
         <section class="home-section home-cat-section" id="homeCatSection">
           <div class="sec-head">
             <div class="sec-head__title">
-              <h2>카테고리별 공구</h2>
+              <h2 id="matchedCategoryTitle">개월 맞춤 카테고리</h2>
             </div>
             <button type="button" class="sec-more" data-home-view="deals" id="allDealsButton">전체 보기 →</button>
           </div>
