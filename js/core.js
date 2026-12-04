@@ -1,0 +1,169 @@
+/* 지금콕 핵심 계산 (화면과 무관한 순수 함수). 브라우저에서는 window.JK, node 테스트에서는 module.exports. */
+(function (root) {
+  const BANDS = [
+    { id: 'pre', label: '임신·출산준비', min: -Infinity, max: -1 },
+    { id: '0-3', label: '0~3개월', min: 0, max: 3 },
+    { id: '4-6', label: '4~6개월', min: 4, max: 6 },
+    { id: '7-12', label: '7~12개월', min: 7, max: 12 },
+    { id: '13-24', label: '13~24개월', min: 13, max: 24 },
+    { id: '25-36', label: '25~36개월', min: 25, max: 36 }
+  ];
+  const CATS = ['수유·이유식', '수면', '위생·목욕', '외출·카시트', '발달·장난감', '엄마템'];
+  const STRONG_SAVE_PCT = 5; // 이 % 이상 저렴할 때만 빨간 강조
+
+  /* ---- 날짜 ---- */
+  function parseDate(s) {
+    const m = String(s || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  // 월말 보정: 1/31 + 1개월 = 2/28(29)
+  function addMonths(d, n) {
+    const y = d.getFullYear(), m = d.getMonth() + n;
+    const last = new Date(y, m + 1, 0).getDate();
+    return new Date(y, m, Math.min(d.getDate(), last));
+  }
+  function daysBetween(a, b) { return Math.round((startOfDay(a) - startOfDay(b)) / 86400000); }
+  function ymd(d) { return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); }
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function md(d) { return (d.getMonth() + 1) + '/' + d.getDate(); }
+
+  // 만 개월수. 생일이 미래면 -1 (출산 전)
+  function ageMonths(birth, now) {
+    if (birth > now) return -1;
+    let m = (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth());
+    if (addMonths(birth, m) > now) m--;
+    return m;
+  }
+  function bandOf(months) {
+    return BANDS.find((b) => months >= b.min && months <= b.max) || BANDS[BANDS.length - 1];
+  }
+  // 시트의 "4~6, 7~12" / "4～6개월" / "임신·출산준비" → ['4-6','7-12'] / ['pre']
+  function bandIds(text) {
+    return String(text || '').split(/[,/、，]/)
+      .map((t) => t.replace(/\s|개월/g, '').replace(/[~～∼〜\-–]/g, '-'))
+      .filter(Boolean)
+      .map((t) => (/임신|출산/.test(t) ? 'pre' : t));
+  }
+
+  /* ---- 공구 상태 ---- */
+  // 끝난 공구는 null. tags는 여러 개 가능(오늘 오픈 + 내일 마감).
+  function dealStatus(d, now) {
+    const open = parseDate(d.openDate), close = parseDate(d.closeDate);
+    if (!open || !close || now > close) return null;
+    if (now < open) {
+      const n = daysBetween(open, now);
+      return { phase: 'soon', tags: [{ key: 'soon', label: n === 1 ? '내일 오픈' : `D-${n} 오픈` }], order: 2 + n / 100, calDate: open, calWord: '오픈' };
+    }
+    const tags = [];
+    const left = daysBetween(close, now);
+    if (+open === +now) tags.push({ key: 'open', label: '오늘 오픈' });
+    if (left <= 1) tags.push({ key: 'closing', label: left === 0 ? '오늘 마감' : '내일 마감' });
+    if (!tags.length) tags.push({ key: 'live', label: `진행 중 · ${left}일 남음` });
+    const order = left <= 1 ? 0 : +open === +now ? 0.5 : 1 + left / 100;
+    return { phase: 'live', tags, order, calDate: close, calWord: '마감' };
+  }
+
+  /* ---- 최저가 비교 ---- */
+  // 공구가가 최저가보다 쌀 때만 결과를 돌려준다. strong = 크게 저렴(빨간 강조)
+  function savings(d) {
+    const p = Number(d.price), low = Number(d.lowestPrice);
+    if (!(p > 0) || !(low > 0) || low <= p) return null;
+    const diff = low - p, pct = Math.round((diff / low) * 100);
+    return { diff, pct, low, strong: pct >= STRONG_SAVE_PCT, source: d.lowestSource || '인터넷', checkedAt: parseDate(d.lowestCheckedAt) };
+  }
+
+  /* ---- 검진·접종 시기 (생일 기준) ---- */
+  // "14일" / "4개월" → 날짜. 끝(to)은 그 기간의 마지막 날: "6개월" → 7개월 되기 전날
+  function parseSpan(s) { const m = String(s || '').match(/(\d+)\s*(일|개월)/); return m ? { n: +m[1], unit: m[2] } : null; }
+  function windowOf(info, birth, now) {
+    const f = parseSpan(info.windowFrom), t = parseSpan(info.windowTo);
+    if (!f || !t || !birth) return null;
+    const start = f.unit === '일' ? addDays(birth, f.n) : addMonths(birth, f.n);
+    const end = t.unit === '일' ? addDays(birth, t.n) : addDays(addMonths(birth, t.n + 1), -1);
+    let phase, label;
+    if (now < start) { phase = 'before'; label = `${md(start)}부터 받을 수 있어요 · D-${daysBetween(start, now)}`; }
+    else if (now <= end) { const left = daysBetween(end, now); phase = 'now'; label = left === 0 ? '오늘이 마지막 날이에요' : `지금 받을 시기예요 · ${md(end)}까지 (${left}일 남음)`; }
+    else { phase = 'after'; label = `기간이 지났어요 (${md(start)}~${md(end)})`; }
+    return { start, end, phase, label };
+  }
+
+  /* ---- 캘린더 ---- */
+  // ev: { uid, title, details, start(Date), endExclusive(Date) }
+  function gcalUrl(ev) {
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+      + '&text=' + encodeURIComponent(ev.title)
+      + '&dates=' + ymd(ev.start) + '/' + ymd(ev.endExclusive)
+      + '&details=' + encodeURIComponent(ev.details);
+  }
+  function icsText(ev, now) {
+    const e = (s) => String(s).replace(/\\/g, '\\\\').replace(/[,;]/g, (c) => '\\' + c).replace(/\r?\n/g, '\\n');
+    const stamp = (now || new Date()).toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    return [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//jigeumkok//KO', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+      `UID:${e(ev.uid)}@jigeumkok`, `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${ymd(ev.start)}`, `DTEND;VALUE=DATE:${ymd(ev.endExclusive)}`,
+      `SUMMARY:${e(ev.title)}`, `DESCRIPTION:${e(ev.details)}`,
+      'BEGIN:VALARM', 'TRIGGER:PT9H', 'ACTION:DISPLAY', `DESCRIPTION:${e(ev.title)}`, 'END:VALARM', // 첫날 아침 9시
+      'END:VEVENT', 'END:VCALENDAR'
+    ].join('\r\n');
+  }
+  function dealEvent(d, st) {
+    return {
+      uid: `${d.id}-${st.calWord}`,
+      title: `[지금콕] ${st.calWord}: ${d.product}`,
+      details: `공구 기간 ${d.openDate} ~ ${d.closeDate}\n공구가 ${Number(d.price).toLocaleString('ko-KR')}원\n${d.link || ''}\n\n날짜가 바뀔 수 있어요. 지금콕에서 다시 확인하세요.`,
+      start: st.calDate, endExclusive: addDays(st.calDate, 1)
+    };
+  }
+
+  /* ---- 일정 탭: 날짜별 오픈·마감 ---- */
+  function agenda(deals, now, days) {
+    const out = [];
+    deals.forEach((d) => {
+      const open = parseDate(d.openDate), close = parseDate(d.closeDate);
+      if (!open || !close || now > close) return;
+      [['오픈', open], ['마감', close]].forEach(([kind, date]) => {
+        const n = daysBetween(date, now);
+        if (n >= 0 && n < days) out.push({ kind, date, d });
+      });
+    });
+    return out.sort((a, b) => a.date - b.date || (a.kind === '마감' ? -1 : 1));
+  }
+
+  /* ---- 공구 검색 ---- */
+  // 띄어쓰기·대소문자 무시. 여러 단어면 모두 들어간 것만. 상품·카테고리·셀러·개월에서 찾음
+  const norm = (s) => String(s || '').toLowerCase().replace(/[\s·.,\-_/]/g, '');
+  function searchDeals(deals, query, now) {
+    const words = String(query || '').trim().split(/\s+/).map(norm).filter(Boolean);
+    if (!words.length) return [];
+    return deals
+      .map((d) => ({ d, st: dealStatus(d, now) }))
+      .filter(({ d, st }) => {
+        if (!st) return false;
+        const hay = norm([d.product, d.category, d.seller, d.bands, bandIds(d.bands).map((id) => (BANDS.find((b) => b.id === id) || {}).label).join(' ')].join(' '));
+        return words.every((w) => hay.includes(w));
+      })
+      .sort((a, b) => a.st.order - b.st.order);
+  }
+
+  /* ---- 셀러 제보 검사 ---- */
+  // 문제가 있으면 { field, msg }, 없으면 null
+  function checkReport(r) {
+    const need = [['seller', '셀러 인스타 아이디를 적어 주세요.'], ['product', '상품 이름을 적어 주세요.'],
+      ['openDate', '오픈일을 골라 주세요.'], ['closeDate', '마감일을 골라 주세요.'], ['link', '공구 게시물 링크를 적어 주세요.']];
+    for (const [f, msg] of need) if (!String(r[f] || '').trim()) return { field: f, msg };
+    if (!/^https?:\/\/\S+$/i.test(String(r.link).trim())) return { field: 'link', msg: '링크는 https:// 로 시작하는 주소로 적어 주세요.' };
+    const o = parseDate(r.openDate), c = parseDate(r.closeDate);
+    if (!o || !c) return { field: 'openDate', msg: '날짜를 다시 골라 주세요.' };
+    if (c < o) return { field: 'closeDate', msg: '마감일이 오픈일보다 빨라요.' };
+    if (r.price && !(Number(String(r.price).replace(/[^\d]/g, '')) > 0)) return { field: 'price', msg: '공구가는 숫자로 적어 주세요.' };
+    if (String(r.contact || '').trim() && !r.agree) return { field: 'agree', msg: '연락처를 남기려면 개인정보 수집·이용에 동의해 주세요.' };
+    return null;
+  }
+
+  const api = { searchDeals, checkReport, BANDS, CATS, STRONG_SAVE_PCT, parseDate, startOfDay, addDays, addMonths, daysBetween, ymd, iso, md,
+    ageMonths, bandOf, bandIds, dealStatus, savings, parseSpan, windowOf, gcalUrl, icsText, dealEvent, agenda };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JK = api;
+})(typeof window !== 'undefined' ? window : this);

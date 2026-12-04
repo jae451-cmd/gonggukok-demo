@@ -1,0 +1,26 @@
+/* 지금콕 서비스워커: 앱 화면(껍데기)만 캐시해서 빨리 열리게.
+ * 공구 데이터(구글 시트 등 다른 주소)는 캐시하지 않음 → 지난 공구 정보가 보일 일 없음.
+ * 화면 파일을 고치면 VERSION을 올린다. */
+const VERSION = 'jk-share-r5-v1';
+const SHELL = ['./', 'index.html', 'css/style.css', 'js/core.js', 'js/sample-data.js', 'js/app.js',
+  'manifest.webmanifest', 'assets/icon-192.png', 'assets/icon-512.png'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return; // 다른 주소(데이터, 폰트)는 그대로 네트워크
+  // 같은 주소: 네트워크 먼저(최신), 안 되면 캐시(오프라인)
+  e.respondWith(
+    fetch(e.request).then((res) => {
+      const copy = res.clone();
+      if (res.ok) caches.open(VERSION).then((c) => c.put(e.request, copy));
+      return res;
+    }).catch(() => caches.match(e.request).then((r) => r || caches.match('index.html')))
+  );
+});

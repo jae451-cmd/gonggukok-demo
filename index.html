@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>지금콕 — 우리 아기 이번 달, 콕 집어 챙겨요</title>
+  <meta name="description" content="아기 개월수에 맞춰 이번 달 챙길 것과 지금 열린 육아 공구를 알려 드려요.">
+  <meta name="theme-color" content="#FF7A59">
+  <meta property="og:title" content="지금콕 — 우리 아기 이번 달, 콕 집어 챙겨요">
+  <meta property="og:description" content="아기 개월수에 맞춰 이번 달 챙길 것과 지금 열린 육아 공구를 알려 드려요.">
+  <meta property="og:image" content="assets/img/og-1200x630.jpg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="지금콕">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top__in">
+      <a class="brand" href="#" id="homeLink"><img class="logo" src="assets/icon-192.png" alt="" width="32" height="32">지금콕</a>
+      <button type="button" class="icon-btn" id="searchBtn" data-tab="search" aria-label="공구 검색" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+    </div>
+  </header>
+  <div class="demo" id="demoBar" hidden>샘플 데이터로 보는 화면이에요. 실제 공구가 아니에요.</div>
+
+  <main class="wrap">
+    <!-- 시작 -->
+    <section id="start" hidden>
+      <div class="start-intro">
+        <h1 class="hero">우리 아기 이번 달,<br>콕 집어 챙겨요</h1>
+        <div class="art art--hero" aria-hidden="true"></div>
+      </div>
+      <form id="startForm" class="panel">
+        <label class="field">
+          <span>아기 생일 <small>(아직 태어나기 전이면 출산 예정일)</small></span>
+          <input type="date" id="birth" required>
+        </label>
+        <fieldset class="field">
+          <legend>관심 있는 것 <small>(안 골라도 돼요)</small></legend>
+          <div class="chips" id="catChips"></div>
+        </fieldset>
+        <p class="lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 4v3"/></svg> 생일은 이 폰(브라우저)에만 저장돼요. 가입도, 서버 저장도 없어요.</p>
+        <button class="btn" type="submit">시작하기</button>
+      </form>
+    </section>
+
+    <!-- 탭: 우리 아기 -->
+    <section id="tab-home" class="tab" hidden>
+      <div class="hello">
+        <div><p id="homeDate" class="home-date"></p><h1 id="ageTitle"></h1></div>
+        <details class="band-control"><summary>다른 개월 보기</summary><label class="band-pick">다른 개월 보기 <select id="bandSelect"></select></label></details>
+      </div>
+      <div id="homeDashboard">
+        <div class="summary-grid">
+          <button type="button" class="summary-tile" data-home-scope="today"><span>오늘 오픈</span><strong id="todayCount" class="summary-value">0</strong></button>
+          <button type="button" class="summary-tile" data-home-scope="closing"><span>마감 임박</span><strong id="closingCount" class="summary-value">0</strong></button>
+          <button type="button" class="summary-tile" data-home-scope="care"><span>이번 달 챙길 것</span><strong id="careCount" class="summary-value">0/0</strong></button>
+          <button type="button" class="summary-tile" data-home-scope="likes"><span>찜</span><strong id="savedCount" class="summary-value">0</strong></button>
+        </div>
+        <section class="dashboard-care" id="careSection">
+          <div class="dashboard-heading"><h2>이번 달 챙길 것</h2><button type="button" class="link-btn" id="careExpand" data-care aria-expanded="false">전체 보기</button></div>
+          <progress id="careProgress" max="1" value="0" aria-label="이번 달 챙길 것 완료"></progress>
+          <div class="panel" id="infoList"></div>
+          <p class="disclaimer">일반 정보예요. 아이 상태는 소아청소년과 전문의와 상담하세요.</p>
+        </section>
+        <section class="dashboard-upcoming">
+          <div class="dashboard-heading"><h2>곧 열리는·마감되는 공구</h2></div>
+          <div id="miniDeals" class="mini-deals" aria-label="공구 미리보기"></div>
+          <p id="miniAdNote" class="dashboard-ad-note" hidden>[광고] 이 링크로 구매하면 지금콕이 수수료를 받을 수 있어요.</p>
+          <button type="button" class="dashboard-all" data-home-view="deals" id="allDealsButton">전체 공구 보기</button>
+        </section>
+      </div>
+      <div id="homeDeals" hidden>
+        <button type="button" class="link-btn dashboard-back" data-home-view="dashboard">← 우리 아기</button>
+        <h2 class="sec"><span id="dealViewTitle">지금 열린 공구</span> <span class="count" id="dealCount"></span></h2>
+        <div class="chips chips--filter" id="filterChips"></div>
+        <div id="dealList" class="deals"></div>
+        <p class="note">공구 날짜·가격은 셀러 사정으로 바뀔 수 있어요. 오픈 전에 다시 확인하세요.</p>
+      </div>
+    </section>
+
+    <!-- 탭: 일정 -->
+    <section id="tab-agenda" class="tab" hidden>
+      <h1 class="page-title">공구 일정</h1>
+      <div class="seg" role="group" aria-label="보기 범위">
+        <button type="button" class="seg__btn" data-scope="mine" aria-pressed="true">우리 아기 개월</button>
+        <button type="button" class="seg__btn" data-scope="all" aria-pressed="false">전체</button>
+      </div>
+      <div id="agendaList"></div>
+    </section>
+
+    <!-- 탭: 찜 -->
+    <section id="tab-likes" class="tab" hidden>
+      <h1 class="page-title">찜한 공구</h1>
+      <p class="note top-note">찜은 이 폰에만 저장돼요. 오픈·마감일을 캘린더에 넣어 두면 놓치지 않아요.</p>
+      <div id="likeList" class="deals"></div>
+    </section>
+
+    <!-- 검색 -->
+    <section id="tab-search" class="tab" hidden>
+      <h1 class="page-title">공구 검색</h1>
+      <form class="search" id="searchForm" role="search">
+        <input type="search" id="searchInput" placeholder="상품, 카테고리, 셀러 (예: 식판, 수면)" autocomplete="off" enterkeyhint="search" aria-label="공구 검색어">
+      </form>
+      <label class="toggle"><input type="checkbox" id="searchMine"> 우리 아기 개월만</label>
+      <div id="searchHint" class="search-hint"></div>
+      <div id="searchList" class="deals"></div>
+    </section>
+
+    <!-- 셀러 제보 -->
+    <section id="tab-report" class="tab" hidden>
+      <h1 class="page-title">공구 제보하기</h1>
+      <p class="note top-note">셀러님이나 공구 소식을 아는 분이 알려 주세요. 제보는 무료이고, 확인 후 지금콕에 올릴지는 운영자가 정해요.</p>
+      <form id="reportForm" class="panel" novalidate>
+        <label class="field"><span>셀러 인스타 아이디 <em>*</em></span><input name="seller" placeholder="@아이디" autocomplete="off"></label>
+        <label class="field"><span>상품 이름 <em>*</em></span><input name="product" placeholder="예: 실리콘 이유식 식판 세트"></label>
+        <div class="field-row">
+          <label class="field"><span>오픈일 <em>*</em></span><input type="date" name="openDate"></label>
+          <label class="field"><span>마감일 <em>*</em></span><input type="date" name="closeDate"></label>
+        </div>
+        <label class="field"><span>공구 게시물 링크 <em>*</em></span><input type="url" name="link" placeholder="https://www.instagram.com/p/..." inputmode="url"></label>
+        <label class="field"><span>공구가 <small>(선택)</small></span><input name="price" inputmode="numeric" placeholder="예: 19900"></label>
+        <fieldset class="field"><legend>맞는 개월 <small>(선택, 여러 개)</small></legend><div class="chips" id="reportBands"></div></fieldset>
+        <label class="field"><span>카테고리 <small>(선택)</small></span><select name="category" id="reportCat"><option value="">고르지 않음</option></select></label>
+        <label class="field"><span>하고 싶은 말 <small>(선택)</small></span><textarea name="memo" rows="3" maxlength="500"></textarea></label>
+        <label class="field"><span>연락받을 곳 <small>(선택 · 이메일 또는 카톡 아이디)</small></span><input name="contact" autocomplete="off"></label>
+        <label class="agree"><input type="checkbox" name="agree"> <span>(연락처를 남길 때만) 제보 확인 연락을 위해 연락처를 받고, 확인 후 3개월 안에 지우는 데 동의해요.</span></label>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="form-err" id="reportErr" role="alert" hidden></p>
+        <button class="btn" type="submit" id="reportBtn">제보 보내기</button>
+      </form>
+      <div class="panel done" id="reportDone" tabindex="-1" hidden>
+        <div class="art art--done" aria-hidden="true"></div>
+        <h2>고마워요! 제보가 들어왔어요.</h2>
+        <p class="note" id="reportDoneNote">확인 후 지금콕에 올라가면 일정 탭에서 볼 수 있어요.</p>
+        <button type="button" class="btn btn--ghost" id="reportAgain">하나 더 제보하기</button>
+      </div>
+    </section>
+
+    <!-- 탭: 더보기 -->
+    <section id="tab-more" class="tab" hidden>
+      <h1 class="page-title">더보기</h1>
+      <div class="menu">
+        <h2 class="menu__heading">내 정보</h2>
+        <button type="button" class="menu__item" id="editBtn">아기 생일·관심 바꾸기 <span id="birthNow"></span></button>
+        <h2 class="menu__heading">도움</h2>
+        <details class="menu__item">
+          <summary>홈 화면에 앱처럼 추가하기</summary>
+          <div class="howto">
+            <p><b>아이폰 (사파리)</b><br>아래 공유 버튼 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M5 11v10h14V11"/></svg> → <b>홈 화면에 추가</b> → 추가</p>
+            <p><b>안드로이드 (크롬)</b><br>오른쪽 위 ⋮ → <b>홈 화면에 추가</b> (또는 <b>앱 설치</b>)</p>
+            <p class="note">홈 화면에서 열면 주소창 없이 앱처럼 열려요.</p>
+          </div>
+        </details>
+        <a class="menu__item" id="kakaoMenu" href="#" target="_blank" rel="noopener" hidden>카톡 채널 친구 추가 (주간 공구 알림)</a>
+        <h2 class="menu__heading">운영</h2>
+        <button type="button" class="menu__item" data-tab="report">공구 제보하기 <span>(셀러님·공구 소식 아는 분)</span></button>
+        <details class="menu__item">
+          <summary>지금콕은 어떻게 운영되나요?</summary>
+          <div class="howto">
+            <p>화면의 그림은 AI로 만든 일러스트예요.</p>
+            <p>공구 정보는 운영자가 직접 찾아 정리해요. 최저가는 게시 직전에 같은 상품·구성으로 검색한 값이고, 확인한 날짜와 출처를 같이 적어요.</p>
+            <p>[광고] 표시가 있는 링크로 구매하면 지금콕이 수수료를 받을 수 있어요. 공구 판매·배송·환불은 각 셀러가 책임져요.</p>
+            <p>건강 정보는 질병관리청, 국민건강보험공단, 대한소아청소년과학회 등 공식 자료만 옮겨요. 일반 정보이며 아이 상태는 소아청소년과 전문의와 상담하세요.</p>
+          </div>
+        </details>
+        <button type="button" class="menu__item menu__item--danger" id="resetBtn">이 폰에 저장된 내 정보 지우기</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 공구 하나 보기 (공유 링크로 들어왔을 때) -->
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet__box" role="dialog" aria-modal="true" aria-label="공구 보기">
+      <button type="button" class="sheet__close" id="sheetClose" aria-label="닫기"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <nav class="tabbar" id="tabbar" hidden>
+    <button type="button" data-tab="home"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3Z"/></svg>우리 아기<i class="badge" id="newBadge" hidden></i></button>
+    <button type="button" data-tab="agenda"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-13 5h2m4 0h2"/></svg>일정</button>
+    <button type="button" data-tab="likes"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5c-3-3-6-1-8 1-2-2-5-4-8-1-4 4 0 9 8 15 8-6 12-11 8-15Z"/></svg>찜<i class="badge badge--soft" id="likeBadge" hidden></i></button>
+    <button type="button" data-tab="more"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>더보기</button>
+  </nav>
+
+  <script src="js/core.js"></script>
+  <script src="js/sample-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
