@@ -11,7 +11,7 @@
   const labels = () => ({ band: `${myBand().label} 맘`, review: '공구 후기', question: '질문', free: '자유', local: '우리 동네' });
   const action = (name, text, cls = '') => `<button type="button" class="${cls}" data-kt="${name}">${text}</button>`;
   const text = (body) => esc(body).replace(/\r?\n/g, '<br>');
-  const medical = (body) => /열이|고열|미열|해열|약을|약 먹|발진|아파|아프|구토|토해|설사|기침|진단|처방/.test(body) ? '<p class="kt-medical">아이 상태는 소아청소년과 전문의와 상담하세요</p>' : '';
+  const medical = (body) => /열[이은도]?\s?(나|났|올|있)|고열|미열|해열|체온|3[5-9](\.\d)?\s?도|경련|약을|약\s*먹|토했|토해|구토|발진|아파|아프|설사|기침|진단|처방/.test(body) ? '<p class="kt-medical">아이 상태는 소아청소년과 전문의와 상담하세요</p>' : '';
   function ago(date) { const n = Math.max(0, Math.floor((Date.now() - new Date(date)) / 60000)); return n < 1 ? '방금 전' : n < 60 ? `${n}분 전` : n < 1440 ? `${Math.floor(n / 60)}시간 전` : `${Math.floor(n / 1440)}일 전`; }
   function author(p) {
     const b = BANDS.find((b) => b.id === p.band);
@@ -66,7 +66,7 @@
     sheet(p.postId ? '댓글 메뉴' : '글 메뉴', `<div class="kt-menu">${p.mine ? `<button data-kt="delete" data-id="${esc(p.id)}" data-comment="${p.postId ? esc(p.postId) : ''}">내 ${p.postId ? '댓글' : '글'} 삭제하기</button>` : `<button data-kt="report" data-id="${esc(p.id)}" data-comment="${p.postId ? esc(p.postId) : ''}">신고하기</button><button data-kt="block-confirm" data-user="${esc(p.userId)}">이 사람 글 안 보기</button>`}</div>`);
   }
   function privacy() {
-    sheet('개인정보 처리방침', '<p class="kt-demo">검토 전 초안 · 시행일 준비 중</p><div class="kt-policy"><h3>이 폰에만 남는 정보</h3><p>아기 이름·사진·생일, 관심·동네·찜, 소모품·이유식·알림·오늘 체크 기록은 서버로 보내지 않아요. 더보기에서 이 폰의 정보를 지울 수 있어요.</p><h3>콕톡을 이용하면</h3><p>카카오 계정 식별 번호, 닉네임·고른 개월, 글·댓글·공감·신고·차단 기록을 커뮤니티 제공과 운영을 위해 보관해요. 글·댓글은 지우거나 탈퇴할 때까지, 그 밖의 기록은 탈퇴할 때까지 보관해요. 카카오 이메일·프로필 사진·전화번호는 받지 않아요.</p><h3>처리 업체와 제공</h3><p>Supabase Inc.(미국)가 서울 리전에서 데이터 저장·로그인을 처리하고, 카카오가 로그인을 제공해요. 국외 이전 여부 검토와 접속 기록 보관 기간은 준비 중이에요. 법령상 요청 외에는 제3자·광고 회사에 정보를 주지 않아요.</p><h3>내 정보 관리</h3><p>글·댓글을 직접 삭제하거나 콕톡 내 정보에서 탈퇴할 수 있어요. 탈퇴하면 프로필·글·댓글·공감·신고·차단 기록이 함께 지워져요. 만 14세 이상만 이용할 수 있어요.</p><h3>문의와 변경 안내</h3><p>열람·정정·삭제 연락처, 개인정보 보호 책임자 이름·이메일은 준비 중이에요. 방침이 바뀌면 앱 공지로 알려요.</p></div>');
+    sheet('개인정보 처리방침', '<p class="kt-demo">검토 전 초안 · 시행일 준비 중</p><div class="kt-policy"><h3>이 폰에만 남는 정보</h3><p>아기 이름·사진·생일, 관심·동네·찜, 소모품·이유식·알림·오늘 체크 기록은 서버로 보내지 않아요. 더보기에서 이 폰의 정보를 지울 수 있어요.</p><h3>콕톡을 이용하면</h3><p>카카오 계정 식별 번호, 카카오 닉네임·프로필 사진 주소(로그인 때 함께 전달, 사진은 선택 동의, 화면엔 안 씀), 지금콕 닉네임·고른 개월, 글·댓글·공감·신고·차단 기록을 커뮤니티 제공과 운영을 위해 보관해요. 글·댓글은 지우거나 탈퇴할 때까지, 그 밖의 기록은 탈퇴할 때까지 보관해요. 카카오 이메일·전화번호는 받지 않아요.</p><h3>처리 업체와 제공</h3><p>Supabase Inc.(미국)가 서울 리전에서 데이터 저장·로그인을 처리하고, 카카오가 로그인을 제공해요. 국외 이전 여부 검토와 접속 기록 보관 기간은 준비 중이에요. 법령상 요청 외에는 제3자·광고 회사에 정보를 주지 않아요.</p><h3>내 정보 관리</h3><p>글·댓글을 직접 삭제하거나 콕톡 내 정보에서 탈퇴할 수 있어요. 탈퇴하면 프로필·글·댓글·공감·신고·차단 기록이 함께 지워져요. 만 14세 이상만 이용할 수 있어요.</p><h3>문의와 변경 안내</h3><p>열람·정정·삭제 연락처, 개인정보 보호 책임자 이름·이메일은 준비 중이에요. 방침이 바뀌면 앱 공지로 알려요.</p></div>');
   }
   document.addEventListener('change', (e) => { if (e.target.id === 'ktAge') $('koktalkRoot').querySelector('[data-kt="signin"]').disabled = !e.target.checked; });
   document.addEventListener('input', (e) => { if (e.target.id === 'ktWriteBody') $('ktCount').textContent = `${1000 - e.target.value.length}자 남음`; });
