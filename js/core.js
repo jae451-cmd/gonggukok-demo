@@ -163,7 +163,51 @@
     return null;
   }
 
+  // 소모품·이유식(6차). 숫자 입력: 빈칸·NaN·무한대·음수 거부, 0은 allowZero일 때만
+  function inputNumber(value, allowZero = false) {
+    if (value === null || value === undefined || String(value).trim() === '') return null;
+    const number = Number(value);
+    return Number.isFinite(number) && (allowZero ? number >= 0 : number > 0) ? number : null;
+  }
+  // 산 날·양·하루 사용량 → 남은 양·남은 날(내림)·떨어지는 날. 미래 날짜·잘못된 값은 null
+  function supplyDaysLeft(record, today) {
+    const quantity = inputNumber(record.quantity, true), daily = inputNumber(record.daily), bought = parseDate(record.boughtAt);
+    if (quantity === null || daily === null || !bought || bought > today) return null;
+    const remaining = Math.max(0, quantity - daily * daysBetween(today, bought));
+    const days = Math.floor(remaining / daily);
+    if (!Number.isFinite(days) || !Number.isFinite(remaining)) return null;
+    const empty = addDays(today, days); if (Number.isNaN(empty.getTime())) return null;
+    return { remaining, days, emptyDate: iso(empty),
+      ratio: Math.min(1, remaining / (inputNumber(record.purchaseQuantity) || quantity || 1)),
+      status: days <= 3 ? 'urgent' : days <= 7 ? 'soon' : 'plenty' };
+  }
+  // n배죽 = 쌀 1 : 물 n (무게). mode 'total' = 만들 양, 'rice' = 가진 쌀 양
+  function porridgeCalc(mode, ratioValue, amountValue) {
+    const ratio = inputNumber(ratioValue), amount = inputNumber(amountValue);
+    if (!ratio || !amount || !['total', 'rice'].includes(mode)) return null;
+    const rice = mode === 'total' ? amount / (1 + ratio) : amount, water = rice * ratio, total = rice + water;
+    if (![rice, water, total].every(Number.isFinite)) return null;
+    return { rice: Number(rice.toFixed(1)), water: Number(water.toFixed(1)), total: Number(total.toFixed(1)) };
+  }
+
+  /* ---- 이번 주말 우리 동네 ---- */
+  // 다가오는 토·일. 토·일에 보면 그 주말
+  function weekendOf(now) {
+    const d = startOfDay(now), day = d.getDay(), sat = addDays(d, day === 0 ? -1 : 6 - day);
+    return { sat, sun: addDays(sat, 1) };
+  }
+  // 시·도는 꼭, 구는 골랐을 때만 맞춤(구 없는 항목 = 시 전체). 개월·기간이 이번 주말과 겹치는 것만. 구 맞춤 먼저
+  function weekendPicks(items, region, months, now) {
+    if (!region || !region.sido || months < 0) return [];
+    const { sat, sun } = weekendOf(now);
+    return items.filter((p) => p.sido === region.sido && (!region.gu || !p.gu || p.gu === region.gu)
+      && (p.minMonths == null || months >= p.minMonths) && (p.maxMonths == null || months <= p.maxMonths)
+      && (!p.from || parseDate(p.from) <= sun) && (!p.to || parseDate(p.to) >= sat))
+      .sort((a, b) => !a.gu - !b.gu);
+  }
+
   const api = { searchDeals, checkReport, BANDS, CATS, STRONG_SAVE_PCT, parseDate, startOfDay, addDays, addMonths, daysBetween, ymd, iso, md,
-    ageMonths, bandOf, bandIds, dealStatus, savings, parseSpan, windowOf, gcalUrl, icsText, dealEvent, agenda };
+    ageMonths, bandOf, bandIds, dealStatus, savings, parseSpan, windowOf, gcalUrl, icsText, dealEvent, agenda,
+    inputNumber, supplyDaysLeft, porridgeCalc, weekendOf, weekendPicks };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JK = api;
 })(typeof window !== 'undefined' ? window : this);

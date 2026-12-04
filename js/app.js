@@ -188,6 +188,7 @@ function renderHome() {
   $('dealList').innerHTML = list.length ? list.map(({ d }) => dealCard(d)).join('')
     : '<p class="empty panel">지금 이 개월에 열린 공구가 없어요.</p>';
   renderHomeExtras(matched.map(x=>x.d), months, rows, windows);
+  renderWeekendHome();
 }
 function updateHomeProgress() {
   const checks = [...$('infoList').querySelectorAll('input[data-k]')];
@@ -317,10 +318,11 @@ function showTab(name) {
   tab = name;
   $('start').hidden = true; $('tabbar').hidden = false;
   document.querySelectorAll('.tab').forEach((s) => { s.hidden = s.id !== 'tab-' + name; });
-  document.querySelectorAll('.tabbar button').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === name ? 'page' : 'false'));
+  const navName = ['supplies', 'feeding', 'night', 'firstaid', 'weekend'].includes(name) ? 'tools' : name; // 도우미 하위 화면은 도우미 탭에 불
+  document.querySelectorAll('.tabbar button').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === navName ? 'page' : 'false'));
   $('searchBtn').hidden = false;
   $('recentBtn').hidden=false; $('alertsBtn').hidden=false;
-  ({ home: renderHome, agenda: renderAgenda, likes: renderLikes, more: renderMore, search: renderSearch, report: renderReport })[name]();
+  ({ home: renderHome, agenda: renderAgenda, likes: renderLikes, more: renderMore, search: renderSearch, report: renderReport, supplies: renderSupplies, feeding: renderFeeding, tools: renderTools, night: renderNight, firstaid: renderFirstAid, weekend: renderWeekend})[name]();
   updateBadges();
   if (entering) react($('tab-' + name), 'is-entering');
 }
@@ -497,6 +499,7 @@ function renderHomeExtras(deals, months, rows, windows) {
   $('sellerFilterNote').innerHTML=sellerFilter?`${esc(sellerFilter)} <button data-clear-seller>셀러 필터 지우기</button>`:'';
   const alertDeals=(state.likes||[]).map(dealById).filter(d=>d&&(JK.daysBetween(JK.parseDate(d.openDate),now())===1||JK.iso(JK.parseDate(d.closeDate))===JK.iso(now())));
   $('alertsBtn').classList.toggle('has-alert',!!(alertDeals.length||care>=0||newIds.size));
+  renderR6Home();
 }
 function renderAgenda() {
   $('onlyLiked').setAttribute('aria-pressed',String(onlyLiked));
@@ -523,6 +526,7 @@ function showAlerts() {
   const deals=(state.likes||[]).map(dealById).filter(d=>d&&(JK.daysBetween(JK.parseDate(d.openDate),now())===1||JK.iso(JK.parseDate(d.closeDate))===JK.iso(now())));
   const health=data.info.filter(i=>JK.windowOf(i,birthDate(),now())?.phase==='now');
   openUtility('알림함',`<div class="alerts-view"><p class="note">앱 푸시가 아닌, 방문할 때 모아 보는 소식이에요.</p><section><h3>오늘·내일</h3>${deals.map(alertRow).join('')||'<p class="note">내일 오픈·오늘 마감인 찜이 없어요.</p>'}</section><section class="alerts-health"><h3>챙길 것</h3>${health.map(i=>`<p>${esc(i.text)}<span class="alert-window">${esc(JK.windowOf(i,birthDate(),now()).label)}</span><small class="care-source">출처: ${esc(i.sourceName)}</small></p>`).join('')||'<p class="note">현재 시기에 해당하는 챙길 것이 없어요.</p>'}<p class="disclaimer">아이 상태는 소아청소년과 전문의와 상담하세요.</p></section><section><h3>새 공구</h3><p class="note">지난번 이후 새 공구 ${newIds.size}개</p></section></div>`);
+  document.querySelector('.alerts-view').insertAdjacentHTML('afterbegin',`<section><h3>곧 떨어져요</h3>${urgentSupplies().map(({id,result})=>`<button class="utility-link" data-supply-view>${esc(SUPPLIES[id].name)} · ${supplyDayLabel(result.days)}</button>${supplyDealHtml(id,1)}`).join('')||'<p class="note">일주일 안에 떨어질 소모품이 없어요.</p>'}</section>`);
 }
 function batchCalendar() {
   const deals=(state.likes||[]).map(dealById).filter(d=>d&&JK.dealStatus(d,now()));
@@ -571,5 +575,150 @@ function setupR5() {
     else {showSwipeHint=false;state.swipeSeen=true;save();$('swipeHint').hidden=true;}
   });
 }
+/* 소모품·배죽 계산은 core.js(JK)에 있음 — node web/tests/core.test.js로 검사 */
+const { inputNumber, supplyDaysLeft, porridgeCalc } = JK;
+
+const SUPPLIES={diaper:{name:'기저귀',unit:'매'},formula:{name:'분유',unit:'g'},wipes:{name:'물티슈',unit:'매'},babyfood:{name:'이유식(큐브·시판)',unit:'개'}};
+const LOCAL_NOTE='이 폰 브라우저에만 저장돼요. 저장소를 지우면 기록도 사라져요.';
+const FEEDING_NOTE='일반 정보예요. 아이 상태는 소아청소년과 전문의와 상담하세요.';
+let porridgeMode='total';
+function urgentSupplies() {
+  return Object.entries(state.supplies||{}).filter(([id])=>SUPPLIES[id]).map(([id,record])=>({id,result:supplyDaysLeft(record,now())})).filter(x=>x.result&&x.result.days<=7).sort((a,b)=>a.result.days-b.result.days);
+}
+function supplyDeals(id) {return data.deals.filter(d=>d.supply===id&&JK.bandIds(d.bands).includes(myBand().id)&&JK.dealStatus(d,now())).slice(0,2);}
+function supplyDayLabel(days) {return days===0?'오늘 떨어져요':days===1?'내일 떨어져요':`약 ${days}일 뒤 떨어져요`;}
+function supplyDealRow(d) {
+  const st=JK.dealStatus(d,now()),s=JK.savings(d),future=JK.parseDate(d.openDate)>now();
+  const ad=d.ad&&d.ad!=='없음';
+  return `<article class="supply-deal-row"><button class="supply-deal-open" data-open="${esc(d.id)}" aria-label="${esc(d.product)} 상세"><span class="photo-wrap">${photo(d)}<span class="photo-status">${esc(st.tags[0].label)}</span><span class="photo-caption">연출 예시</span></span><span class="supply-deal-copy">${ad?'<span class="tag tag--ad">[광고]</span>':''}<strong>${esc(d.product)}</strong>${future?'<span>오픈 알림 받기(캘린더)</span>':`<span class="supply-price">${won(d.price)}${s?.strong?` <b>${s.pct}% 저렴해요</b>`:s?' · 최저가와 비슷해요':''}</span>${s?`<small class="price-proof">${esc(s.source)} · ${esc(s.checkedAt?JK.md(s.checkedAt):'')} · 최저가 ${won(s.low)} 기준</small>`:''}`}</span></button></article>`;
+}
+function supplyDealHtml(id,limit=2) {
+  const list=supplyDeals(id).slice(0,limit);
+  return list.length?list.map(supplyDealRow).join(''):`<p class="note">지금 열린 ${esc(SUPPLIES[id].name)} 공구는 없어요. 열리면 알림함에 보여 드릴게요.</p>`;
+}
+function feedingMeta() {return data.feeding||window.FEEDING_DATA;}
+function ingredientItems() {return feedingMeta().ingredientGroups.flatMap(g=>g.items);}
+function feedingStageFor(months) {const s=feedingMeta().stages;return s.find(x=>months>=x.from&&months<=x.to)||(months>s[s.length-1].to?s[s.length-1]:s[0]);}
+function sourceLine(keys) {const m=feedingMeta();return `<p class="sample-source">출처: ${keys.map(k=>m.sources[k]).filter(Boolean).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join(' · ')} · ${esc(m.checkedAt.replace(/-/g,'.'))} 확인</p>`;}
+function healthNote(keys) {return `${sourceLine(keys)}<p class="disclaimer">${FEEDING_NOTE}</p>`;}
+function allergenOf(name) {return feedingMeta().allergens?.ingredientMap?.[name]||'';}
+function renderR6Home() {
+  const urgent=urgentSupplies(),first=urgent[0];
+  $('homeSupplyUrgent').hidden=!first;
+  $('homeSupplyUrgent').innerHTML=first?`<button data-supply-view>${esc(SUPPLIES[first.id].name)} · ${supplyDayLabel(first.result.days)}</button><button data-supply-buy="${first.id}">새로 샀어요</button>`:'';
+  $('homeSupplyDeals').hidden=!first;
+  $('homeSupplyDeals').innerHTML=first?supplyDealHtml(first.id):'';
+  if(first)$('alertsBtn').classList.add('has-alert');
+}
+/* 도우미 탭: 이유식·소모품·밤 진료를 한곳에 (홈은 공구 중심으로 둠) */
+const NIGHT_LINKS=[
+  {title:'달빛어린이병원 찾기',desc:'평일 밤·휴일에 아이를 보는 병원이에요(보건복지부 지정). 지역별 목록에서 지금 진료 중인지 보여요.',url:'https://www.e-gen.or.kr/moonlight/main.do'},
+  {title:'지금 여는 병원 찾기',desc:'내 주변에서 지금 진료하는 병원·의원을 지도로 찾아요.',url:'https://www.e-gen.or.kr/egen/search_hospital.do'},
+  {title:'약국 찾기',desc:'밤 늦게 여는 약국도 찾을 수 있어요.',url:'https://www.e-gen.or.kr/egen/search_pharmacy.do'},
+  {title:'응급실 찾기',desc:'가까운 응급실을 찾아요.',url:'https://www.e-gen.or.kr/egen/search_emergency_room.do'}
+];
+function renderTools() {
+  const months=JK.ageMonths(birthDate(),now()),meta=feedingMeta(),inFeeding=months>=meta.minMonths&&months<=meta.maxMonths,urgent=urgentSupplies()[0];
+  const row=(attr,title,sub)=>`<button type="button" class="menu__item tool-row" ${attr}><b>${title}</b><span>${sub}</span></button>`;
+  $('toolsList').innerHTML=row('data-tab="firstaid"','응급처치','목에 걸렸을 때 · 심폐소생술 · 열 · 화상 · 삼켰을 때')
+    +row('data-night-view','밤·휴일 진료 찾기','달빛어린이병원 · 지금 여는 병원 · 약국')
+    +row('data-feeding-view','이유식 도우미',inFeeding?`지금은 ${esc(feedingStageFor(months).title)} · 배죽 계산 · 먹어 본 재료`:'배죽 계산 · 먹어 본 재료 기록')
+    +row('data-supply-view','우리 집 소모품',urgent?`${esc(SUPPLIES[urgent.id].name)} ${supplyDayLabel(urgent.result.days)}`:'기저귀·분유 떨어질 날 미리 알기')
+    +row('data-tab="weekend"','이번 주말 우리 동네',state.night?.sido?`${esc(weekendRegionName(state.night))} · 아이랑 갈 만한 곳`:'지역 고르면 아이랑 갈 곳을 매주 골라 드려요');
+}
+const SIDO_SHORT={'서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천','전남광주통합특별시':'광주·전남','대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종','경기도':'경기','강원특별자치도':'강원','충청북도':'충북','충청남도':'충남','전북특별자치도':'전북','경상북도':'경북','경상남도':'경남','제주특별자치도':'제주'};
+function moonlightHtml() {
+  const M=window.MOONLIGHT_DATA;if(!M)return '';
+  const pick=state.night||{},rows=M.list.map(([name,addr,tel,hours])=>{const [sido,gu='']=addr.split(' ');return {name,addr,tel,hours,sido,gu};});
+  const sidos=[...new Set(rows.map(r=>r.sido))],inSido=rows.filter(r=>r.sido===pick.sido),gus=[...new Set(inSido.map(r=>r.gu))].sort(),noGu=pick.gu&&!gus.includes(pick.gu),shown=inSido.filter(r=>!pick.gu||noGu||r.gu===pick.gu); // 주말 화면에서 고른 구에 병원이 없으면 시 전체
+  const chip=(attr,v,label,on)=>`<button type="button" class="chip" ${attr}="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
+  return `<section class="moonlight"><h2>우리 동네 달빛어린이병원</h2><p class="note">평일 밤·휴일에 아이를 진료하는 곳이에요. 고른 지역은 이 폰에 기억해 둬요.</p>
+<div class="chips" role="group" aria-label="시·도">${sidos.map(s=>chip('data-moon-sido',s,SIDO_SHORT[s]||s,s===pick.sido)).join('')}</div>
+${pick.sido&&gus.length>1?`<div class="chips moon-gu" role="group" aria-label="시·군·구">${chip('data-moon-gu','','전체',!pick.gu)}${gus.map(g=>chip('data-moon-gu',g,g,g===pick.gu)).join('')}</div>`:''}
+${pick.sido?`<p class="moon-count">${noGu?esc(pick.gu)+'에는 없어서 ':''}${esc(SIDO_SHORT[pick.sido]||pick.sido)}${pick.gu&&!noGu?' '+esc(pick.gu):noGu?' 전체':''} · ${shown.length}곳 · 가기 전에 꼭 전화로 확인하세요</p>${shown.map(r=>{const td=HOURS.todayHours(r.hours,now()),week=HOURS.weekSummary(r.hours);return `<div class="moon-row"><div><b>${esc(r.name)}</b>${r.hours?`<span class="moon-today">오늘(${td.day}) ${td.text?esc(td.text):'시간 정보 없음 · 전화로 확인'}</span>`:''}<span>${esc(r.addr)}</span>${week.length?`<details class="moon-week"><summary>요일별 진료시간</summary>${week.map(l=>`<span>${esc(l)}</span>`).join('')}</details>`:''}</div><a class="moon-call" href="tel:${esc(r.tel)}" aria-label="${esc(r.name)} 전화 걸기 ${esc(r.tel)}">전화</a></div>`;}).join('')}`:'<p class="note">위에서 지역을 골라 주세요.</p>'}
+<p class="sample-source">출처: <a href="${esc(M.source.url)}" target="_blank" rel="noopener">${esc(M.source.name)}</a> · ${esc(M.checkedAt.replace(/-/g,'.'))} 확인 · 진료시간은 확인한 날 기준이라 바뀔 수 있어요. 공휴일·지금 진료 중인지는 원문이나 전화로 확인하세요.</p></section>`;
+}
+function renderFirstAid() {
+  const F=window.FIRSTAID_DATA;
+  $('firstaidContent').innerHTML=`<div class="night-urgent"><p><b>먼저 119에 전화해요</b><br><small>119에서 응급처치를 안내받을 수 있어요</small></p><a class="btn" href="tel:119">119 전화하기</a></div><p class="note">짧은 요약이에요. 그림이 있는 원문을 미리 한 번 봐 두세요.</p>${F.cards.map(c=>`<details class="menu__item aid-card"><summary><b>${esc(c.title)}</b>${c.who?`<span>${esc(c.who)}</span>`:''}</summary><ol>${c.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ol><p class="sample-source">출처: <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(F.sourceName)} 원문(그림) 보기 ↗</a> · ${esc(F.checkedAt.replace(/-/g,'.'))} 확인</p></details>`).join('')}<p class="note">이 내용은 일반 안내이고 응급처치 교육을 대신하지 않아요. 실습 교육을 한 번 받아 두면 좋아요.</p><p class="disclaimer">${FEEDING_NOTE}</p>`;
+}
+function renderNight() {
+  $('nightContent').innerHTML=`<div class="night-urgent"><p><b>위급해 보이면 바로 119</b></p><a class="btn" href="tel:119">119 전화하기</a></div>${moonlightHtml()}<h2 class="menu__heading">다른 방법으로 찾기</h2>${NIGHT_LINKS.map(l=>`<a class="menu__item tool-row" href="${esc(l.url)}" target="_blank" rel="noopener"><b>${esc(l.title)} ↗</b><span>${esc(l.desc)}</span></a>`).join('')}<p class="note">진료 시간은 자주 바뀌어요. 가기 전에 꼭 병원에 전화로 확인하세요.</p><p class="sample-source">출처: <a href="https://www.e-gen.or.kr/" target="_blank" rel="noopener">중앙응급의료센터 응급의료포털 E-Gen</a> · 2026.12.04 확인</p><p class="disclaimer">${FEEDING_NOTE}</p>`;
+}
+function renderSupplies() {
+  const records=Object.entries(state.supplies||{}).filter(([id])=>SUPPLIES[id]);
+  $('supplyContent').innerHTML=records.length?`<div class="supply-adds">${Object.entries(SUPPLIES).filter(([id])=>!state.supplies[id]).map(([id,item])=>`<button class="text-toggle" data-supply-buy="${id}">+ ${item.name}</button>`).join('')}</div>${records.map(([id,record])=>{
+    const result=supplyDaysLeft(record,now()),item=SUPPLIES[id];
+    if(!result)return `<section class="supply-item"><h2>${item.name}</h2><p>저장된 값을 다시 확인해 주세요.</p><button data-supply-buy="${id}">다시 입력하기</button></section>`;
+    return `<section class="supply-item supply-${result.status}"><div class="dashboard-heading"><h2>${item.name}</h2><span>${result.status==='urgent'?'3일 안':result.status==='soon'?'일주일 안':'넉넉해요'}</span></div><p class="supply-count">${result.days<=1?supplyDayLabel(result.days):`약 <b>${result.days}일</b> 남았어요`}</p><p class="note">${JK.md(JK.parseDate(result.emptyDate))}쯤 떨어져요 · 약 ${Number(result.remaining.toFixed(1))}${esc(item.unit)} 남음</p><progress max="1" value="${result.ratio}" aria-label="${item.name} 남은 양 ${Math.round(result.ratio*100)}퍼센트"></progress><div class="supply-actions"><button data-supply-buy="${id}">새로 샀어요</button><button data-supply-correct="${id}">남은 양 고치기</button><button data-supply-empty="${id}">다 썼어요</button></div><p class="note">입력한 하루 사용량 ${esc(record.daily)}${item.unit} 기준 추정이에요.</p><div class="supply-connections"><h3>관련 공구</h3>${supplyDealHtml(id)}</div></section>`;
+  }).join('')}`:`<div class="feature-empty"><h2>매일 적지 않아도 돼요</h2><p>살 때 한 번, 산 양과 하루 사용량을 적으면 떨어질 날을 계산해요.</p><button class="btn" data-supply-buy="diaper">기저귀부터 추가하기</button></div>`;
+}
+function openSupplyForm(id,correct=false) {
+  const item=SUPPLIES[id];if(!item)return;
+  const old=state.supplies?.[id],result=old?supplyDaysLeft(old,now()):null;
+  openUtility(correct?'남은 양 고치기':old?'새로 샀어요':`${item.name} 추가하기`,`<form id="supplyForm" novalidate><p>${item.name} · ${esc(item.unit)} 단위로 적어요.</p>${correct?'':`<label class="field"><span>산 날</span><input name="boughtAt" type="date" value="${JK.iso(now())}" max="${JK.iso(now())}" required></label>`}<label class="field"><span>${correct?'지금 실제로 남은 양':'산 양'} (${item.unit})</span><input name="quantity" inputmode="decimal" value="${correct?result?.remaining??'':old?.purchaseQuantity??''}" autocomplete="off"></label>${correct?'':`<label class="field"><span>하루에 대략 쓰는 양 (${item.unit})</span><input name="daily" inputmode="decimal" value="${old?.daily??''}" autocomplete="off"></label><p class="note">직접 고르는 숫자 보기예요. 평균·권장 사용량이 아니에요.</p><div class="number-options">${(id==='diaper'||id==='wipes'?[4,6,8,10]:[1,2,3,4]).map(n=>`<button type="button" data-usage="${n}">하루 ${n}${item.unit}</button>`).join('')}</div>`}<p class="form-err" id="supplyError" role="alert" hidden></p><p class="note">${LOCAL_NOTE}</p><button class="btn">저장하기</button></form>`);
+  $('supplyForm').onsubmit=e=>{
+    e.preventDefault();const f=e.currentTarget.elements,quantity=inputNumber(f.quantity.value,correct),daily=correct?old.daily:inputNumber(f.daily.value),boughtAt=correct?JK.iso(now()):f.boughtAt.value;
+    if(quantity===null||daily===null||!supplyDaysLeft({quantity,daily,boughtAt},now())){$('supplyError').textContent='날짜와 양을 확인해 주세요. 산 양·하루 사용량은 0보다 큰 숫자로 적어요.';$('supplyError').hidden=false;return;}
+    state.supplies={...(state.supplies||{}),[id]:{quantity,daily,boughtAt,purchaseQuantity:correct?old.purchaseQuantity:quantity}};save();closeSheet();showTab('supplies');
+  };
+}
+function renderFeeding() {
+  const meta=feedingMeta(),stage=feedingStageFor(JK.ageMonths(birthDate(),now())),al=meta.allergens,lines=l=>l.map(x=>`<p>${esc(x)}</p>`).join('');
+  $('feedingStage').innerHTML=`<h2>${esc(stage.title)}</h2><p class="sample-source">만 ${stage.from}~${stage.to}개월</p>${lines(stage.lines)}${sourceLine(stage.sources)}<details><summary>모든 개월 공통 주의점</summary>${lines(meta.cautions.lines)}${sourceLine(meta.cautions.sources)}</details><details><summary>다른 개월 보기</summary>${meta.stages.filter(s=>s!==stage).map(s=>`<h3>만 ${s.from}~${s.to}개월 · ${esc(s.title)}</h3>${lines(s.lines)}${sourceLine(s.sources)}`).join('')}</details><p class="disclaimer">${FEEDING_NOTE}</p>`;
+  renderPorridge();
+  $('ingredientSummary').textContent=`먹어 본 재료 ${Object.keys(state.ingredients||{}).filter(name=>ingredientItems().includes(name)).length}가지`;
+  $('ingredientList').innerHTML=`<p class="sample-source">종류별로 묶었을 뿐, 먹이는 순서나 권장 목록이 아니에요. ◇는 가공식품 알레르기 표시 대상 원재료예요.</p>${meta.ingredientGroups.map(group=>`<section><h3>${esc(group.title)}</h3><div class="ingredient-grid">${group.items.map(name=>`<button data-ingredient="${esc(name)}">${allergenOf(name)?'◇ ':''}${esc(name)}<span>${state.ingredients?.[name]?'기록 있음 ✓':'기록하기'}</span></button>`).join('')}</div></section>`).join('')}${al?`<details><summary>◇ 알레르기 표시 대상 원재료 보기</summary><p>가공식품 포장에 꼭 표시해야 하는 원재료예요. 우리 아기에게 알레르기가 있다는 뜻은 아니에요.</p><p>${esc(al.current.join(', '))}</p><p>${esc(al.addedFrom.replace(/-/g,'.'))}부터 ${esc(al.added.join('·'))}가 추가돼요.</p>${sourceLine([al.source])}</details>`:''}`;
+  const linked=data.deals.filter(d=>d.category==='수유·이유식'&&(d.supply==='babyfood'||d.product.includes('식판'))&&JK.dealStatus(d,now())).slice(0,2);
+  $('feedingDeals').hidden=!linked.length;
+  $('feedingDeals').innerHTML=`<h2>이유식 관련 공구</h2><p class="sample-source">구매를 권하는 목록이 아니에요.</p>${linked.map(d=>dealCard(d,{row:true})).join('')}`;
+}
+function renderPorridge() {
+  $('porridgeForm').innerHTML=`<div class="feature-segment" role="group" aria-label="계산 방향"><button type="button" data-porridge-mode="total" aria-pressed="${porridgeMode==='total'}">만들 양으로</button><button type="button" data-porridge-mode="rice" aria-pressed="${porridgeMode==='rice'}">가진 재료로</button></div><label class="field"><span>몇 배죽인가요? (쌀 기준)</span><input name="ratio" inputmode="decimal" autocomplete="off" aria-describedby="ratioNote"></label><div class="number-options">${[5,7,10].map(n=>`<button type="button" data-ratio="${n}">${n}배</button>`).join('')}</div><p class="note" id="ratioNote">계산용 숫자 보기예요. 월령별 단계 추천이 아니에요.</p><label class="field"><span>${porridgeMode==='total'?'만들 양':'가진 쌀 양'} (g)</span><input name="amount" inputmode="decimal" autocomplete="off"></label><p id="porridgeResult" class="calc-result" aria-live="polite">배수와 양을 입력하면 결과가 보여요.</p><p class="note">n배죽은 쌀과 물을 1:n으로 잡은 무게 계산이에요. 물 1g을 약 1ml로 표시해요. 조리 후 무게는 달라질 수 있어요.</p><p class="note">밥으로 계산 (준비 중)</p>`;
+  $('porridgeForm').oninput=updatePorridge;
+  $('porridgeForm').onsubmit=e=>{e.preventDefault();updatePorridge();};
+}
+function updatePorridge() {
+  const f=$('porridgeForm').elements,result=porridgeCalc(porridgeMode,f.ratio.value,f.amount.value);
+  $('porridgeResult').textContent=result?`쌀 ${result.rice.toFixed(1)}g · 물 ${result.water.toFixed(1)}ml${porridgeMode==='rice'?` · 합계 ${result.total.toFixed(1)}g`:''}`:'배수와 양을 0보다 큰 숫자로 적어 주세요.';
+}
+function openIngredient(name) {
+  if(!ingredientItems().includes(name))return;
+  const old=state.ingredients?.[name];
+  openUtility(`${esc(name)} 기록`,`<form id="ingredientForm" novalidate><p class="sample-source">${allergenOf(name)?`◇ 가공식품 알레르기 표시 대상이에요(${esc(allergenOf(name))}). `:''}새 재료는 한 번에 한 가지씩 넣고 3~7일쯤 지켜봐요.</p><label class="field"><span>처음 먹은 날</span><input type="date" name="firstDate" aria-describedby="ingredientDateError" max="${JK.iso(now())}" value="${esc(old?.firstDate||JK.iso(now()))}"><small class="form-err field-error" id="ingredientDateError" role="alert" hidden></small></label><label class="field"><span>직접 지켜본 날 수</span><input name="observedDays" inputmode="decimal" aria-describedby="ingredientDaysError" value="${esc(old?.observedDays||'')}" autocomplete="off"><small class="form-err field-error" id="ingredientDaysError" role="alert" hidden></small></label><div class="feature-segment" role="group" aria-label="직접 관찰한 상태" aria-describedby="ingredientError"><button type="button" data-reaction="okay" aria-pressed="${old?.reaction==='okay'}">괜찮았어요</button><button type="button" data-reaction="issue" aria-pressed="${old?.reaction==='issue'}">이상 있었어요</button></div><p class="form-err field-error" id="ingredientError" role="alert" hidden></p><p id="reactionAdvice" class="reaction-advice" ${old?.reaction==='issue'?'':'hidden'}>이런 경우 소아청소년과 상담을 권해요.</p><label class="field"><span>메모 (선택)</span><textarea name="memo" maxlength="300">${esc(old?.memo||'')}</textarea></label>${healthNote(['kdca','kpsFoods'])}<p class="note">${LOCAL_NOTE}</p><button type="submit" class="btn">기록 저장하기</button></form>`);
+  $('ingredientForm').dataset.observationReaction=old?.reaction||'';
+  $('ingredientForm').oninput=e=>{const id=e.target.getAttribute('aria-describedby');if(id&&$(id))$(id).hidden=true;e.target.removeAttribute('aria-invalid');};
+  $('ingredientForm').onsubmit=e=>{
+    e.preventDefault();const f=e.currentTarget.elements,days=inputNumber(f.observedDays.value),date=JK.parseDate(f.firstDate.value),reaction=e.currentTarget.dataset.observationReaction;
+    e.currentTarget.querySelectorAll('.field-error').forEach(x=>x.hidden=true);
+    e.currentTarget.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
+    const bad=!date||date>now()?{id:'ingredientDateError',message:'오늘까지의 날짜를 적어 주세요.',field:f.firstDate}:!days||!Number.isSafeInteger(days)?{id:'ingredientDaysError',message:'지켜본 날 수를 0보다 큰 정수로 적어 주세요.',field:f.observedDays}:!['okay','issue'].includes(reaction)?{id:'ingredientError',message:'직접 관찰한 상태를 골라 주세요.',field:e.currentTarget.querySelector('[data-reaction]')}:null;
+    if(bad){$(bad.id).textContent=bad.message;$(bad.id).hidden=false;bad.field.setAttribute('aria-invalid','true');bad.field.focus();return;}
+    state.ingredients={...(state.ingredients||{}),[name]:{firstDate:f.firstDate.value,observedDays:days,reaction,memo:f.memo.value.trim()}};save();closeSheet();showTab('feeding');
+    if(reaction==='issue')openUtility('관찰 기록을 저장했어요',`<p class="reaction-advice">이런 경우 소아청소년과 상담을 권해요.</p>${healthNote(['kpsFoods'])}<p class="note">${LOCAL_NOTE}</p><button class="utility-link" data-feeding-view>재료 목록으로</button>`);
+  };
+}
+function setupR6() {
+  document.querySelector('main').insertAdjacentHTML('beforeend','<section id="tab-supplies" class="tab" hidden><h1 class="page-title">우리 집 소모품</h1><p class="note">'+LOCAL_NOTE+'</p><div id="supplyContent"></div></section><section id="tab-feeding" class="tab" hidden><h1 class="page-title">이유식 도우미</h1><p class="note">'+LOCAL_NOTE+'</p><section id="feedingStage"></section><section id="porridgeSection"><h2>배죽 계산기</h2><form id="porridgeForm"></form></section><section id="ingredientsSection"><h2>먹어 본 재료</h2><p id="ingredientSummary"></p><div id="ingredientList"></div></section><section id="feedingDeals"></section></section>');
+  document.querySelector('.summary-grid').insertAdjacentHTML('afterend','<div id="homeSupplyUrgent" class="home-supply-urgent" hidden></div>');
+  $('homeSupplyUrgent').insertAdjacentHTML('afterend','<section id="homeSupplyDeals" aria-label="곧 떨어질 소모품 공구" hidden></section>');
+  document.querySelector('main').insertAdjacentHTML('beforeend','<section id="tab-tools" class="tab" hidden><h1 class="page-title">육아 도우미</h1><div class="menu" id="toolsList"></div></section><section id="tab-night" class="tab" hidden><h1 class="page-title">밤·휴일 진료 찾기</h1><div class="menu" id="nightContent"></div></section><section id="tab-firstaid" class="tab" hidden><h1 class="page-title">응급처치</h1><div class="menu" id="firstaidContent"></div></section>');
+  ['supplies','feeding','night','firstaid'].forEach(id=>$('tab-'+id).insertAdjacentHTML('afterbegin','<button type="button" class="link-btn back-link" data-tab="tools">← 육아 도우미</button>'));
+  document.addEventListener('click',e=>{
+    const m=e.target.closest('[data-moon-sido],[data-moon-gu]');
+    if(m){state.night=m.hasAttribute('data-moon-sido')?{sido:m.dataset.moonSido,gu:''}:{...state.night,gu:m.dataset.moonGu};save();showTab(tab);return;} // 지역은 밤 진료·주말 우리 동네가 같이 씀
+    const b=e.target.closest('[data-supply-view],[data-feeding-view],[data-night-view],[data-supply-buy],[data-supply-correct],[data-supply-empty],[data-usage],[data-porridge-mode],[data-ratio],[data-ingredient],[data-reaction]');if(!b)return;
+    if(b.matches('[data-supply-view],[data-feeding-view],[data-night-view]')){closeSheet();showTab(b.hasAttribute('data-supply-view')?'supplies':b.hasAttribute('data-night-view')?'night':'feeding');window.scrollTo(0,0);}
+    else if(b.dataset.supplyBuy)openSupplyForm(b.dataset.supplyBuy);
+    else if(b.dataset.supplyCorrect)openSupplyForm(b.dataset.supplyCorrect,true);
+    else if(b.dataset.supplyEmpty){const id=b.dataset.supplyEmpty;state.supplies[id]={...state.supplies[id],quantity:0,boughtAt:JK.iso(now())};save();renderSupplies();}
+    else if(b.dataset.usage){$('supplyForm').elements.daily.value=b.dataset.usage;}
+    else if(b.dataset.porridgeMode){porridgeMode=b.dataset.porridgeMode;renderPorridge();}
+    else if(b.dataset.ratio){$('porridgeForm').elements.ratio.value=b.dataset.ratio;updatePorridge();}
+    else if(b.dataset.ingredient)openIngredient(b.dataset.ingredient);
+    else if(b.dataset.reaction){$('ingredientForm').dataset.observationReaction=b.dataset.reaction;document.querySelectorAll('[data-reaction]').forEach(x=>{x.setAttribute('aria-pressed',String(x===b));x.removeAttribute('aria-invalid');});$('reactionAdvice').hidden=b.dataset.reaction!=='issue';$('ingredientError').hidden=true;}
+  });
+}
 setupR5();
+setupR6();
 init();
