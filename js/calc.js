@@ -10,8 +10,10 @@ const CALC_PARTS = [
 ];
 const ccWon = (n) => { const v = Math.round(n / 1000) / 10; return v.toLocaleString('ko-KR') + '만 원'; };
 
-function calcInput() {
-  const c = { ...CALC_DEFAULT, ...state.calc };
+// 저장 흐름: 처음엔 조건 넣기 → [저장하고 계산하기] → 결과(맨 위 "내 조건" + [조건 바꾸기]). 입력 중엔 calcDraft만 바뀌고 저장 버튼을 눌러야 state.calc에 저장
+let calcDraft = null, calcEditing = false;
+const calcSaved = () => ({ ...CALC_DEFAULT, ...state.calc });
+function calcInput(c = calcSaved()) {
   const C = window.MONEY_DATA.calc;
   const num = (v) => Math.max(0, Number(v) || 0);
   return {
@@ -34,12 +36,33 @@ function calcPersonFields(who, label, v) {
     </div></fieldset>`;
 }
 
+function calcSummary(c) {
+  const C = window.MONEY_DATA.calc, p = calcInput(c);
+  const who = (label, v, x) => x.wage ? `${label} 월 ${Number(v.wage).toLocaleString('ko-KR')}만 · ${x.months}개월(생후 ${x.start}개월부터)` : `${label} 육아휴직 안 함`;
+  return [Number(c.order) >= 2 ? '둘째 이상' : '첫째', (C.childByRegion.find((r) => r.id === c.region) || C.childByRegion[0]).label,
+    c.daycare === '' ? '어린이집 안 보냄' : `어린이집 생후 ${c.daycare}개월부터`, ...(c.single ? ['한부모'] : []),
+    who(c.single ? '부모' : '엄마', c.mom, p.mom), ...(c.single ? [] : [who('아빠', c.dad, p.dad)])];
+}
 function renderCalc() {
-  const c = { ...CALC_DEFAULT, ...state.calc }, C = window.MONEY_DATA.calc;
+  const C = window.MONEY_DATA.calc, saved = !!state.calc?.saved, editing = !saved || calcEditing;
+  if (editing && !calcDraft) calcDraft = JSON.parse(JSON.stringify(calcSaved()));
+  const c = calcDraft || calcSaved();
   const seg = (key, opts) => `<div class="cc-seg" role="group">${opts.map(([v, l]) => `<button type="button" data-calc-pick="${key}" data-v="${esc(v)}" aria-pressed="${String(c[key]) === String(v)}">${esc(l)}</button>`).join('')}</div>`;
-  $('calcContent').innerHTML = `<div class="ph-head"><p>우리 집은 얼마?</p><h1 data-ico="🧮" data-tone="mint">받을 돈 계산기</h1></div>
-    <p class="note">조건을 넣으면 생후 24개월까지 매달 받을 돈을 합쳐 보여 줘요. 입력한 월급은 이 폰에만 저장돼요.</p>
-    <div id="calcResult"></div>
+  const foot = `<a class="mn-129" href="tel:1350"><span aria-hidden="true">☎</span><span><b>육아휴직 급여는 1350</b><small>고용노동부 고객상담센터에 물어보세요</small></span></a>
+    <p class="disclaimer">예상 금액이에요. 실제 금액은 고용센터·주민센터 확인 결과를 따라요. 지역 출산지원금은 빠져 있어요.</p>
+    <p class="sample-source">출처: ${C.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join(' · ')} · 부모급여·아동수당·첫만남은 받을 돈 달력 출처 · ${esc(checkedDate(JK.parseDate(C.checkedAt)))} 확인</p>`;
+  const head = `<div class="ph-head"><p>우리 집은 얼마?</p><h1 data-ico="🧮" data-tone="mint">받을 돈 계산기</h1></div>`;
+  if (!editing) {
+    $('calcContent').innerHTML = `${head}
+      <section class="cc-mine"><div class="cc-mine__top"><b>내 조건</b><button type="button" class="cc-edit" data-calc-edit>조건 바꾸기</button></div>
+        <ul>${calcSummary(c).map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>
+      <div id="calcResult"></div>${foot}`;
+    renderCalcResult();
+    return;
+  }
+  $('calcContent').innerHTML = `${head}
+    <ol class="cc-steps" aria-label="순서"><li class="is-on">조건 넣기</li><li>저장</li><li>결과 보기</li></ol>
+    <p class="note">아래 조건을 넣고 저장하면 생후 24개월까지 매달 받을 돈을 합쳐 보여 줘요. 입력한 월급은 이 폰에만 저장돼요.</p>
     <section class="cc-form" aria-label="조건 넣기">
       <h2 data-ico="✏️" data-tone="peach">조건 넣기</h2>
       <div class="cc-row"><span class="cc-label">몇째예요?</span>${seg('order', [[1, '첫째'], [2, '둘째 이상']])}</div>
@@ -48,12 +71,10 @@ function renderCalc() {
       <label class="cc-check"><input type="checkbox" data-calc="single" ${c.single ? 'checked' : ''}> 한부모 가정이에요</label>
       ${calcPersonFields('mom', c.single ? '육아휴직하는 부모' : '엄마', c.mom)}
       ${c.single ? '' : calcPersonFields('dad', '아빠', c.dad)}
-      <p class="cc-hint">통상임금은 기본급과 매달 고정으로 받는 수당이에요. 모르면 세전 월급으로 넣어 보세요. 육아휴직 급여는 고용보험에 180일 이상 가입했을 때 받아요.</p>
-    </section>
-    <a class="mn-129" href="tel:1350"><span aria-hidden="true">☎</span><span><b>육아휴직 급여는 1350</b><small>고용노동부 고객상담센터에 물어보세요</small></span></a>
-    <p class="disclaimer">예상 금액이에요. 실제 금액은 고용센터·주민센터 확인 결과를 따라요. 지역 출산지원금은 빠져 있어요.</p>
-    <p class="sample-source">출처: ${C.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join(' · ')} · 부모급여·아동수당·첫만남은 받을 돈 달력 출처 · ${esc(checkedDate(JK.parseDate(C.checkedAt)))} 확인</p>`;
-  renderCalcResult();
+      <p class="cc-hint">통상임금은 기본급과 매달 고정으로 받는 수당이에요. 모르면 세전 월급으로 넣어 보세요. 육아휴직을 안 하면 월급 칸을 비워 두세요. 육아휴직 급여는 고용보험에 180일 이상 가입했을 때 받아요.</p>
+      <button type="button" class="cc-save" data-calc-save>저장하고 계산하기</button>
+      ${saved ? '<button type="button" class="cc-cancel" data-calc-cancel>바꾸지 않고 돌아가기</button>' : ''}
+    </section>${foot}`;
 }
 
 function renderCalcResult() {
@@ -82,20 +103,27 @@ function renderCalcResult() {
 }
 
 document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="tab-calc" class="tab" hidden><button type="button" class="link-btn back-link" data-tab="money">← 받을 돈 달력</button><div id="calcContent"></div></section>');
-function calcSet(path, value) {
-  const c = JSON.parse(JSON.stringify({ ...CALC_DEFAULT, ...state.calc }));
+function calcSet(path, value) { // 입력 중엔 초안만 바꿈(저장 버튼 전까지 state에 안 씀)
   const [a, b] = path.split('.');
-  if (b) c[a] = { ...c[a], [b]: value }; else c[a] = value;
-  state.calc = c; save();
+  if (b) calcDraft[a] = { ...calcDraft[a], [b]: value }; else calcDraft[a] = value;
 }
 document.addEventListener('input', (e) => {
-  const el = e.target.closest('[data-calc]'); if (!el) return;
+  const el = e.target.closest('[data-calc]'); if (!el || !calcDraft) return;
   calcSet(el.dataset.calc, el.type === 'checkbox' ? el.checked : el.value);
-  if (el.type === 'checkbox') renderCalc(); else renderCalcResult();
+  if (el.type === 'checkbox') renderCalc();
 });
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-calc-pick]'); if (!b) return;
-  calcSet(b.dataset.calcPick, b.dataset.v);
-  b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-  renderCalcResult();
+  const b = e.target.closest('[data-calc-pick],[data-calc-save],[data-calc-edit],[data-calc-cancel]'); if (!b) return;
+  if (b.dataset.calcPick) {
+    calcSet(b.dataset.calcPick, b.dataset.v);
+    b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    return;
+  }
+  if (b.hasAttribute('data-calc-save')) {
+    state.calc = { ...calcDraft, saved: true };
+    if (!save().ok) toast('저장 공간이 부족해요.'); else toast('조건을 저장했어요.');
+  }
+  calcEditing = b.hasAttribute('data-calc-edit');
+  calcDraft = null;
+  renderCalc(); window.scrollTo(0, 0);
 });
