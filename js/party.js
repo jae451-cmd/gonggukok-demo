@@ -16,7 +16,7 @@ function partyInEvent(kind) { return PARTY_DATA.vendors.filter((v) => v.events.i
 function partyResults() {
   return partyInEvent(partyKind).filter((v) => (!partyThemes.length || partyThemes.some((t) => v.themes.includes(t))) && (!partyPrice || partyTier(v) === partyPrice));
 }
-const manwon = (p) => `${+(p / 10000).toFixed(2)}만`;
+const manwon = (p) => p < 100000 ? p.toLocaleString('ko-KR') : `${+(p / 10000).toFixed(1)}만`; // 10만 아래는 49,800처럼 그대로
 function partyPriceShort(v) { return v.priceFrom == null ? '가격 문의' : `${manwon(v.priceFrom)}원부터`; }
 function partyPriceFull(v) { return v.priceFrom == null ? '가격 문의' : v.priceTo ? `${manwon(v.priceFrom)}~${manwon(v.priceTo)}원` : `${manwon(v.priceFrom)}원부터`; }
 // 그림이 없으면 종류별 색 + 기호가 보인다(onerror로 img를 지움)
@@ -66,7 +66,7 @@ function partyList() {
 function partyDetail() {
   const D = PARTY_DATA, v = D.vendors.find((x) => x.id === partyVendor);
   if (!v) { partyView = 'hub'; return partyHub(); }
-  return `${partyBack('data-party-go="back"', D.kinds[v.kind])}
+  return `${partyBack('data-party-go="back"', partyFrom === 'saved' ? '저장한 업체' : D.kinds[v.kind])}
   <div class="pd-hero">${partyImg(v.id, v.kind, 'pimg--hero', true)}${partyHeart(v)}</div>
   <p class="pd-meta">${esc(D.kinds[v.kind])} · ${esc(v.region)}</p><h1 class="pd-name">${esc(v.name)}</h1>
   <p class="pd-price">${esc(partyPriceFull(v))}${v.unit ? `<small>${esc(v.unit)}</small>` : ''}</p>

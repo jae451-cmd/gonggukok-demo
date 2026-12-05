@@ -89,3 +89,5 @@
 }
 .pl-chips .chip{background:var(--c-card);border:1px solid var(--c-line);border-radius:99px;color:var(--c-ink);padding:9px 15px;text-decoration:none}
 #tab-party .back-link{min-width:44px}.party-foot a{display:inline-flex;align-items:center;min-height:44px}
+.r11-segments button,.party-switch button{background:#FBE0D5;box-shadow:inset 0 0 0 1px #F3CDBE}
+@media(prefers-color-scheme:dark){.r11-segments button,.party-switch button{background:var(--c-tint);box-shadow:none}}
