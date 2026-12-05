@@ -56,7 +56,7 @@ function moneyHero(born) {
 }
 function moneyOnestop() {
   const O = window.MONEY_DATA.onestop;
-  return `<section class="mn-sec"><h2>출생신고 때 한 번에</h2><ol class="mn-steps">${O.steps.map((s, i) => `<li><span class="mn-steps__ico">${MONEY_ICONS[s.icon]}</span><span class="mn-steps__num">${i + 1}</span><b>${esc(s.title)}</b><small>${esc(s.text)}</small></li>`).join('')}</ol>
+  return `<section class="mn-sec"><h2 data-ico="📝" data-tone="mint">출생신고 때 한 번에</h2><ol class="mn-steps">${O.steps.map((s, i) => `<li><span class="mn-steps__ico">${MONEY_ICONS[s.icon]}</span><span class="mn-steps__num">${i + 1}</span><b>${esc(s.title)}</b><small>${esc(s.text)}</small></li>`).join('')}</ol>
     <p class="note">${esc(O.tip)}</p><p class="sample-source">출처: ${moneySources(O.sources)}</p></section>`;
 }
 function moneyCard({ it, st, done }, i) {
@@ -75,9 +75,9 @@ function moneyCard({ it, st, done }, i) {
 function renderMoney() {
   const born = JK.ageMonths(birthDate(), now()) >= 0, M = window.MONEY_DATA, rows = moneyRows();
   const young = born && JK.daysBetween(now(), birthDate()) < 60;
-  $('moneyContent').innerHTML = `<div class="ph-head"><p>놓치면 손해</p><h1>받을 돈 달력</h1></div>
+  $('moneyContent').innerHTML = `<div class="ph-head"><p>놓치면 손해</p><h1 data-ico="💰" data-tone="yellow">받을 돈 달력</h1></div>
     ${moneyHero(born)}${!born || young ? moneyOnestop() : ''}
-    <section class="mn-sec"><h2>${born ? '우리 아기가 받을 수 있는 돈' : '출산 전후에 받을 수 있는 돈'}</h2><p class="note">"신청했어요"는 이 폰에만 저장돼요.</p>${rows.map(moneyCard).join('')}</section>
+    <section class="mn-sec"><h2 data-ico="🎁" data-tone="peach">${born ? '우리 아기가 받을 수 있는 돈' : '출산 전후에 받을 수 있는 돈'}</h2><p class="note">"신청했어요"는 이 폰에만 저장돼요.</p>${rows.map(moneyCard).join('')}</section>
     <a class="mn-129" href="tel:129"><span aria-hidden="true">☎</span><span><b>헷갈리면 129</b><small>보건복지상담센터에 물어보세요</small></span></a>
     <p class="disclaimer">금액·기한은 바뀔 수 있어요. 신청 전에 복지로·주민센터에서 꼭 확인하세요. 공식 안내를 지금콕이 짧게 정리했어요.</p>
     <p class="party-foot">${esc(checkedDate(JK.parseDate(M.checkedAt)))} 확인</p>`;

@@ -37,4 +37,4 @@ function renderWeekendHome() {
   const box = $('homeWeekend');
   if (box) box.hidden = true;
 }
-document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="tab-weekend" class="tab" hidden><button type="button" class="link-btn back-link" data-tab="tools">← 육아 도우미</button><h1 class="page-title">이번 주말 우리 동네</h1><div class="menu" id="weekendContent"></div></section>');
+document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="tab-weekend" class="tab" hidden><button type="button" class="link-btn back-link" data-tab="tools">← 육아 도우미</button><h1 class="page-title" data-ico="🌳" data-tone="mint">이번 주말 우리 동네</h1><div class="menu" id="weekendContent"></div></section>');

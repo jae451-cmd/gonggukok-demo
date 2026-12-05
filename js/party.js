@@ -43,7 +43,7 @@ function partyHub() {
   const kinds = Object.keys(D.kinds).map((k) => [k, partyInEvent(k).length]).filter(([, n]) => n);
   const ev = (k, label) => `<button type="button" data-party-event="${k}" aria-pressed="${partyEvent === k}">${PARTY_EVENT_ICONS[k]}${label}</button>`;
   return `${partyBack('data-tab="tools"', '육아 도우미')}
-  <header class="ph-head"><p>우리 가족의 첫 기념일</p><h1>${partyEvent === 'baek' ? '백일 준비' : '돌잔치 준비'}</h1></header>
+  <header class="ph-head"><p>우리 가족의 첫 기념일</p><h1 data-ico="🎂" data-tone="pink">${partyEvent === 'baek' ? '백일 준비' : '돌잔치 준비'}</h1></header>
   <div class="party-switch" role="group" aria-label="잔치 종류">${ev('baek', '백일')}${ev('dol', '돌잔치')}</div>
   <div class="ph-tiles">${kinds.map(([k, n]) => `<button type="button" class="ph-tile" data-party-kind="${k}">${partyImg('kind-' + k, k, 'pimg--tile', false)}<span class="ph-tile__count">${n}곳</span><b>${esc(D.kinds[k])}</b></button>`).join('')}</div>
   <button type="button" class="ph-guide" data-party-go="guide">${partyImg('guide', 'helper', 'pimg--guide', false)}<span><b>준비 가이드</b><small>예산 · 일정 · 계약 전 확인</small></span><span aria-hidden="true">→</span></button>
@@ -79,19 +79,19 @@ function partyDetail() {
 function partySavedView() {
   const D = PARTY_DATA, list = (state.partySaved || []).map((id) => D.vendors.find((v) => v.id === id)).filter(Boolean);
   return `${partyBack('data-party-go="hub"', partyEvent === 'baek' ? '백일 준비' : '돌잔치 준비')}
-  <header class="pl-head"><h1>저장한 업체</h1></header>
+  <header class="pl-head"><h1 data-ico="📌" data-tone="peach">저장한 업체</h1></header>
   ${list.length ? `<div class="pv-grid">${list.map(partyCard).join('')}</div>` : '<div class="empty panel"><h2>저장한 업체가 없어요</h2><p>마음에 드는 곳의 하트를 눌러 두세요.</p></div>'}
   <p class="party-foot">저장은 이 폰에만 남아요.</p>`;
 }
 function partyGuide() {
   const D = PARTY_DATA, g = D.guide, checks = state.partyChecks || {}, done = g.checks.filter((_, i) => checks[i]).length;
   return `${partyBack('data-party-go="hub"', partyEvent === 'baek' ? '백일 준비' : '돌잔치 준비')}
-  <div class="pg-hero">${partyImg('guide', 'helper', 'pimg--hero', false)}<div><p>차근차근</p><h1>준비 가이드</h1></div></div>
+  <div class="pg-hero">${partyImg('guide', 'helper', 'pimg--hero', false)}<div><p>차근차근</p><h1 data-ico="📖" data-tone="blue">준비 가이드</h1></div></div>
   ${partyEvent === 'baek' ? `<section class="pg-sec pg-baek"><h2>백일은 이렇게</h2>${g.baek.map((t) => `<p>${esc(t)}</p>`).join('')}</section>` : ''}
-  <section class="pg-sec"><h2>예산 먼저 정해요 <small>돌잔치 기준</small></h2><ol class="pg-budget">${g.budgets.map((b, i) => `<li><span class="pg-bar" style="--w:${(i + 1) * 25}%"><b>${esc(b.label)}</b></span><strong>${esc(b.range)}</strong><small>${esc(b.who)}</small></li>`).join('')}</ol></section>
-  <section class="pg-sec"><h2>언제 무엇을 할까요</h2><ol class="pg-time">${g.timeline.map((t, i) => `<li><span class="pg-time__dot" aria-hidden="true">${i + 1}</span><div><b>${esc(t.when)}</b><p>${esc(t.what)}</p></div></li>`).join('')}</ol></section>
-  <section class="pg-sec"><h2>항목별 시세</h2><ul class="pg-market">${g.items.map((it) => `<li>${D.kinds[it.kind] ? partyImg('kind-' + it.kind, it.kind, 'pimg--dot', false) : `<span class="pimg pimg--dot" data-kind="${esc(it.kind)}"><span class="pimg__sym" aria-hidden="true">${PARTY_SYMBOLS[it.kind] || '✿'}</span></span>`}<div><b>${esc(it.label)}</b><span class="pg-ranges">${it.range.split(/\s+·\s+/).map((r) => `<span>${esc(r)}</span>`).join('')}</span></div></li>`).join('')}</ul></section>
-  <section class="pg-sec"><h2>계약 전, 다섯 가지 확인</h2><p class="note">체크는 이 폰에만 저장돼요.</p>${g.checks.map((c, i) => { const [head, ...rest] = c.split(': '); return `<label class="party-check"><input type="checkbox" data-party-check="${i}" ${checks[i] ? 'checked' : ''}><span><b>${esc(head)}</b>${rest.length ? `<small>${esc(rest.join(': '))}</small>` : ''}</span></label>`; }).join('')}
+  <section class="pg-sec"><h2 data-ico="💸" data-tone="yellow">예산 먼저 정해요 <small>돌잔치 기준</small></h2><ol class="pg-budget">${g.budgets.map((b, i) => `<li><span class="pg-bar" style="--w:${(i + 1) * 25}%"><b>${esc(b.label)}</b></span><strong>${esc(b.range)}</strong><small>${esc(b.who)}</small></li>`).join('')}</ol></section>
+  <section class="pg-sec"><h2 data-ico="📅" data-tone="blue">언제 무엇을 할까요</h2><ol class="pg-time">${g.timeline.map((t, i) => `<li><span class="pg-time__dot" aria-hidden="true">${i + 1}</span><div><b>${esc(t.when)}</b><p>${esc(t.what)}</p></div></li>`).join('')}</ol></section>
+  <section class="pg-sec"><h2 data-ico="🏷️" data-tone="lav">항목별 시세</h2><ul class="pg-market">${g.items.map((it) => `<li>${D.kinds[it.kind] ? partyImg('kind-' + it.kind, it.kind, 'pimg--dot', false) : `<span class="pimg pimg--dot" data-kind="${esc(it.kind)}"><span class="pimg__sym" aria-hidden="true">${PARTY_SYMBOLS[it.kind] || '✿'}</span></span>`}<div><b>${esc(it.label)}</b><span class="pg-ranges">${it.range.split(/\s+·\s+/).map((r) => `<span>${esc(r)}</span>`).join('')}</span></div></li>`).join('')}</ul></section>
+  <section class="pg-sec"><h2 data-ico="☑️" data-tone="mint">계약 전, 다섯 가지 확인</h2><p class="note">체크는 이 폰에만 저장돼요.</p>${g.checks.map((c, i) => { const [head, ...rest] = c.split(': '); return `<label class="party-check"><input type="checkbox" data-party-check="${i}" ${checks[i] ? 'checked' : ''}><span><b>${esc(head)}</b>${rest.length ? `<small>${esc(rest.join(': '))}</small>` : ''}</span></label>`; }).join('')}
   ${done === g.checks.length ? '<p class="pg-done">✿ 다 확인했어요. 좋은 날 되세요!</p>' : ''}</section>
   <p class="party-foot">시세는 구성에 따라 달라요 · <a href="${esc(g.sourceUrl)}" target="_blank" rel="noopener">${esc(g.sourceName)} ↗</a></p>`;
 }

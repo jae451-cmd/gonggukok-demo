@@ -543,7 +543,7 @@ function renderHeroDeals(matched, band, mine, months, name) {
     b.setAttribute('aria-pressed', String(b.dataset.heroSeg === heroSegment));
   });
   if ($('pickTitle')) {
-    $('pickTitle').innerHTML = '<span aria-hidden="true">✨ </span>' + esc(allAges ? '전체 개월 공구' : `${band.id === mine.id ? name + '(' + selectedAgeLabel() + ')' : selectedAgeLabel()} 맞춤 공구`);
+    $('pickTitle').textContent = (allAges ? '전체 개월 공구' : `${band.id === mine.id ? name + '(' + selectedAgeLabel() + ')' : selectedAgeLabel()} 맞춤 공구`);
   }
   if ($('heroCountBadge')) $('heroCountBadge').textContent = matched.length;
   $('matchedAgeChip').textContent = `${allAges ? '' : '✓ '}${selectedAgeLabel()} 맞춤`;
@@ -1441,7 +1441,30 @@ async function share(id) {
   const d = dealById(id); if (!d) return;
   const url = location.origin + location.pathname + '#d=' + encodeURIComponent(id);
   const s = JK.savings(d);
-  const text = `${d.product} 공구 ${won(d.price)}${s && s.strong ? ` (최저가보다 ${s.pct}% 저렴)` : ''} · ${JK.md(JK.parseDate(d.openDate))}~${JK.md(JK.parseDate(d.closeDate))}`;
+  shareText(`${d.product} 공구 ${won(d.price)}${s && s.strong ? ` (최저가보다 ${s.pct}% 저렴)` : ''} · ${JK.md(JK.parseDate(d.openDate))}~${JK.md(JK.parseDate(d.closeDate))}`, url);
+}
+const FAMILY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3 19c0-3 2.2-5 5-5s5 2 5 5M13.5 19c0-2.4 1.3-4 3-4s3.5 1.6 3.5 4"/></svg>';
+/* 가족에게 보내기: 찜·이번 달 챙길 것을 글로 묶어 카톡 등으로. 아기 이름·생일·사진은 절대 안 넣음(아기 정보는 이 폰에만) */
+function familyText(kind) {
+  const n = now();
+  if (kind === 'likes') {
+    const ds = (state.likes || []).map(dealById).filter((d) => d && JK.dealStatus(d, n));
+    if (!ds.length) return '';
+    return '[지금콕] 우리가 찜한 공구\n' + ds.map((d) => `· ${d.product} ${won(d.price)} (~${JK.md(JK.parseDate(d.closeDate))} 마감)`).join('\n');
+  }
+  const band = viewBand || myBand();
+  const { rows, windows } = careDataFor(band);
+  const done = state.done || {};
+  const todo = rows.filter((i) => !done[i.kind + '|' + i.text]);
+  if (!todo.length) return '';
+  return `[지금콕] ${band.label} 챙길 것\n` + todo.map((i) => { const w = windows[rows.indexOf(i)]; return `· ${i.text}${w && w.phase !== 'after' ? ` (~${JK.md(w.end)})` : ''}`; }).join('\n');
+}
+function shareFamily(kind) {
+  const text = familyText(kind);
+  if (!text) { toast(kind === 'likes' ? '보낼 찜한 공구가 없어요.' : '남은 챙길 것이 없어요.'); return; }
+  shareText(text, location.origin + location.pathname);
+}
+async function shareText(text, url) {
   try {
     if (navigator.share) { await navigator.share({ title: '지금콕', text, url }); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -1451,10 +1474,10 @@ async function share(id) {
     toast('링크를 복사했어요. 카톡에 붙여 넣어 보내세요.');
   } catch {
     openSheet.id = null;
-    $('sheetBody').innerHTML = `<p><b>이 링크를 길게 눌러 복사하세요</b></p>
-      <input class="copy-box" readonly value="${esc(url)}" aria-label="공유 링크">`;
+    $('sheetBody').innerHTML = `<p><b>아래 글을 길게 눌러 복사하세요</b></p>
+      <textarea class="copy-box" readonly rows="5" aria-label="보낼 글">${esc(text + '\n' + url)}</textarea>`;
     $('sheet').hidden = false;
-    const box = $('sheetBody').querySelector('input'); box.focus(); box.select();
+    const box = $('sheetBody').querySelector('textarea'); box.focus(); box.select();
   }
 }
 
@@ -1694,14 +1717,14 @@ function setupR5() {
   if (!$('homeCategories')) {
     const upcoming = document.querySelector('.dashboard-upcoming');
     upcoming.querySelector('h2').id = 'pickTitle';
-    upcoming.insertAdjacentHTML('afterend', '<p id="swipeHint" class="swipe-hint">사진·카테고리를 옆으로 밀어보세요 <button type="button" data-dismiss-swipe aria-label="스와이프 안내 닫기">×</button></p><div class="home-cat-section"><div class="dashboard-heading"><h2>카테고리별 공구</h2></div><div id="homeCategories" class="category-rail"></div></div><section class="week-section"><div class="dashboard-heading"><h2>이번 주 공구</h2><button type="button" class="link-btn" data-tab="agenda">이번 달 전체 보기</button></div><div id="weekStrip" class="week-strip"></div><div id="weekDeals"></div></section><section><h2 class="sec">곧 열려요</h2><div id="upcomingDeals" class="upcoming-rail"></div></section>');
+    upcoming.insertAdjacentHTML('afterend', '<p id="swipeHint" class="swipe-hint">사진·카테고리를 옆으로 밀어보세요 <button type="button" data-dismiss-swipe aria-label="스와이프 안내 닫기">×</button></p><div class="home-cat-section"><div class="dashboard-heading"><h2 data-ico="🗂️" data-tone="lav">카테고리별 공구</h2></div><div id="homeCategories" class="category-rail"></div></div><section class="week-section"><div class="dashboard-heading"><h2 data-ico="📅" data-tone="blue">이번 주 공구</h2><button type="button" class="link-btn" data-tab="agenda">이번 달 전체 보기</button></div><div id="weekStrip" class="week-strip"></div><div id="weekDeals"></div></section><section><h2 class="sec" data-ico="⏰" data-tone="pink">곧 열려요</h2><div id="upcomingDeals" class="upcoming-rail"></div></section>');
     $('homeCategories').parentElement.after($('allDealsButton'), $('swipeHint'));
   }
   $('homeDeals').querySelector('.sec').insertAdjacentHTML('afterend', '<div class="list-tools"><button type="button" class="text-toggle" id="allAges" aria-pressed="false">전체 개월 보기</button><button type="button" class="text-toggle" id="dealSort" aria-haspopup="dialog">정렬 · 마감 임박순</button></div><div id="sellerFilterNote"></div>');
   $('filterChips').insertAdjacentHTML('afterend', '<div class="view-toggle" role="group" aria-label="보기 방식"><button type="button" data-deal-view="list" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>목록</button><button type="button" data-deal-view="grid" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>사진</button></div><p class="note ig-note" id="igNote" hidden>%는 인터넷 최저가보다 싼 정도예요. 사진을 누르면 자세히 봐요.</p>');
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-deal-view]'); if (!b) return; state.dealView = b.dataset.dealView; save(); renderHome(); });
   $('tab-agenda').querySelector('.seg').insertAdjacentHTML('afterend', '<div class="agenda-tools"><button type="button" class="text-toggle" id="onlyLiked" aria-pressed="false">찜만 보기</button><button type="button" id="agendaToday">오늘</button><button type="button" id="agendaMode">목록으로 보기</button></div><div id="monthly"><div class="month-heading"><button type="button" id="prevMonth" aria-label="이전 달">‹</button><h2 id="monthTitle"></h2><button type="button" id="nextMonth" aria-label="다음 달">›</button></div><div class="week-labels">' + [...'월화수목금토일'].map((x) => '<span>' + x + '</span>').join('') + '</div><div id="monthGrid" class="month-grid"></div></div>');
-  $('likeList').insertAdjacentHTML('beforebegin', '<p id="likeSummary" class="like-summary"></p><button type="button" class="utility-link" id="batchCalendar">찜한 공구 한 번에 캘린더에</button>');
+  $('likeList').insertAdjacentHTML('beforebegin', '<p id="likeSummary" class="like-summary"></p><div class="family-row"><button type="button" class="utility-link" id="batchCalendar">찜한 공구 한 번에 캘린더에</button><button type="button" class="family-send" data-family="likes">' + FAMILY_ICON + '가족에게 보내기</button></div>');
   $('tab-more').querySelector('.menu').insertAdjacentHTML('afterbegin', '<div class="app-interest-card"><span class="menu__badge menu__badge--point" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4ZM10 21h4"/></svg></span><div><strong>앱이 나오면 알려드릴까요?</strong><small>알림 신청은 준비 중이에요.</small></div></div>');
   $('editBtn').insertAdjacentHTML('afterend', '<button type="button" class="menu__item menu__item--icon" data-request><span class="menu__badge" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15.5 15.5 4.5 4.5"/></svg></span><span class="menu__body"><b>이런 공구 찾아요</b><span>원하는 상품·개월 알려 주기</span></span></button>');
   $('searchMine').checked = true;
@@ -1713,6 +1736,7 @@ function setupR5() {
   $('nextMonth').onclick = () => { monthOffset++; selectedDay = null; renderAgenda(); };
   $('agendaMode').onclick = () => { agendaMode = agendaMode === 'month' ? 'list' : 'month'; renderAgenda(); };
   $('batchCalendar').onclick = batchCalendar;
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-family]'); if (b) shareFamily(b.dataset.family); });
   $('recentBtn').onclick = () => openUtility('최근 본 공구', (state.recent || []).map(dealById).filter(Boolean).map((d) => dealCard(d, { row: true })).join('') || '<p>아직 본 공구가 없어요.</p>');
   $('alertsBtn').onclick = showAlerts;
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-sort]'); if (b) { sortOrder = b.dataset.sort; closeSheet(); renderHome(); $('dealSort').focus(); } });
@@ -1852,7 +1876,7 @@ function moonlightHtml() {
   const pick = state.night || {}, rows = M.list.map(([name, addr, tel, hours]) => { const [sido, gu = ''] = addr.split(' '); return { name, addr, tel, hours, sido, gu }; });
   const sidos = [...new Set(rows.map((r) => r.sido))], inSido = rows.filter((r) => r.sido === pick.sido), gus = [...new Set(inSido.map((r) => r.gu))].sort(), noGu = pick.gu && !gus.includes(pick.gu), shown = inSido.filter((r) => !pick.gu || noGu || r.gu === pick.gu);
   const chip = (attr, v, label, on) => `<button type="button" class="chip" ${attr}="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
-  return `<section class="moonlight"><h2>우리 동네 달빛어린이병원</h2><p class="note">평일 밤·휴일에 아이를 진료하는 곳이에요. 고른 지역은 이 폰에 기억해 둬요.</p>
+  return `<section class="moonlight"><h2 data-ico="🌙" data-tone="lav">우리 동네 달빛어린이병원</h2><p class="note">평일 밤·휴일에 아이를 진료하는 곳이에요. 고른 지역은 이 폰에 기억해 둬요.</p>
 ${regionMapHtml(pick, 'data-moon-sido', 'data-moon-gu')}<details class="rmap-list"><summary>목록으로 고르기</summary><div class="chips" role="group" aria-label="시·도">${sidos.map((s) => chip('data-moon-sido', s, SIDO_SHORT[s] || s, s === pick.sido)).join('')}</div>
 ${pick.sido && gus.length > 1 ? `<div class="chips moon-gu" role="group" aria-label="시·군·구">${chip('data-moon-gu', '', '전체', !pick.gu)}${gus.map((g) => chip('data-moon-gu', g, g, g === pick.gu)).join('')}</div>` : ''}</details>
 ${pick.sido ? `<p class="moon-count">${noGu ? esc(pick.gu) + '에는 없어서 ' : ''}${esc(SIDO_SHORT[pick.sido] || pick.sido)}${pick.gu && !noGu ? ' ' + esc(pick.gu) : noGu ? ' 전체' : ''} · ${shown.length}곳 · 가기 전에 꼭 전화로 확인하세요</p>${shown.map((r) => { const td = HOURS.todayHours(r.hours, now()), week = HOURS.weekSummary(r.hours); return `<div class="moon-row"><div><b>${esc(r.name)}</b>${r.hours ? `<span class="moon-today">오늘(${td.day}) ${td.text ? esc(td.text) : '시간 정보 없음 · 전화로 확인'}</span>` : ''}<span>${esc(r.addr)}</span>${week.length ? `<details class="moon-week"><summary>요일별 진료시간</summary>${week.map((l) => `<span>${esc(l)}</span>`).join('')}</details>` : ''}</div><a class="moon-call" href="tel:${esc(r.tel)}" aria-label="${esc(r.name)} 전화 걸기 ${esc(r.tel)}">전화</a></div>`; }).join('')}` : '<p class="note">위에서 지역을 골라 주세요.</p>'}
@@ -1977,7 +2001,7 @@ function renderFeeding() {
 
   const linked = data.deals.filter((d) => d.category === '수유·이유식' && (d.supply === 'babyfood' || d.product.includes('식판')) && JK.dealStatus(d, now())).slice(0, 2);
   $('feedingDeals').hidden = !linked.length;
-  $('feedingDeals').innerHTML = `<h2>이유식 관련 공구</h2><p class="sample-source">구매를 권하는 목록이 아니에요.</p>${linked.map((d) => dealCard(d, { row: true })).join('')}`;
+  $('feedingDeals').innerHTML = `<h2 data-ico="🛍️" data-tone="peach">이유식 관련 공구</h2><p class="sample-source">구매를 권하는 목록이 아니에요.</p>${linked.map((d) => dealCard(d, { row: true })).join('')}`;
 }
 
 function porridgeVisualHtml(ratioVal, result) {
@@ -2073,12 +2097,12 @@ function openIngredient(name) {
 }
 
 function setupR6() {
-  document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="tab-supplies" class="tab" hidden><h1 class="page-title">우리 집 소모품</h1><p class="note">' + LOCAL_NOTE + '</p><div id="supplyContent"></div></section><section id="tab-feeding" class="tab" hidden><h1 class="page-title">이유식 도우미</h1><p class="note">' + LOCAL_NOTE + '</p><section id="feedingStage"></section><section id="porridgeSection"><h2>배죽 계산기</h2><form id="porridgeForm"></form></section><section id="ingredientsSection"><h2>먹어 본 재료</h2><p id="ingredientSummary"></p><div id="ingredientList"></div></section><section id="feedingDeals"></section></section>');
+  document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="tab-supplies" class="tab" hidden><h1 class="page-title" data-ico="🧴" data-tone="blue">우리 집 소모품</h1><p class="note">' + LOCAL_NOTE + '</p><div id="supplyContent"></div></section><section id="tab-feeding" class="tab" hidden><h1 class="page-title" data-ico="🥣" data-tone="yellow">이유식 도우미</h1><p class="note">' + LOCAL_NOTE + '</p><section id="feedingStage"></section><section id="porridgeSection"><h2 data-ico="🧮" data-tone="mint">배죽 계산기</h2><form id="porridgeForm"></form></section><section id="ingredientsSection"><h2 data-ico="🥕" data-tone="peach">먹어 본 재료</h2><p id="ingredientSummary"></p><div id="ingredientList"></div></section><section id="feedingDeals"></section></section>');
   if (!$('homeSupplyUrgent')) {
     document.querySelector('.summary-grid').insertAdjacentHTML('afterend', '<div id="homeSupplyUrgent" class="home-supply-urgent" hidden></div>');
     $('homeSupplyUrgent').insertAdjacentHTML('afterend', '<section id="homeSupplyDeals" aria-label="곧 떨어질 소모품 공구" hidden></section>');
   }
-  document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="tab-tools" class="tab" hidden><h1 class="page-title">육아 도우미</h1><div id="toolsList"></div></section><section id="tab-night" class="tab" hidden><h1 class="page-title">밤·휴일 진료 찾기</h1><div class="menu" id="nightContent"></div></section><section id="tab-firstaid" class="tab" hidden><h1 class="page-title">응급처치</h1><div id="firstaidContent"></div></section>');
+  document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="tab-tools" class="tab" hidden><h1 class="page-title" data-ico="🧸" data-tone="peach">육아 도우미</h1><div id="toolsList"></div></section><section id="tab-night" class="tab" hidden><h1 class="page-title" data-ico="🌙" data-tone="lav">밤·휴일 진료 찾기</h1><div class="menu" id="nightContent"></div></section><section id="tab-firstaid" class="tab" hidden><h1 class="page-title" data-ico="🚑" data-tone="pink">응급처치</h1><div id="firstaidContent"></div></section>');
   ['supplies', 'feeding', 'night', 'firstaid'].forEach((id) => $('tab-' + id).insertAdjacentHTML('afterbegin', '<button type="button" class="link-btn back-link" data-tab="tools">← 육아 도우미</button>'));
   document.addEventListener('click', (e) => {
     const m = e.target.closest('[data-moon-sido],[data-moon-gu]');
