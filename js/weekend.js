@@ -7,8 +7,10 @@ function weekendRegionName(pick) { return (SIDO_SHORT[pick.sido] || pick.sido) +
 function weekendWhen() { const { sat, sun } = JK.weekendOf(now()); return `${JK.md(sat)}(토)~${JK.md(sun)}(일)`; }
 function weekendRow(p) {
   const f = JK.parseDate(p.from), t = JK.parseDate(p.to);
-  const when = f && t ? ` · ${JK.md(f)}~${JK.md(t)}` : f ? ` · ${JK.md(f)}부터` : t ? ` · ${JK.md(t)}까지` : '';
-  return `<div class="moon-row"><div><b>${esc(p.title)}</b><span>${esc(p.kind)}${p.gu ? ' · ' + esc(p.gu) : ''}${p.price ? ' · ' + esc(p.price) : ''}${when}</span><span>${esc(p.tip)}</span><span>출처: ${esc(p.source)}</span></div><a class="moon-call" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="${esc(p.title)} 자세히 보기">보기</a></div>`;
+  const when = f && t ? `${JK.md(f)}~${JK.md(t)}` : f ? `${JK.md(f)}부터` : t ? `${JK.md(t)}까지` : '';
+  const [icon, art] = p.kind.includes('축제') ? ['🏮', 'festival'] : p.kind.includes('체험') ? ['🎨', 'experience'] : ['🛝', 'play'];
+  // 그림이 없거나 못 받으면 img를 지워 아래 이모지가 보이게 한다.
+  return `<article class="wk-place"><div class="wk-art" aria-hidden="true">${icon}<img src="assets/img/weekend-${art}.webp" alt="" loading="lazy" onerror="this.remove()"></div><div class="wk-copy"><span class="wk-kind">${esc(p.kind)}</span><details class="wk-details"><summary><b>${esc(p.title)}</b></summary><p>${esc(p.tip)}</p></details><span>${[p.gu, p.price, when].filter(Boolean).map(esc).join(' · ')}</span><span class="sample-source">출처: ${esc(p.source)}</span><a class="mn-where__link" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="${esc(p.title)} 자세히 보기">보기</a></div></article>`;
 }
 // 시·도는 달빛 목록 전체(어디 살든 고를 수 있게). shortcut: 구는 달빛·주말 목록에 나온 구만, 구가 모자라면 행정구역 목록 추가
 function weekendRegionChips(pick) {
