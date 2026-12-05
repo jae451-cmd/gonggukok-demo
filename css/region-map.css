@@ -1,0 +1,21 @@
+/* 지역 고르기 지도 (프로토타입 — 디자이너가 다듬을 자리) */
+.rmap{margin:14px 0 0;padding:12px;border-radius:20px;background:var(--c-card);border:1px solid var(--c-line);box-shadow:0 2px 4px #2f2a260a,0 8px 18px #2f2a2608}
+.rmap__bar{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 6px}.rmap__bar b{font-size:15px}
+.rmap__back{min-height:44px;padding:8px 14px;border:0;border-radius:12px;background:var(--c-tint);color:var(--c-main);font-weight:700;font-size:14px}
+.rmap svg{display:block;width:100%;height:auto;max-height:62vh;touch-action:manipulation}
+.rmap__area{cursor:pointer}
+.rmap__area path{fill:#F7D5C6;stroke:#fff;stroke-linejoin:round;transition:fill .15s}
+.rmap__area:nth-child(3n+1) path{fill:#F2C6B4}.rmap__area:nth-child(3n+2) path{fill:#FADFD3}
+.rmap__area:hover path,.rmap__area:active path{fill:#F6BFAA}
+.rmap__area.is-on path{fill:var(--c-main)}
+.rmap__labels text{fill:var(--c-ink);font-weight:700;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#ffffffd9;stroke-linejoin:round;pointer-events:none;font-family:var(--font-body)}
+.rmap__labels text.is-on{fill:#fff;stroke:#8f2b19}
+.rmap__src{margin:6px 0 0;color:var(--c-muted);font-size:11px;text-align:right}
+.rmap-list{margin:10px 0 0}.rmap-list>summary{display:flex;align-items:center;min-height:44px;color:var(--c-muted);font-size:14px;font-weight:600;cursor:pointer}
+@media(prefers-color-scheme:dark){
+  .rmap{box-shadow:none}.rmap__area path{stroke:var(--c-card)}
+  .rmap__area path,.rmap__area:nth-child(3n+1) path,.rmap__area:nth-child(3n+2) path{fill:#4a3d35}.rmap__area:nth-child(3n+1) path{fill:#43372f}
+  .rmap__area:hover path{fill:#6b4c40}.rmap__area.is-on path{fill:var(--c-main)}
+  .rmap__labels text{stroke:#2c2723d9}.rmap__labels text.is-on{fill:#2a1a14;stroke:#ffd2c4}
+}
+@media(prefers-reduced-motion:reduce){.rmap__area path{transition:none}}

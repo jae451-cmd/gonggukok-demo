@@ -17,8 +17,8 @@ function weekendRegionChips(pick) {
   const gus = [...new Set([...rows.filter((r) => r[0] === pick.sido).map((r) => r[1]),
     ...window.WEEKEND_DATA.items.filter((p) => p.sido === pick.sido).map((p) => p.gu), pick.gu].filter(Boolean))].sort();
   const chip = (attr, v, label, on) => `<button type="button" class="chip" ${attr}="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
-  return `<div class="chips" role="group" aria-label="시·도">${sidos.map((s) => chip('data-moon-sido', s, SIDO_SHORT[s] || s, s === pick.sido)).join('')}</div>`
-    + (pick.sido && gus.length ? `<div class="chips moon-gu" role="group" aria-label="시·군·구">${chip('data-moon-gu', '', '전체', !pick.gu)}${gus.map((g) => chip('data-moon-gu', g, g, g === pick.gu)).join('')}</div>` : '');
+  return regionMapHtml(pick, 'data-moon-sido', 'data-moon-gu') + `<details class="rmap-list"><summary>목록으로 고르기</summary><div class="chips" role="group" aria-label="시·도">${sidos.map((s) => chip('data-moon-sido', s, SIDO_SHORT[s] || s, s === pick.sido)).join('')}</div>`
+    + (pick.sido && gus.length ? `<div class="chips moon-gu" role="group" aria-label="시·군·구">${chip('data-moon-gu', '', '전체', !pick.gu)}${gus.map((g) => chip('data-moon-gu', g, g, g === pick.gu)).join('')}</div>` : '') + '</details>';
 }
 function weekendEmpty(pick) {
   if (weekendMonths() < 0) return '<p class="note">아기가 태어나면 개월에 맞춰 골라 드려요.</p>';

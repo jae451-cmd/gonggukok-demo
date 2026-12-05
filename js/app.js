@@ -1049,6 +1049,17 @@ let wiz = { step: 0, photo: '', name: '', birthMode: 'born', birth: '', sido: ''
 
 function renderRegionPicker(sidoBox, guWrap, guBox, pickedEl, current, onPick) {
   const { sidos, gusBySido } = getRegionOptions();
+  let host = sidoBox.closest('.rmap-list')?.previousElementSibling;
+  if (!host) { // 처음 한 번: 지도 자리 만들고 버튼 목록은 접기
+    host = Object.assign(document.createElement('div'), { className: 'rmap-host' });
+    const list = Object.assign(document.createElement('details'), { className: 'rmap-list', innerHTML: '<summary>목록으로 고르기</summary>' });
+    sidoBox.before(host); host.after(list); list.append(sidoBox, guWrap);
+  }
+  host.innerHTML = regionMapHtml(current, 'data-pick-sido', 'data-pick-gu');
+  host.onclick = (e) => {
+    const s = e.target.closest('[data-pick-sido]'), g = e.target.closest('[data-pick-gu]');
+    if (s) onPick({ sido: s.dataset.pickSido, gu: '' }); else if (g) onPick({ sido: current.sido, gu: g.dataset.pickGu });
+  };
   const btn = (attr, val, label, active) => `<button type="button" class="region-chip" ${attr}="${esc(val)}" aria-pressed="${active}">${esc(label)}</button>`;
   sidoBox.innerHTML = sidos.map((s) => btn('data-pick-sido', s, SIDO_SHORT[s] || s, s === current.sido)).join('');
   sidoBox.onclick = (e) => {
@@ -1838,8 +1849,8 @@ function moonlightHtml() {
   const sidos = [...new Set(rows.map((r) => r.sido))], inSido = rows.filter((r) => r.sido === pick.sido), gus = [...new Set(inSido.map((r) => r.gu))].sort(), noGu = pick.gu && !gus.includes(pick.gu), shown = inSido.filter((r) => !pick.gu || noGu || r.gu === pick.gu);
   const chip = (attr, v, label, on) => `<button type="button" class="chip" ${attr}="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
   return `<section class="moonlight"><h2>우리 동네 달빛어린이병원</h2><p class="note">평일 밤·휴일에 아이를 진료하는 곳이에요. 고른 지역은 이 폰에 기억해 둬요.</p>
-<div class="chips" role="group" aria-label="시·도">${sidos.map((s) => chip('data-moon-sido', s, SIDO_SHORT[s] || s, s === pick.sido)).join('')}</div>
-${pick.sido && gus.length > 1 ? `<div class="chips moon-gu" role="group" aria-label="시·군·구">${chip('data-moon-gu', '', '전체', !pick.gu)}${gus.map((g) => chip('data-moon-gu', g, g, g === pick.gu)).join('')}</div>` : ''}
+${regionMapHtml(pick, 'data-moon-sido', 'data-moon-gu')}<details class="rmap-list"><summary>목록으로 고르기</summary><div class="chips" role="group" aria-label="시·도">${sidos.map((s) => chip('data-moon-sido', s, SIDO_SHORT[s] || s, s === pick.sido)).join('')}</div>
+${pick.sido && gus.length > 1 ? `<div class="chips moon-gu" role="group" aria-label="시·군·구">${chip('data-moon-gu', '', '전체', !pick.gu)}${gus.map((g) => chip('data-moon-gu', g, g, g === pick.gu)).join('')}</div>` : ''}</details>
 ${pick.sido ? `<p class="moon-count">${noGu ? esc(pick.gu) + '에는 없어서 ' : ''}${esc(SIDO_SHORT[pick.sido] || pick.sido)}${pick.gu && !noGu ? ' ' + esc(pick.gu) : noGu ? ' 전체' : ''} · ${shown.length}곳 · 가기 전에 꼭 전화로 확인하세요</p>${shown.map((r) => { const td = HOURS.todayHours(r.hours, now()), week = HOURS.weekSummary(r.hours); return `<div class="moon-row"><div><b>${esc(r.name)}</b>${r.hours ? `<span class="moon-today">오늘(${td.day}) ${td.text ? esc(td.text) : '시간 정보 없음 · 전화로 확인'}</span>` : ''}<span>${esc(r.addr)}</span>${week.length ? `<details class="moon-week"><summary>요일별 진료시간</summary>${week.map((l) => `<span>${esc(l)}</span>`).join('')}</details>` : ''}</div><a class="moon-call" href="tel:${esc(r.tel)}" aria-label="${esc(r.name)} 전화 걸기 ${esc(r.tel)}">전화</a></div>`; }).join('')}` : '<p class="note">위에서 지역을 골라 주세요.</p>'}
 <p class="sample-source">출처: <a href="${esc(M.source.url)}" target="_blank" rel="noopener">${esc(M.source.name)}</a> · ${esc(M.checkedAt.replace(/-/g, '.'))} 확인 · 진료시간은 확인한 날 기준이라 바뀔 수 있어요. 공휴일·지금 진료 중인지는 원문이나 전화로 확인하세요.</p></section>`;
 }
