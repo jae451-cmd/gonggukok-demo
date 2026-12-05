@@ -657,6 +657,25 @@ function renderDailyCheck() {
     return `<button type="button" class="daily-chip" data-daily-check="${item.id}" aria-label="${esc(item.label)}" aria-pressed="${on}"><span class="daily-chip__dot" aria-hidden="true">${on ? '✓' : ''}</span><span>${({ deals: '공구 보기', feeding: '재료 기록', supplies: '소모품' })[item.id]}</span></button>`;
   }).join('');
 }
+/* 이번 달 가이드: 지금 받을 것 하나를 크게(D-day·기간 막대) + 이번 달 목록(체크 상태) + 바로가기. 문구는 챙길 것 데이터(출처 있음) 그대로 */
+const KIND_ICO = { 검진: '🩺', 접종: '💉', 생활: '🍼' };
+function monthGuide(rows, windows, tip, tipIdx) {
+  const n = now(), done = state.done || {}, months = JK.ageMonths(birthDate(), n);
+  const w = tipIdx >= 0 ? windows[tipIdx] : null;
+  const left = w ? JK.daysBetween(w.end, n) : null;
+  const pct = w ? Math.max(4, Math.min(100, JK.daysBetween(n, w.start) / Math.max(1, JK.daysBetween(w.end, w.start)) * 100)) : 0;
+  const doneN = rows.filter((i) => done[i.kind + '|' + i.text]).length;
+  const list = rows.filter((i) => i !== tip).slice(0, 3).map((i) => { const ok = !!done[i.kind + '|' + i.text]; return `<li class="${ok ? 'is-done' : ''}"><span class="mg-ico" aria-hidden="true">${KIND_ICO[i.kind] || '✔️'}</span><span class="mg-txt">${esc(i.text)}</span><span class="mg-st">${ok ? '완료' : esc(i.kind)}</span></li>`; }).join('');
+  return `<div class="mg-head"><span class="mg-month">${months < 0 ? '출산 준비' : months + '개월'}</span><b>이번 달 콕 가이드</b><span class="mg-count">${doneN}/${rows.length} 완료</span></div>
+    <div class="mg-main">
+      <span class="mg-main__ico" aria-hidden="true">${KIND_ICO[tip.kind] || '✔️'}</span>
+      <div class="mg-main__body"><div class="mg-main__top"><small>${w && w.phase === 'now' ? '지금 챙길 때예요' : '이번 달 챙길 것'}</small>${w && w.phase === 'now' ? `<span class="mg-dday">${left === 0 ? '오늘' : 'D-' + left}</span>` : ''}</div><strong>${esc(tip.text)}</strong>
+        ${w && w.phase === 'now' ? `<div class="mg-bar" aria-hidden="true"><i style="width:${pct}%"></i></div><span class="mg-when">${JK.md(w.end)}까지</span>` : ''}</div>
+    </div>
+    ${rows.length > 1 ? `<p class="mg-sub">이번 달 함께 챙길 것</p><ul class="mg-list">${list}</ul>` : ''}
+    <button type="button" class="mg-go" data-tab="care">검진·접종 챙기러 가기 <span aria-hidden="true">→</span></button>
+    <small class="mg-src">출처: ${esc(tip.sourceName)} · 일반 정보예요</small>`;
+}
 function renderMorningCard(matched, rows, windows) {
   const n = now(), todayIso = JK.iso(n);
   $('homeGreeting').textContent = timeGreeting();
@@ -671,7 +690,7 @@ function renderMorningCard(matched, rows, windows) {
   const tipItem = tipIdx >= 0 ? rows[tipIdx] : rows[0];
   if ($('morningTip')) {
     if (tipItem) {
-      $('morningTip').innerHTML = `<span class="morning-tip__badge">이번 달 팁</span><span>${esc(tipItem.text)}</span><small>${esc(tipItem.sourceName)}</small>`;
+      $('morningTip').innerHTML = monthGuide(rows, windows, tipItem, tipIdx);
       $('morningTip').hidden = false;
     } else {
       $('morningTip').hidden = true;
