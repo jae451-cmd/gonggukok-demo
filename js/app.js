@@ -1049,14 +1049,14 @@ function showTab(name) {
   document.body.classList.remove('is-onboarding');
   $('start').hidden = true; $('tabbar').hidden = false;
   document.querySelectorAll('.tab').forEach((s) => { s.hidden = s.id !== 'tab-' + name; });
-  const navName = ['supplies', 'feeding', 'night', 'firstaid', 'weekend', 'care', 'party', 'money', 'calc'].includes(name) ? 'tools' : name;
+  const navName = ['supplies', 'feeding', 'night', 'firstaid', 'weekend', 'care', 'party', 'money', 'calc', 'guide'].includes(name) ? 'tools' : name;
   document.querySelectorAll('.tabbar button').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === navName ? 'page' : 'false'));
   $('searchBtn').hidden = false;
   $('recentBtn').hidden = false; $('alertsBtn').hidden = false;
   ({
     home: renderHome, agenda: renderAgenda, likes: renderLikes, more: renderMore, koktalk: () => window.renderKoktalk(),
     search: renderSearch, report: renderReport, supplies: renderSupplies, feeding: renderFeeding,
-    party: renderParty, money: renderMoney, calc: () => window.renderCalc(), tools: renderTools, night: renderNight, firstaid: renderFirstAid, weekend: renderWeekend, care: renderCare
+    party: renderParty, money: renderMoney, calc: () => window.renderCalc(), guide: () => window.renderGuide(), tools: renderTools, night: renderNight, firstaid: renderFirstAid, weekend: renderWeekend, care: renderCare
   })[name]();
   updateBadges();
   if (entering) react($('tab-' + name), 'is-entering');
@@ -1883,6 +1883,7 @@ function renderTools() {
     + tile('data-night-view', 'night', '밤·휴일 진료', state.night?.sido ? `${regionSub} 달빛어린이병원` : '달빛어린이병원 · 약국')
     + tile('data-tab="money"', 'money', '받을 돈 달력', money ? `${moneyNames(money)} 신청 ${money.left === 0 ? '오늘 마감' : 'D-' + money.left}` : '부모급여·아동수당 신청 기한', money && money.left <= 30 ? (money.left === 0 ? '오늘' : 'D-' + money.left) : '')
     + tile('data-tab="calc"', 'money', '받을 돈 계산기', '육아휴직·부모급여 합치면 얼마?')
+    + tile('data-tab="guide"', 'care', '신청 길잡이', '무슨 서류를 어디에? 순서대로')
     + tile('data-tab="care"', 'care', '검진·접종 챙기기', rows.length ? `${myBand().label} · ${completed}/${rows.length} 완료` : '개월별 챙길 것 확인')
     + tile('data-feeding-view', 'feeding', '이유식 도우미', inFeeding ? `${feedingStageFor(months).title} · 배죽·재료` : '단계·배죽 계산·재료 기록')
     + tile('data-supply-view', 'supplies', '우리 집 소모품', urgent ? `${SUPPLIES[urgent.id].name} ${supplyDayLabel(urgent.result.days)}` : '기저귀·분유 떨어질 날 알림', urgent ? (urgent.result.days <= 3 ? '3일 안' : '곧') : '')

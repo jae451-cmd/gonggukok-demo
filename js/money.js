@@ -77,6 +77,7 @@ function renderMoney() {
   const young = born && JK.daysBetween(now(), birthDate()) < 60;
   $('moneyContent').innerHTML = `<div class="ph-head"><p>놓치면 손해</p><h1 data-ico="💰" data-tone="yellow">받을 돈 달력</h1></div>
     <button type="button" class="care-entry mn-calc-entry" data-tab="calc"><span class="mn-ico mn-ico--card" aria-hidden="true" style="font-size:30px">🧮</span><span><b>우리 집은 한 달에 얼마?</b><small>육아휴직·부모급여·아동수당 합쳐 계산해 보기</small></span><span aria-hidden="true">→</span></button>
+    <button type="button" class="care-entry mn-calc-entry" data-tab="guide"><span class="mn-ico mn-ico--mother" aria-hidden="true" style="font-size:30px">🧭</span><span><b>처음이라 막막하다면</b><small>무슨 서류를 어디에 내는지 순서대로 알려 드려요</small></span><span aria-hidden="true">→</span></button>
     ${moneyHero(born)}${!born || young ? moneyOnestop() : ''}
     <section class="mn-sec"><h2 data-ico="🎁" data-tone="peach">${born ? '우리 아기가 받을 수 있는 돈' : '출산 전후에 받을 수 있는 돈'}</h2><p class="note">"신청했어요"는 이 폰에만 저장돼요.</p>${rows.map(moneyCard).join('')}</section>
     <a class="mn-129" href="tel:129"><span aria-hidden="true">☎</span><span><b>헷갈리면 129</b><small>보건복지상담센터에 물어보세요</small></span></a>

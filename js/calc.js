@@ -56,7 +56,8 @@ function renderCalc() {
     $('calcContent').innerHTML = `${head}
       <section class="cc-mine"><div class="cc-mine__top"><b>내 조건</b><button type="button" class="cc-edit" data-calc-edit>조건 바꾸기</button></div>
         <ul>${calcSummary(c).map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>
-      <div id="calcResult"></div>${foot}`;
+      <div id="calcResult"></div>
+      <button type="button" class="care-entry mn-calc-entry" data-tab="guide"><span class="mn-ico mn-ico--mother" aria-hidden="true" style="font-size:30px">🧭</span><span><b>어떻게 신청해요?</b><small>필요 서류와 순서는 신청 길잡이에서</small></span><span aria-hidden="true">→</span></button>${foot}`;
     renderCalcResult();
     return;
   }

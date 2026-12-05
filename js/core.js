@@ -298,8 +298,24 @@
     return { rows, special, max, mom, dad, totals: { mom: sum('mom'), dad: sum('dad'), parent: sum('parent'), child: sum('child'), voucher: sum('voucher'), all: sum('total') } };
   }
 
+  /* ---- 신청 길잡이 날짜 (guide-data.js의 when) ---- */
+  // 태어나기 전(birth = 예정일)엔 바뀌는 날짜라 세지 않음(산모·신생아 시작일만). leaveStart = 육아휴직 시작 생후 개월(계산기에 저장한 값)
+  function guideDue(when, birth, now, leaveStart) {
+    if (!birth) return null;
+    const born = birth <= now;
+    if (when === 'mother30') return born ? { end: addDays(birth, 30) } : { start: addDays(birth, -40), end: addDays(birth, 30) };
+    if (!born) return null;
+    if (when === 'birth30') return { end: addDays(addMonths(birth, 1), -1) };
+    if (when === 'birth60') return { end: addDays(birth, 59) };
+    if (leaveStart == null || leaveStart === '') return null;
+    const ls = addMonths(birth, Number(leaveStart));
+    if (when === 'leave30') return { end: addDays(ls, -30), leaveStart: ls };
+    if (when === 'leavePay') return { start: addMonths(ls, 1), leaveStart: ls };
+    return null;
+  }
+
   const api = { searchDeals, checkReport, BANDS, CATS, STRONG_SAVE_PCT, parseDate, startOfDay, addDays, addMonths, daysBetween, ymd, iso, md,
     ageMonths, bandOf, bandIds, dealStatus, savings, parsePrices, priceCompare, parseSpan, windowOf, gcalUrl, icsText, dealEvent, agenda,
-    inputNumber, supplyDaysLeft, porridgeCalc, weekendOf, weekendPicks, moneyStatus, leavePay, benefitPlan };
+    inputNumber, supplyDaysLeft, porridgeCalc, weekendOf, weekendPicks, moneyStatus, leavePay, benefitPlan, guideDue };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JK = api;
 })(typeof window !== 'undefined' ? window : this);
