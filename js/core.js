@@ -68,10 +68,32 @@
   /* ---- 최저가 비교 ---- */
   // 공구가가 최저가보다 쌀 때만 결과를 돌려준다. strong = 크게 저렴(빨간 강조)
   function savings(d) {
-    const p = Number(d.price), low = Number(d.lowestPrice);
+    const p = Number(d.price), best = otherPrices(d)[0], low = best ? best.price : 0;
     if (!(p > 0) || !(low > 0) || low <= p) return null;
     const diff = low - p, pct = Math.round((diff / low) * 100);
-    return { diff, pct, low, strong: pct >= STRONG_SAVE_PCT, source: d.lowestSource || '인터넷', checkedAt: parseDate(d.lowestCheckedAt) };
+    return { diff, pct, low, strong: pct >= STRONG_SAVE_PCT, source: best.source, checkedAt: parseDate(d.lowestCheckedAt) };
+  }
+  // 시트 "가격 비교" 칸: "네이버쇼핑 24,500 https://… | 쿠팡 23900원 | 인스타 @셀러 22000" (줄바꿈도 됨)
+  function parsePrices(text) {
+    return String(text || '').split(/[|\n]/).map((part) => {
+      const m = part.trim().match(/^(.+?)\s+([\d,]+)\s*원?\s*(https?:\/\/\S+)?$/);
+      const price = m ? Number(m[2].replace(/,/g, '')) : 0;
+      return price > 0 ? { source: m[1].trim(), price, url: m[3] || '' } : null;
+    }).filter(Boolean);
+  }
+  // 다른 곳 가격들(싼 순). "가격 비교" 칸이 비었으면 예전 최저가 한 칸을 쓴다
+  function otherPrices(d) {
+    const list = parsePrices(d.prices);
+    if (!list.length && Number(d.lowestPrice) > 0) list.push({ source: d.lowestSource || '인터넷', price: Number(d.lowestPrice), url: '' });
+    return list.sort((a, b) => a.price - b.price);
+  }
+  // 한눈에 비교: 이 공구 포함 전체 순위. isLowest = 이 공구가 제일 싸거나 같음
+  function priceCompare(d) {
+    const p = Number(d.price), others = otherPrices(d);
+    if (!(p > 0) || !others.length) return null;
+    const rows = [{ source: '이 공구', price: p, url: d.link || '', self: true }, ...others].sort((a, b) => a.price - b.price || (b.self ? 1 : 0) - (a.self ? 1 : 0));
+    const cheapest = others[0], isLowest = p <= cheapest.price;
+    return { rows, isLowest, gap: Math.abs(cheapest.price - p), cheapest, rank: rows.findIndex((r) => r.self) + 1, checkedAt: parseDate(d.lowestCheckedAt) };
   }
 
   /* ---- 검진·접종 시기 (생일 기준) ---- */
@@ -207,7 +229,7 @@
   }
 
   const api = { searchDeals, checkReport, BANDS, CATS, STRONG_SAVE_PCT, parseDate, startOfDay, addDays, addMonths, daysBetween, ymd, iso, md,
-    ageMonths, bandOf, bandIds, dealStatus, savings, parseSpan, windowOf, gcalUrl, icsText, dealEvent, agenda,
+    ageMonths, bandOf, bandIds, dealStatus, savings, parsePrices, priceCompare, parseSpan, windowOf, gcalUrl, icsText, dealEvent, agenda,
     inputNumber, supplyDaysLeft, porridgeCalc, weekendOf, weekendPicks };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JK = api;
 })(typeof window !== 'undefined' ? window : this);

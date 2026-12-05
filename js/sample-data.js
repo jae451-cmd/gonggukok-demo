@@ -6,9 +6,20 @@
     const d = new Date(); d.setDate(d.getDate() + offset);
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
+  // 여러 곳 가격(예시 값). 실제 공구는 시트 "가격 비교" 칸에 같은 모양으로 적는다
+  const PRICES = {
+    a: '네이버쇼핑 24500 | 쿠팡 25900 | 인스타 @예시셀러7 22900 | 11번가 26800',
+    b: '네이버쇼핑 39000 | 쿠팡 36900 | 인스타 @예시셀러5 34000',
+    c: '쿠팡 29500 | 네이버쇼핑 31000 | 인스타 @예시셀러6 28500',
+    d: '네이버쇼핑 21000 | 쿠팡 19800 | 이마트 22900 | 홈플러스 21500',
+    e: '네이버쇼핑 43000 | 쿠팡 44500 | 인스타 @예시셀러8 41000',
+    g: '네이버쇼핑 52000 | 쿠팡 49900 | 이마트 54800 | 인스타 @예시셀러9 44000',
+    i: '네이버쇼핑 22000 | 쿠팡 20500 | 마켓컬리 23500',
+    l: '쿠팡 28000 | 네이버쇼핑 28900 | 이마트 29800'
+  };
   const deal = (id, product, bands, category, o, c, price, lowestPrice, lowestSource, ad, supply = '') => ({
     id, product: '[샘플] ' + product, bands, category, openDate: day(o), closeDate: day(c), price, lowestPrice,
-    lowestSource, lowestCheckedAt: day(-1), link: 'https://example.com/' + id, seller: '@예시셀러' + (id.charCodeAt(0) % 4 + 1), ad,
+    lowestSource, prices: PRICES[id] || '', lowestCheckedAt: day(-1), link: 'https://example.com/' + id, seller: '@예시셀러' + (id.charCodeAt(0) % 4 + 1), ad,
     createdAt: day(-((id.charCodeAt(0)-97)%7)), supply,
     image: 'assets/sample/' + (category==='수유·이유식' ? 'sample-feed' : 'cat-' + ['feed','sleep','bath','travel','toys','mom'][['수유·이유식','수면','위생·목욕','외출·카시트','발달·장난감','엄마템'].indexOf(category)]) + '.webp'
   });

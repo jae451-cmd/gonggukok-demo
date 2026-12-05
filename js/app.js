@@ -213,95 +213,19 @@ function likeBtn(d) {
   return `<button type="button" class="like kok-like" data-like="${esc(d.id)}" aria-pressed="${on}" aria-label="${on ? '찜 취소' : '찜하기'}">${kokHeartSvg()}<span class="kok-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></button>`;
 }
 
-function priceCompareInfo(d) {
-  const price = Number(d.price);
-  const low = Number(d.lowestPrice);
-  const source = d.lowestSource || '인터넷';
-  const checked = JK.parseDate(d.lowestCheckedAt);
-  const checkedLabel = checked ? JK.md(checked) : '';
-  if (!(price > 0)) return { state: 'no-price', price: 0, low: 0, source, checkedLabel };
-  if (!(low > 0)) return { state: 'none', price, low: 0, source, checkedLabel };
-  const maxVal = Math.max(price, low);
-  const pricePct = Math.max(14, Math.round((price / maxVal) * 100));
-  const lowPct = Math.max(14, Math.round((low / maxVal) * 100));
-  if (low > price) {
-    const s = JK.savings(d);
-    const diff = s ? s.diff : (low - price);
-    const pct = s ? s.pct : Math.round((diff / low) * 100);
-    const strong = s ? s.strong : pct >= JK.STRONG_SAVE_PCT;
-    return { state: 'cheaper', price, low, diff, pct, strong, source, checkedLabel, pricePct, lowPct };
-  }
-  return { state: low < price ? 'higher' : 'same', price, low, diff: price - low, source, checkedLabel, pricePct, lowPct };
-}
-
 function priceCompareHtml(d, mode = 'full') {
-  const info = priceCompareInfo(d);
-  if (info.state === 'no-price') return '';
-  const footText = `${info.checkedLabel ? `${esc(info.checkedLabel)} 확인 · ` : ''}가격은 바뀔 수 있어요`;
-
-  if (mode === 'compact') {
-    if (info.state === 'none') {
-      return `<div class="pc-mini pc-mini--none"><span class="pc-mini__none">최저가 확인 전</span></div>`;
-    }
-    if (info.state === 'higher' || info.state === 'same') {
-      const label = info.state === 'same'
-        ? `최저가와 같아요 · ${won(info.low)}`
-        : `인터넷 최저가가 더 낮아요 · ${won(info.low)}`;
-      return `<div class="pc-mini pc-mini--neutral"><span class="pc-mini__chip pc-mini__chip--neutral">${esc(label)}</span><small class="pc-mini__meta">${esc(info.source)}${info.checkedLabel ? ' · ' + esc(info.checkedLabel) : ''}</small></div>`;
-    }
-    return `<div class="pc-mini pc-mini--cheaper">
-      <div class="pc-mini__top">
-        <span class="pc-mini__chip ${info.strong ? 'pc-mini__chip--strong' : 'pc-mini__chip--soft'}">${info.pct}% · ${won(info.diff)}↓</span>
-        <span class="pc-mini__track" aria-hidden="true"><i class="pc-mini__fill" style="width:${info.pricePct}%"></i></span>
-      </div>
-      <small class="pc-mini__meta">${esc(info.source)} ${won(info.low)}${info.checkedLabel ? ' · ' + esc(info.checkedLabel) : ''}</small>
-    </div>`;
-  }
-
-  const sizeCls = mode === 'lg' ? ' price-compare--lg' : '';
-  if (info.state === 'none') {
-    return `<div class="price-compare price-compare--none${sizeCls}">
-      <div class="pc__none-row">
-        <span class="pc__label pc__label--deal">공구가</span>
-        <strong class="pc__price pc__price--deal">${won(info.price)}</strong>
-        <span class="pc__none-tag">최저가 확인 전</span>
-      </div>
-    </div>`;
-  }
-  if (info.state === 'higher' || info.state === 'same') {
-    const neutralLabel = info.state === 'same'
-      ? `인터넷 최저가와 같아요 · ${won(info.low)}`
-      : `인터넷 최저가가 더 낮아요 · ${won(info.low)}`;
-    return `<div class="price-compare price-compare--neutral${sizeCls}">
-      <div class="pc__head">
-        <span class="pc__chip pc__chip--neutral">${esc(neutralLabel)}</span>
-      </div>
-      <div class="pc__grid">
-        <span class="pc__label pc__label--deal">공구가</span>
-        <strong class="pc__price pc__price--deal">${won(info.price)}</strong>
-        <span class="pc__track" aria-hidden="true"><i class="pc__bar pc__bar--neutral" style="width:${info.pricePct}%"></i></span>
-        <span class="pc__label">${esc(info.source)} 최저</span>
-        <span class="pc__price">${won(info.low)}</span>
-        <span class="pc__track" aria-hidden="true"><i class="pc__bar pc__bar--low" style="width:${info.lowPct}%"></i></span>
-      </div>
-      <small class="pc__foot">${footText}</small>
-    </div>`;
-  }
-  return `<div class="price-compare price-compare--cheaper${sizeCls}">
-    <div class="pc__head">
-      <span class="pc__title">최저가 비교</span>
-      <span class="pc__chip ${info.strong ? 'pc__chip--strong' : 'pc__chip--soft'}">${won(info.diff)} 아껴요 · ${info.pct}%</span>
-    </div>
-    <div class="pc__grid">
-      <span class="pc__label pc__label--deal">공구가</span>
-      <strong class="pc__price pc__price--deal">${won(info.price)}</strong>
-      <span class="pc__track" aria-hidden="true"><i class="pc__bar pc__bar--deal" style="width:${info.pricePct}%"></i></span>
-      <span class="pc__label">${esc(info.source)} 최저</span>
-      <span class="pc__price">${won(info.low)}</span>
-      <span class="pc__track" aria-hidden="true"><i class="pc__bar pc__bar--low" style="width:${info.lowPct}%"></i></span>
-    </div>
-    <small class="pc__foot">${footText}</small>
-  </div>`;
+  const c = JK.priceCompare(d);
+  if (!c) return mode === 'lg' ? '<p class="note">가격 비교 확인 전이에요.</p>' : '';
+  // "에서"는 받침과 상관없이 붙어서(이마트·@셀러) 조사 틀릴 일이 없다
+  const label = !c.isLowest ? `${c.cheapest.source}에서 ${won(c.gap)} 더 싸요`
+    : c.gap ? `최저가 ✓ · ${won(c.gap)} 더 저렴 · ${c.rows.length}곳 비교` : `최저가와 같아요 · ${c.rows.length}곳 비교`;
+  const badge = `<span class="price-verdict ${c.isLowest ? 'is-lowest' : ''}">${esc(label)}</span>`;
+  if (mode !== 'lg') return `<div class="price-verdict-wrap">${badge}</div>`;
+  const lowest = c.rows[0].price;
+  return `<section class="price-ranking"><h3>가격 비교</h3>${badge}<ol>${c.rows.map((r, i) => {
+    const body = `<span class="price-place"><small>${i + 1}</small><span class="${r.source.startsWith('인스타') ? 'source-instagram' : ''}">${esc(r.source)}${r.self ? ' <b>지금 보는 공구</b>' : ''}</span></span><span class="price-amount"><strong>${won(r.price)}</strong><small>${r.price === lowest ? '최저가' : '+' + won(r.price - lowest)}</small></span>`;
+    return `<li class="${r.self ? 'is-self' : ''}">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${body}</a>` : `<div>${body}</div>`}</li>`;
+  }).join('')}</ol><p class="note">${c.checkedAt ? esc(checkedDate(c.checkedAt)) + ' 확인 · ' : ''}가격은 바뀔 수 있어요</p></section>`;
 }
 
 function countdownSpec(d, realNow = new Date()) {
@@ -583,6 +507,7 @@ function renderHome() {
   list.sort((a, b) => (cats ? cats.includes(b.d.category) - cats.includes(a.d.category) : 0) || a.st.order - b.st.order);
   if (sellerFilter) list = list.filter(({ d }) => d.seller === sellerFilter);
   list.sort((a, b) => sortOrder === 'saving' ? (JK.savings(b.d)?.pct || 0) - (JK.savings(a.d)?.pct || 0) : sortOrder === 'new' ? (JK.parseDate(b.d.createdAt) || 0) - (JK.parseDate(a.d.createdAt) || 0) : JK.parseDate(a.d.closeDate) - JK.parseDate(b.d.closeDate));
+  if (state.onlyLowest) list = list.filter(({ d }) => JK.priceCompare(d)?.isLowest);
   $('dealCount').textContent = list.length + '개';
   $('dealList').innerHTML = list.length ? list.map(({ d }) => dealCard(d)).join('')
     : (!allAges && !matched.length ? noMatchedDeals() : '<p class="empty panel">선택한 조건의 공구가 없어요. 다른 카테고리를 골라 보세요.</p>');
@@ -593,6 +518,7 @@ function renderHome() {
   renderSellerStories(visibleDeals.map((x) => x.d), list.map((x) => x.d));
   updateCountdowns();
   if (typeof renderWeekendHome === 'function') renderWeekendHome();
+  renderHomeR11(months);
 }
 
 function renderHeroDeals(matched, band, mine, months, name) {
@@ -982,6 +908,7 @@ function renderSearch() {
   const q = $('searchInput').value;
   const band = myBand();
   let found = JK.searchDeals(data.deals, q, now());
+  if (state.onlyLowest) found = found.filter(({ d }) => JK.priceCompare(d)?.isLowest);
   if ($('searchMine').checked) found = found.filter(({ d }) => JK.bandIds(d.bands).includes(band.id));
   if (!q.trim()) {
     $('searchHint').innerHTML = '<p class="note">카테고리로 찾기</p><div class="chips">'
@@ -1103,14 +1030,14 @@ function showTab(name) {
   document.body.classList.remove('is-onboarding');
   $('start').hidden = true; $('tabbar').hidden = false;
   document.querySelectorAll('.tab').forEach((s) => { s.hidden = s.id !== 'tab-' + name; });
-  const navName = ['supplies', 'feeding', 'night', 'firstaid', 'weekend', 'care'].includes(name) ? 'tools' : name;
+  const navName = ['supplies', 'feeding', 'night', 'firstaid', 'weekend', 'care', 'party'].includes(name) ? 'tools' : name;
   document.querySelectorAll('.tabbar button').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === navName ? 'page' : 'false'));
   $('searchBtn').hidden = false;
   $('recentBtn').hidden = false; $('alertsBtn').hidden = false;
   ({
     home: renderHome, agenda: renderAgenda, likes: renderLikes, more: renderMore, koktalk: () => window.renderKoktalk(),
     search: renderSearch, report: renderReport, supplies: renderSupplies, feeding: renderFeeding,
-    tools: renderTools, night: renderNight, firstaid: renderFirstAid, weekend: renderWeekend, care: renderCare
+    party: renderParty, tools: renderTools, night: renderNight, firstaid: renderFirstAid, weekend: renderWeekend, care: renderCare
   })[name]();
   updateBadges();
   if (entering) react($('tab-' + name), 'is-entering');
@@ -1900,6 +1827,7 @@ function renderTools() {
     + tile('data-tab="care"', 'care', '검진·접종 챙기기', rows.length ? `${myBand().label} · ${completed}/${rows.length} 완료` : '개월별 챙길 것 확인')
     + tile('data-feeding-view', 'feeding', '이유식 도우미', inFeeding ? `${feedingStageFor(months).title} · 배죽·재료` : '단계·배죽 계산·재료 기록')
     + tile('data-supply-view', 'supplies', '우리 집 소모품', urgent ? `${SUPPLIES[urgent.id].name} ${supplyDayLabel(urgent.result.days)}` : '기저귀·분유 떨어질 날 알림', urgent ? (urgent.result.days <= 3 ? '3일 안' : '곧') : '')
+    + tile('data-tab="party"', 'care', '백일·돌잔치 준비', '테마·예산에 맞는 우리 가족 잔치')
     + tile('data-tab="weekend"', 'weekend', '이번 주말 우리 동네', state.night?.sido ? `${regionSub} · 아이랑 갈 곳` : '아이랑 갈 만한 곳 모음')
     + `</div>`;
 }
@@ -2159,4 +2087,5 @@ function setupR6() {
 setupR5();
 setupR6();
 bindWizardEvents();
+setupR11();
 init();
