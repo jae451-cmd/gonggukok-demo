@@ -338,36 +338,43 @@ function dealBadgeInfo(d, st) {
   if (open && JK.iso(open) === JK.iso(n)) return { text: '오늘 10시 오픈', cls: 'is-open-today' };
   return { text: st.tags[0]?.label || '진행 중', cls: '' };
 }
+/* 공구 탭 "눈 편하게"(사장님 레퍼런스: 공구마켓): 큰 사진 위에 이름·가격, 줄은 사진 왼쪽 + 글 오른쪽, 상자·알약 줄이기 */
+const dealDates = (d) => { const p = (x) => x ? `${x.getMonth() + 1}.${String(x.getDate()).padStart(2, '0')}` : '?'; return `${p(JK.parseDate(d.openDate))}~${p(JK.parseDate(d.closeDate))}`; };
+function dealPriceLine(d) {
+  const open = JK.parseDate(d.openDate), sv = JK.savings(d);
+  return open > now() ? `<span class="calm-open">${esc(JK.md(open))} 10시 오픈</span>` : `${sv ? `<em>${sv.pct}%</em> ` : ''}${won(d.price)}`;
+}
+function dealCompareText(d) {
+  const c = JK.priceCompare(d); if (!c) return '';
+  return `<span class="calm-cmp ${c.isLowest ? 'is-lowest' : ''}">${esc(!c.isLowest ? `${c.cheapest.source}에서 ${won(c.gap)} 더 싸요` : c.gap ? `최저가 ✓ ${won(c.gap)} 더 저렴` : '최저가와 같아요')}</span>`;
+}
+const catBg = (d) => `var(--cat-${CAT_KEYS[CATS.indexOf(d.category)] || 'feed'})`;
 function heroDealCard(d) {
-  const st = JK.dealStatus(d, now()), future = JK.parseDate(d.openDate) > now();
-  const ad = d.ad && d.ad !== '없음', key = 'hero-' + d.id;
-  const badge = dealBadgeInfo(d, st);
-  return `<article class="deal photo-deal hero-deal">
-    <div class="photo-wrap hero-deal__photo">
-      <button type="button" class="photo-open" data-open="${esc(d.id)}" aria-label="${esc(d.product)} 상세">
-        ${photo(d)}
-        <span class="photo-status ${badge.cls}">${esc(badge.text)}</span>
-        <span class="photo-caption">연출 예시</span>
-      </button>
-      ${countdownPillHtml(d)}
-      ${likeBtn(d)}
+  const st = JK.dealStatus(d, now()), ad = d.ad && d.ad !== '없음', badge = dealBadgeInfo(d, st);
+  return `<article class="deal hero-calm">
+    <div class="photo-wrap hero-calm__photo">
+      <button type="button" class="photo-open" data-open="${esc(d.id)}" aria-label="${esc(d.product)} 상세">${photo(d)}<span class="hero-calm__copy"><span class="hero-calm__meta">${esc(dealDates(d))} · ${esc(d.category)}</span><b>${esc(d.product)}</b><span class="hero-calm__price">${dealPriceLine(d)}</span></span></button>
+      <span class="photo-status ${badge.cls}">${esc(badge.text)}</span>${ad ? '<span class="hero-calm__ad">[광고]</span>' : ''}${likeBtn(d)}
     </div>
-    <div class="hero-deal__body">
-      ${ageBadge(d)}
-      <div class="photo-meta-row">
-        ${ad ? '<span class="tag tag--ad">[광고]</span>' : ''}
-        <span class="hero-deal__cat">${esc(d.category)}</span>
-        <span class="card-seller">${esc(d.seller)}</span>
-      </div>
-      <button type="button" class="product-name hero-deal__name" data-open="${esc(d.id)}"><h3>${esc(d.product)}</h3></button>
-      ${future ? `<p class="opening-copy">${esc(JK.md(JK.parseDate(d.openDate)))} 10시 오픈 예정</p>` : ''}
-      ${priceCompareHtml(d, 'full')}
-      ${st ? `<div class="actions hero-deal__actions">${future
-        ? `<button type="button" class="act-go act-notify" data-toggle="${esc(key)}">오픈 알림 받기</button>`
-        : `<button type="button" class="act-cal" data-toggle="${esc(key)}" aria-label="${st.calWord}일 캘린더에"><span class="cal-label">캘린더</span></button><a class="act-go" href="${esc(d.link)}" target="_blank" rel="noopener${ad ? ' sponsored' : ''}">공구 보러 가기</a>`}</div>` : ''}
-      ${st ? calMenu(JK.dealEvent(d, st), key, d.id) : ''}
-    </div>
+    <div class="hero-calm__foot">${ageBadge(d)}<span class="card-seller">${esc(d.seller)}</span></div>
+    <div class="hero-calm__foot">${countdownPillHtml(d)}${dealCompareText(d)}</div>
   </article>`;
+}
+function calmRow(d, rank) {
+  const st = JK.dealStatus(d, now()), ad = d.ad && d.ad !== '없음', badge = dealBadgeInfo(d, st);
+  return `<li class="calm-row">
+    <button type="button" class="calm-row__main" data-open="${esc(d.id)}" aria-label="${rank ? rank + '위 ' : ''}${esc(d.product)} 상세 보기">
+      <span class="calm-row__thumb photo-wrap">${photo(d)}<span class="photo-status ${badge.cls}">${esc(badge.text)}</span>${rank ? `<span class="calm-row__rank" aria-hidden="true">${rank}</span>` : ''}</span>
+      <span class="calm-row__copy">
+        <span class="calm-row__meta"><span class="calm-chip">${esc(dealDates(d))}</span><span class="calm-chip" style="background:${catBg(d)}">${esc(d.category)}</span>${ad ? '<span class="calm-chip calm-chip--ad">[광고]</span>' : ''}</span>
+        <span class="calm-row__seller">${esc(d.seller)}</span>
+        <b class="calm-row__name">${esc(d.product)}</b>
+        <span class="calm-row__price">${dealPriceLine(d)}</span>
+        <span class="calm-row__sub">${ageBadge(d)}${dealCompareText(d)}</span>
+      </span>
+    </button>
+    <div class="calm-row__like">${likeBtn(d)}</div>
+  </li>`;
 }
 function dealCard(d, opts = {}) {
   const st = JK.dealStatus(d, now()), future = JK.parseDate(d.openDate) > now();
@@ -381,25 +388,14 @@ function dealCard(d, opts = {}) {
     ${st ? `<div class="actions">${future ? `<button type="button" class="act-go act-notify" data-toggle="${esc(key)}">오픈 알림 받기</button>` : `<button type="button" class="act-cal" data-toggle="${esc(key)}" aria-label="${st.calWord}일 캘린더에"><span class="cal-label">캘린더</span></button><a class="act-go" href="${esc(d.link)}" target="_blank" rel="noopener${ad ? ' sponsored' : ''}">공구 보러 가기</a>`}</div>` : ''}
     ${st ? calMenu(JK.dealEvent(d, st), key, d.id) : ''}</div></article>`;
 }
-function rankDealRow(d, idx) {
-  const st = JK.dealStatus(d, now());
-  const ad = d.ad && d.ad !== '없음';
-  const badge = dealBadgeInfo(d, st);
-  return `<li class="rank-item">
-    <span class="rank-num rank-num--${idx + 1}" aria-label="${idx + 1}위">${idx + 1}</span>
-    <button type="button" class="rank-item__main" data-open="${esc(d.id)}" aria-label="${idx + 1}위 ${esc(d.product)} 상세 보기">
-      <span class="rank-item__thumb photo-wrap">${photo(d)}<span class="photo-status ${badge.cls}">${esc(badge.text)}</span></span>
-      <span class="rank-item__copy">
-        ${ageBadge(d)}
-        <span class="rank-item__meta">${ad ? '<span class="tag tag--ad">[광고]</span>' : ''}<span class="card-seller">${esc(d.seller)}</span></span>
-        <strong class="rank-item__title">${esc(d.product)}</strong>
-        <span class="rank-item__price">${won(d.price)}</span>
-        ${priceCompareHtml(d, 'compact')}
-      </span>
-    </button>
-    <div class="rank-item__like">${likeBtn(d)}</div>
-  </li>`;
+// 사진으로 보기(인스타 피드처럼 3열 사진 격자): 사진 위에 마감 배지, 아래에 % · 가격 · 이름 한 줄. 누르면 상세(찜·캘린더는 상세에서)
+function dealTile(d) {
+  const n = now(), open = JK.parseDate(d.openDate), close = JK.parseDate(d.closeDate), future = open > n, left = JK.daysBetween(close, n);
+  const badge = future ? { t: `오픈 ${JK.daysBetween(open, n)}일전`, c: 'open' } : left === 0 ? { t: '오늘 마감!', c: 'close' } : { t: `마감 ${left}일전`, c: left <= 1 ? 'close' : '' };
+  const sv = JK.savings(d), ad = d.ad && d.ad !== '없음';
+  return `<button type="button" class="ig-tile" data-open="${esc(d.id)}" aria-label="${esc(d.product)} · ${badge.t}${liked(d.id) ? ' · 찜함' : ''} · 상세 보기">${photo(d)}<span class="ig-tile__badge ig-tile__badge--${badge.c}">${badge.t}</span>${ad ? '<span class="ig-tile__ad">광고</span>' : ''}${liked(d.id) ? '<span class="ig-tile__liked" aria-hidden="true">♥</span>' : ''}<span class="ig-tile__copy"><b>${future ? esc(JK.md(open)) + ' 10시 오픈' : (sv ? `<em>${sv.pct}%</em> ` : '') + won(d.price)}</b><span>${esc(d.product)}</span></span></button>`;
 }
+function rankDealRow(d, idx) { return calmRow(d, idx + 1); }
 
 /* ---------- 검진·접종 챙기기 (도우미 하위 #tab-care + 홈 요약 집계) ---------- */
 function careDataFor(band) {
@@ -509,7 +505,11 @@ function renderHome() {
   list.sort((a, b) => sortOrder === 'saving' ? (JK.savings(b.d)?.pct || 0) - (JK.savings(a.d)?.pct || 0) : sortOrder === 'new' ? (JK.parseDate(b.d.createdAt) || 0) - (JK.parseDate(a.d.createdAt) || 0) : JK.parseDate(a.d.closeDate) - JK.parseDate(b.d.closeDate));
   if (state.onlyLowest) list = list.filter(({ d }) => JK.priceCompare(d)?.isLowest);
   $('dealCount').textContent = list.length + '개';
-  $('dealList').innerHTML = list.length ? list.map(({ d }) => dealCard(d)).join('')
+  const grid = state.dealView === 'grid';
+  $('dealList').className = grid ? 'ig-grid' : 'calm-wrap';
+  document.querySelectorAll('[data-deal-view]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.dealView === 'grid') === grid)));
+  $('igNote').hidden = !grid || !list.length;
+  $('dealList').innerHTML = list.length ? (grid ? list.map(({ d }) => dealTile(d)).join('') : `<ul class="calm-list">${list.map(({ d }) => calmRow(d)).join('')}</ul>`)
     : (!allAges && !matched.length ? noMatchedDeals() : '<p class="empty panel">선택한 조건의 공구가 없어요. 다른 카테고리를 골라 보세요.</p>');
   renderHomeExtras(visibleDeals.map((x) => x.d), months, rows, windows, band);
   renderMatchedCategories(matched);
@@ -543,7 +543,7 @@ function renderHeroDeals(matched, band, mine, months, name) {
     b.setAttribute('aria-pressed', String(b.dataset.heroSeg === heroSegment));
   });
   if ($('pickTitle')) {
-    $('pickTitle').textContent = allAges ? '전체 개월 공구' : `${band.id === mine.id ? name + '(' + selectedAgeLabel() + ')' : selectedAgeLabel()} 맞춤 공구`;
+    $('pickTitle').innerHTML = '<span aria-hidden="true">✨ </span>' + esc(allAges ? '전체 개월 공구' : `${band.id === mine.id ? name + '(' + selectedAgeLabel() + ')' : selectedAgeLabel()} 맞춤 공구`);
   }
   if ($('heroCountBadge')) $('heroCountBadge').textContent = matched.length;
   $('matchedAgeChip').textContent = `${allAges ? '' : '✓ '}${selectedAgeLabel()} 맞춤`;
@@ -1698,6 +1698,8 @@ function setupR5() {
     $('homeCategories').parentElement.after($('allDealsButton'), $('swipeHint'));
   }
   $('homeDeals').querySelector('.sec').insertAdjacentHTML('afterend', '<div class="list-tools"><button type="button" class="text-toggle" id="allAges" aria-pressed="false">전체 개월 보기</button><button type="button" class="text-toggle" id="dealSort" aria-haspopup="dialog">정렬 · 마감 임박순</button></div><div id="sellerFilterNote"></div>');
+  $('filterChips').insertAdjacentHTML('afterend', '<div class="view-toggle" role="group" aria-label="보기 방식"><button type="button" data-deal-view="list" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>목록</button><button type="button" data-deal-view="grid" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>사진</button></div><p class="note ig-note" id="igNote" hidden>%는 인터넷 최저가보다 싼 정도예요. 사진을 누르면 자세히 봐요.</p>');
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-deal-view]'); if (!b) return; state.dealView = b.dataset.dealView; save(); renderHome(); });
   $('tab-agenda').querySelector('.seg').insertAdjacentHTML('afterend', '<div class="agenda-tools"><button type="button" class="text-toggle" id="onlyLiked" aria-pressed="false">찜만 보기</button><button type="button" id="agendaToday">오늘</button><button type="button" id="agendaMode">목록으로 보기</button></div><div id="monthly"><div class="month-heading"><button type="button" id="prevMonth" aria-label="이전 달">‹</button><h2 id="monthTitle"></h2><button type="button" id="nextMonth" aria-label="다음 달">›</button></div><div class="week-labels">' + [...'월화수목금토일'].map((x) => '<span>' + x + '</span>').join('') + '</div><div id="monthGrid" class="month-grid"></div></div>');
   $('likeList').insertAdjacentHTML('beforebegin', '<p id="likeSummary" class="like-summary"></p><button type="button" class="utility-link" id="batchCalendar">찜한 공구 한 번에 캘린더에</button>');
   $('tab-more').querySelector('.menu').insertAdjacentHTML('afterbegin', '<div class="app-interest-card"><span class="menu__badge menu__badge--point" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4ZM10 21h4"/></svg></span><div><strong>앱이 나오면 알려드릴까요?</strong><small>알림 신청은 준비 중이에요.</small></div></div>');

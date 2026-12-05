@@ -10,3 +10,65 @@
 #homeHeroSection .sec-head{flex-wrap:wrap}#homeHeroSection .sec-head__title{flex:1 0 50%}#homeCare .daily-check__rail{flex-wrap:wrap}#homeCare .daily-check__list{flex-wrap:wrap}
 #homeCategories{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:10px}#homeCategories .matched-category{flex:0 0 76px;min-height:96px}#matchedCategoryTitle{font-size:18px}#homeCatSection .sec-head__title{min-width:0;flex:1}#homeCatSection .sec-more{font-size:11px}#homeCatSection .persistent-search{margin-top:10px}#homeCatSection .suggestion-row{display:none}#homeCatSection .swipe-hint{display:none}
 #homeDeals .list-tools{flex-wrap:wrap}#homeDeals [data-only-lowest]{flex:1 0 100%;text-align:center;border:1px solid var(--c-line);border-radius:10px;padding:10px 12px}
+/* 공구 목록 보기 전환 [목록][사진] + 사진 격자(인스타 피드처럼 화면 끝까지, 3열) */
+.view-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 10px;padding:4px;border-radius:14px;background:var(--c-soft)}
+.view-toggle button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:0;border-radius:11px;background:none;color:var(--c-muted);font-size:15px;font-weight:700;transition:background-color .2s,color .2s,box-shadow .2s}
+.view-toggle button[aria-pressed=true]{background:var(--c-card);color:var(--c-ink);box-shadow:0 1px 2px #2f2a2614,0 4px 10px #2f2a260f}
+.view-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.ig-note{margin:0 0 10px;font-size:13px}
+#dealList.ig-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;width:calc(100% + 40px);margin-left:-20px} /* .wrap 좌우 여백 20px만큼 화면 끝까지 */
+.ig-tile{position:relative;display:block;aspect-ratio:3/4;padding:0;border:0;overflow:hidden;background:var(--c-soft);text-align:left;color:#fff}
+.ig-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .25s}
+.ig-tile:active img{transform:scale(1.04)}
+.ig-tile::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(transparent,#000000b3);pointer-events:none}
+.ig-tile__badge{position:absolute;left:6px;top:6px;z-index:1;padding:3px 7px;border-radius:7px;background:#2f2a26d9;color:#fff;font-size:11.5px;font-weight:800;line-height:1.4;white-space:nowrap}
+.ig-tile__badge--close{background:#E0442B}.ig-tile__badge--open{background:#FFE27A;color:#2F2A26}
+.ig-tile__ad{position:absolute;right:6px;top:6px;z-index:1;padding:2px 6px;border-radius:6px;background:#fffffff0;color:#2F2A26;font-size:11px;font-weight:800}
+.ig-tile__liked{position:absolute;right:7px;top:30px;z-index:1;color:#FF7A59;font-size:16px;text-shadow:0 1px 3px #0008}
+.ig-tile__ad+.ig-tile__liked{top:30px}.ig-tile__badge+.ig-tile__liked{top:6px}
+.ig-tile__copy{position:absolute;left:7px;right:7px;bottom:7px;z-index:1;display:block;text-shadow:0 1px 4px #0009}
+.ig-tile__copy b{display:block;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ig-tile__copy em{font-style:normal;color:#FF9C82}
+.ig-tile__copy span{display:block;margin-top:1px;font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+@media(prefers-reduced-motion:reduce){.ig-tile:active img{transform:none}}
+
+/* 공구 탭 눈 편하게 (레퍼런스: 공구마켓 + 우리 것): 큰 사진 카드 위에 이름·가격, 목록은 사진 왼쪽·글 오른쪽 줄, 상자·테두리 줄임 */
+.mini-deals>.deal.hero-calm{flex:0 0 84%;scroll-snap-align:start;padding:0;border:0;background:none;box-shadow:none}
+.mini-deals .hero-calm__photo{position:relative;aspect-ratio:1/1;border-radius:22px;overflow:hidden;box-shadow:0 2px 4px #2f2a260f,0 12px 26px #2f2a261a}
+.hero-calm__photo .photo-open{position:absolute;inset:0;display:block;width:100%;padding:0;border:0;background:none}
+.hero-calm__photo img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-calm__photo .photo-open::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#000000a6);pointer-events:none}
+.hero-calm__copy{position:absolute;left:16px;right:16px;bottom:14px;z-index:1;color:#fff;text-align:left;text-shadow:0 1px 6px #0007}
+.hero-calm__meta{display:block;font-size:13px;opacity:.92;font-weight:600}
+.hero-calm__copy b{display:block;margin-top:2px;font-size:20px;line-height:1.3;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-calm__price{display:block;margin-top:2px;font-size:18px;font-weight:800}
+.hero-calm__price em,.calm-row__price em{font-style:normal;color:#FF8A6E;margin-right:2px}
+.hero-calm__ad{position:absolute;right:62px;top:14px;z-index:2;padding:2px 7px;border-radius:6px;background:#fffffff0;color:#2F2A26;font-size:12px;font-weight:800}
+.hero-calm__foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;padding:0 4px;font-size:13px;color:var(--c-muted)}
+.hero-calm__foot+.hero-calm__foot{margin-top:4px}
+.hero-calm__foot .live-countdown{position:static}
+.calm-cmp{font-size:13px;font-weight:700;color:var(--c-muted)}.calm-cmp.is-lowest{color:var(--c-main)}
+.calm-open{color:var(--c-ink)}
+
+#dealList.calm-wrap{display:block}
+.calm-list{list-style:none;margin:0;padding:0}
+.rank-list:has(.calm-row){padding:0}
+.calm-row{position:relative;display:block;padding:14px 0;border-bottom:1px solid var(--c-line);background:none;box-shadow:none}
+.calm-row:last-child{border-bottom:0}
+.calm-row__main{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;width:100%;padding:0;border:0;background:none;text-align:left;color:var(--c-ink)}
+.calm-row__thumb{position:relative;display:block;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:var(--c-soft)}
+.calm-row__thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.calm-row__thumb .photo-status{font-size:11px}
+.calm-row__rank{position:absolute;left:6px;bottom:6px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--c-ink);color:var(--c-card);font:15px/1 var(--font-head)}
+.calm-row__copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.calm-row__meta{display:flex;flex-wrap:wrap;gap:4px}
+.calm-chip{padding:2px 7px;border-radius:6px;background:var(--c-soft);color:var(--c-ink);font-size:12.5px;font-weight:600;line-height:1.5;white-space:nowrap}
+.calm-chip--ad{background:var(--c-card);border:1px solid var(--c-control)}
+.calm-row__seller{font-size:13px;color:var(--c-muted)}
+.calm-row__name{font-size:16px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calm-row__price{font-size:19px;font-weight:800;letter-spacing:-.3px}
+.calm-row__sub{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
+.calm-row .age-badge,.hero-calm__foot .age-badge{padding:0;background:none;border:0;font-size:12.5px;font-weight:700}
+.calm-row__like{position:absolute;left:66px;top:80px} /* 사진 오른쪽 아래 모서리: 글 칸을 넓게 */
+.calm-row__main:active .calm-row__thumb img,.hero-calm__photo .photo-open:active img{transform:scale(1.03);transition:transform .2s}
+@media(prefers-color-scheme:dark){.hero-calm__price em,.calm-row__price em{color:#FFA48D}.calm-chip{color:#2F2A26}.calm-chip:not([style]){background:var(--c-soft);color:var(--c-ink)}}

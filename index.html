@@ -235,7 +235,7 @@
         <section class="home-section story-section" id="homeStoriesSection" hidden>
           <div class="sec-head">
             <div class="sec-head__title">
-              <h2>셀러 공구 스토리</h2>
+              <h2><span aria-hidden="true">🧡 </span>셀러 공구 스토리</h2>
               <span class="sec-badge" id="storyCountBadge">0</span>
             </div>
             <span class="story-section__hint">눌러서 넘겨 보기</span>
@@ -247,7 +247,7 @@
         <section class="home-section rank-section" id="homeRankSection" hidden>
           <div class="sec-head">
             <div class="sec-head__title">
-              <h2>최저가보다 많이 싼 공구</h2>
+              <h2><span aria-hidden="true">💰 </span>최저가보다 싼 공구</h2>
               <span class="sec-badge" id="rankCountBadge">0</span>
             </div>
             <button type="button" class="sec-more" data-home-sort="saving">전체 보기 →</button>
@@ -343,6 +343,24 @@
         <progress id="careProgress" max="1" value="0" aria-label="이번 달 챙길 것 완료"></progress>
         <div class="panel" id="infoList"></div>
         <p class="disclaimer">일반 정보예요. 아이 상태는 소아청소년과 전문의와 상담하세요.</p>
+      </section>
+      <!-- 접종비: 국가예방접종은 무료라 비교할 게 없음 → 돈 내는 접종만 병원별 가격 비교(심평원). 출처 확인 2026-12-05 -->
+      <section class="mn-sec" id="vaccineCost">
+        <h2>접종비, 병원마다 다를까요?</h2>
+        <article class="mn-card">
+          <div class="mn-card__head"><span class="mn-ico mn-ico--mother"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="#FFE27A" stroke="#2F2A26" stroke-width="2.2"/><text x="24" y="29" text-anchor="middle" font-size="13" font-weight="800" fill="#2F2A26" font-family="system-ui,sans-serif">0원</text></svg></span>
+            <div><b class="mn-card__name">국가예방접종 19종</b><strong class="mn-card__amount">12세 이하는 무료예요</strong></div></div>
+          <p class="note">B형간염·DTaP·폐렴구균·로타·MMR·수두·A형간염·독감 등은 <b>위탁의료기관·보건소</b>라면 어디서 맞아도 백신비·접종비가 0원이라 비교할 필요가 없어요. 위탁의료기관이 아닌 곳에서는 지원을 못 받으니 예약할 때 꼭 물어보세요.</p>
+          <div class="mn-where"><a class="mn-where__link" href="https://nip.kdca.go.kr/irhp/infm/goVcntInfo.do?menuLv=1&amp;menuCd=131" target="_blank" rel="noopener">예방접종도우미 ↗</a></div>
+        </article>
+        <article class="mn-card">
+          <div class="mn-card__head"><span class="mn-ico mn-ico--card"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 31 17l4 4-17 17h-4Z" fill="#DCE6EF" stroke="#2F2A26" stroke-width="2.2" stroke-linejoin="round"/><path d="m29 15 8 8M33 11l8 8M37 15l-4 4" stroke="#2F2A26" stroke-width="2.2" stroke-linecap="round"/><path d="m10 38 4-4" stroke="#2F2A26" stroke-width="2.4" stroke-linecap="round"/><path d="M20 28l3 3M24 24l3 3" stroke="#FF7A59" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+            <div><b class="mn-card__name">돈 내는 접종</b><strong class="mn-card__amount">병원마다 값이 달라요</strong></div></div>
+          <p class="note">국가예방접종에 없는 백신(예: BCG 경피용, 일본뇌염 생백신, HPV 9가)은 전액 본인 부담이에요. 같은 접종도 한 곳은 5만 원, 다른 곳은 3만 3천 원인 사례가 있어요. 심평원 누리집이나 '건강e음' 앱의 <b>비급여 진료비</b>에서 접종 이름으로 우리 동네 병·의원 가격을 비교해 보세요.</p>
+          <div class="mn-where"><a class="mn-where__link" href="https://www.hira.or.kr/" target="_blank" rel="noopener">심평원 누리집 ↗</a></div>
+        </article>
+        <p class="note">어느 병원이 '더 좋은지'는 지금콕이 판단하지 않아요. 가까운지, 진료 시간이 맞는지, 위탁의료기관인지를 보고 골라 주세요.</p>
+        <p class="sample-source">출처: <a href="https://nip.kdca.go.kr/irhp/infm/goVcntInfo.do?menuLv=1&amp;menuCd=131" target="_blank" rel="noopener">질병관리청 예방접종도우미 「국가예방접종사업」(2026.7.14 검토)</a> · <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148951090" target="_blank" rel="noopener">정책브리핑 비급여 가격 비교(2025.10.20)</a> · <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148972680" target="_blank" rel="noopener">정책브리핑 비급여 공개제도(2026.9.30)</a> · 2026.12.5 확인</p>
       </section>
     </section>
 

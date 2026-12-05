@@ -26,7 +26,7 @@ function setupR11() {
 function syncLowestButtons() { document.querySelectorAll('[data-only-lowest]').forEach((b) => b.setAttribute('aria-pressed', String(!!state.onlyLowest))); }
 function renderHomeR11(months) {
   const care = homePane === 'care';
-  $('pickTitle').textContent = '오늘의 공구';
+  $('pickTitle').innerHTML = '<span aria-hidden="true">✨ </span>오늘의 공구';
   $('homeSwitch').innerHTML = `<button type="button" data-home-pane="care" aria-pressed="${care}">${esc(babyName().length <= 5 && state.baby?.name ? babyName() + '의 오늘' : '우리 아기 오늘')}</button><button type="button" data-home-pane="deals" aria-pressed="${!care}">공구</button>`;
   $('homeCare').hidden = !care || homeView === 'deals';
   if (care && homeView !== 'deals') $('homeDashboard').hidden = true;

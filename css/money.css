@@ -48,7 +48,7 @@
 .mn-129>span:first-child{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--c-tint);color:var(--c-main);font-size:20px}
 .mn-129 b{display:block;font-size:16px}.mn-129 small{display:block;color:var(--c-muted);font-size:13px}
 .mn-entry .mn-ico{width:52px;height:52px}
-.mn-entry__dday{margin-left:4px;padding:2px 8px;border-radius:999px;background:var(--c-main);color:#fff;font-size:13px;font-style:normal;font-weight:800;vertical-align:1px}
+.mn-entry__dday{display:inline-block;margin-left:4px;padding:2px 8px;border-radius:999px;background:var(--c-main);color:#fff;font-size:13px;font-style:normal;font-weight:800;vertical-align:1px}
 
 .mn-done:active,.mn-where__link:active,.mn-129:active,.mn-cal-link:active{transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){.mn-done:active,.mn-where__link:active,.mn-129:active,.mn-cal-link:active{transform:none}}

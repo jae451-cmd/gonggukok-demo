@@ -1033,3 +1033,5 @@ button:active,.btn:active,.act-go:active,.agenda__row:active,.tool-tile:active,.
 .home-summary-section .summary-grid{display:none}
 @media(prefers-color-scheme:dark){.overview-tile,.matched-category{background:none;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.overview-tile,.matched-category{transition:none}.overview-tile:active,.matched-category:active{transform:none}}
+/* 짧은 알약 글씨(마감·D-day·배지)는 절대 두 줄로 쪼개지 않음 — 자리가 없으면 통째로 다음 줄 (사장님 지적 2026-12-05 "오늘 마감" 잘림) */
+.tag,.badge,.age-badge,.menu__badge,.sec-badge,.tool-tile__badge,.morning-tip__badge,.story-ring__tag,.stage-card__tag,.pc__chip,.pc-mini__chip,.pc__none-tag,.pulse-pill,.live-countdown,.daily-chip,.kw-chip,.pv-card__tag,.ph-tile__count,.pimg__tag,.kt-count,.mn-dday,.mn-entry__dday,.avatar-pick__badge{white-space:nowrap}
