@@ -85,5 +85,22 @@ globalThis.MONEY_DATA = {
       { name: '보건복지부 보도자료(2024.1.11)', url: 'https://www.mohw.go.kr/board.es?mid=a10503000000&bid=0027&list_no=1479791&act=view' },
       { name: '정부24 「아동수당」', url: 'https://www.gov.kr/portal/service/serviceInfo/135200000120' }
     ]
+  },
+  // 받을 돈 계산기(원). 바뀌면 여기 숫자 + checkedAt만 고치면 됨
+  calc: {
+    checkedAt: '2026-12-05',
+    parent0: 1000000, parent1: 500000, parent0Daycare: 416000, parent1Daycare: 0, // 부모급여(어린이집이면 보육료 뺀 현금) — 위 parent 출처
+    childByRegion: [ { id: 'metro', label: '수도권', amt: 100000 }, { id: 'non', label: '비수도권', amt: 105000 }, { id: 'pop', label: '인구감소지역', amt: 110000 } ], // 아동수당 — 위 child 출처(인구감소지역 11만~12만 중 낮은 값)
+    firstmeet: [2000000, 3000000], // 첫째 / 둘째부터 (국민행복카드 포인트)
+    leave: { // 육아휴직 급여 — 고용보험법 시행령 제95조·제95조의3 (2026.9.18 시행본)
+      cap13: 2500000, cap46: 2000000, rate7: 0.8, cap7: 1600000, floor: 700000, singleCap13: 3000000,
+      special: [2500000, 2500000, 3000000, 3500000, 4000000, 4500000], // 출생 후 18개월 안에 부모 모두 휴직: 짧은 쪽 기간(최대 6개월) 통상임금 100%
+      maxMonths: 12, extMonths: 18 // 부모 각각 3개월 이상 쓰거나 한부모면 1년 6개월
+    },
+    sources: [
+      { name: '국가법령정보센터 「고용보험법 시행령」 제95조의3 (2026.9.18 시행)', url: 'https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1031433923' },
+      { name: '고용노동부 「육아휴직 급여인상 등 시행령 입법예고」(2024.10.8)', url: 'https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=17133' },
+      { name: '정책브리핑 「맞벌이 부부 육아휴직 합산 최대 3년」(2025.2)', url: 'https://www.korea.kr/news/policyNewsView.do?newsId=148939720' }
+    ]
   }
 };

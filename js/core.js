@@ -266,8 +266,40 @@
     return { phase: 'info', label: '' };
   }
 
+  /* ---- 받을 돈 계산기 (money-data.js의 calc) ---- */
+  // 육아휴직 급여 k개월째(1부터) 금액. special = 부모 모두 특례(6+6)가 적용되는 개월 수, single = 한부모 특례
+  function leavePay(wage, months, special, single, L) {
+    const out = [];
+    for (let k = 1; k <= months; k++) {
+      const [rate, cap] = k <= special ? [1, L.special[k - 1]] : k <= 3 ? [1, single ? L.singleCap13 : L.cap13] : k <= 6 ? [1, L.cap46] : [L.rate7, L.cap7];
+      out.push(Math.max(L.floor, Math.min(cap, Math.round((wage || 0) * rate))));
+    }
+    return out;
+  }
+  // 생후 개월별(0부터) 받을 돈. p = { order, child(월 아동수당 원), daycareFrom(개월|null), single, mom:{wage,months,start}, dad:{...} }
+  function benefitPlan(p, C) {
+    const L = C.leave, max = (p.single || (p.mom.months >= 3 && p.dad.months >= 3)) ? L.extMonths : L.maxMonths;
+    const mom = { ...p.mom, months: Math.min(max, Math.max(0, p.mom.months | 0)), start: Math.max(0, p.mom.start | 0) };
+    const dad = p.single ? { wage: 0, months: 0, start: 0 } : { ...p.dad, months: Math.min(max, Math.max(0, p.dad.months | 0)), start: Math.max(0, p.dad.start | 0) };
+    const special = !p.single && mom.months && dad.months && mom.start < 18 && dad.start < 18 ? Math.min(mom.months, dad.months, 6) : 0;
+    const momPay = leavePay(mom.wage, mom.months, special, p.single, L), dadPay = leavePay(dad.wage, dad.months, special, false, L);
+    const len = Math.max(24, mom.start + mom.months, dad.start + dad.months);
+    const care = (m) => p.daycareFrom != null && p.daycareFrom !== '' && m >= Number(p.daycareFrom);
+    const rows = Array.from({ length: len }, (_, m) => ({
+      m,
+      mom: momPay[m - mom.start] || 0,
+      dad: dadPay[m - dad.start] || 0,
+      parent: m < 12 ? (care(m) ? C.parent0Daycare : C.parent0) : m < 24 ? (care(m) ? C.parent1Daycare : C.parent1) : 0,
+      child: p.child || 0,
+      voucher: m === 0 ? C.firstmeet[p.order >= 2 ? 1 : 0] : 0
+    }));
+    rows.forEach((r) => { r.total = r.mom + r.dad + r.parent + r.child + r.voucher; });
+    const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
+    return { rows, special, max, mom, dad, totals: { mom: sum('mom'), dad: sum('dad'), parent: sum('parent'), child: sum('child'), voucher: sum('voucher'), all: sum('total') } };
+  }
+
   const api = { searchDeals, checkReport, BANDS, CATS, STRONG_SAVE_PCT, parseDate, startOfDay, addDays, addMonths, daysBetween, ymd, iso, md,
     ageMonths, bandOf, bandIds, dealStatus, savings, parsePrices, priceCompare, parseSpan, windowOf, gcalUrl, icsText, dealEvent, agenda,
-    inputNumber, supplyDaysLeft, porridgeCalc, weekendOf, weekendPicks, moneyStatus };
+    inputNumber, supplyDaysLeft, porridgeCalc, weekendOf, weekendPicks, moneyStatus, leavePay, benefitPlan };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JK = api;
 })(typeof window !== 'undefined' ? window : this);
