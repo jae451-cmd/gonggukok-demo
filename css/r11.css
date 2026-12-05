@@ -1,4 +1,4 @@
-/* 11차: 홈 [공구][아기 챙기기] 나누기, 가격 비교. 백일·돌잔치는 css/party.css */
+/* 11차: 홈 [○○의 오늘][공구] 나누기, 가격 비교. 백일·돌잔치는 css/party.css */
 #homeOverview,.week-section,#homeSoonSection,.home-summary-section{display:none!important}
 #homeCare .baby-hero{margin:20px 0}#homeCare .daily-check{margin:24px 0}#homeCare .morning-tip{display:grid;gap:8px}
 .care-entry{display:flex;align-items:center;text-align:left;gap:14px;width:100%;min-height:96px;margin:18px 0;padding:18px;border:1px solid var(--c-line);border-radius:18px;background:var(--c-card);color:var(--c-ink);box-shadow:0 2px 5px #2f2a2608,0 8px 18px #2f2a2606}
