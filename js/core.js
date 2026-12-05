@@ -228,8 +228,46 @@
       .sort((a, b) => !a.gu - !b.gu);
   }
 
+  /* ---- 받을 돈 달력: 지원금 신청·사용 기한 (money-data.js의 rule) ---- */
+  // birth = 생일(태어난 뒤) 또는 예정일(태어나기 전). 예정일은 바뀌니 태어나기 전엔 날짜를 세지 않는다(산모·신생아 시작일만 예외).
+  // phase: now(지금 할 것, left=남은 날) / pre(태어나면) / before(아직) / late(늦었지만 지금 신청 가능) / over(지남) / info(날짜 없음)
+  function moneyStatus(item, birth, now) {
+    const dot = (d) => `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
+    const born = !!birth && birth <= now, rule = item.rule;
+    const due = (end, word) => { const left = daysBetween(end, now); return { phase: 'now', end, left, label: left === 0 ? `오늘까지 ${word}` : `${dot(end)}까지 ${word} · D-${left}` }; };
+    if (!birth || rule === 'info') return { phase: 'info', label: item.when || '' };
+    if (rule === 'apply60') { // 출생일 포함 60일 = 생일 + 59일까지. 넘겨도 신청한 달부터는 받음
+      if (!born) return { phase: 'pre', label: '태어나면 60일 안에 신청' };
+      const end = addDays(birth, 59);
+      if (now <= end) return due(end, '신청');
+      if (item.untilMonths && ageMonths(birth, now) >= item.untilMonths) return { phase: 'over', label: `받는 기간(${item.untilMonths}개월 전까지)이 끝났어요` };
+      return { phase: 'late', label: '60일이 지났어요 · 지금 신청하면 이번 달부터 받아요' };
+    }
+    if (rule === 'use2y') { // 생년월일로부터 2년 안에 신청·사용 (2025-03-15생 → 2027-03-14)
+      if (!born) return { phase: 'pre', label: '출생신고 때 같이 신청' };
+      const end = addDays(addMonths(birth, 24), -1);
+      return now <= end ? due(end, '신청·사용') : { phase: 'over', label: '사용 기한(2년)이 지났어요' };
+    }
+    if (rule === 'mother30') { // 예정일 40일 전 ~ 출산일 + 30일
+      if (!born) {
+        const start = addDays(birth, -40);
+        return now < start ? { phase: 'before', start, label: `${md(start)}부터 신청 가능 · D-${daysBetween(start, now)} (예정일 40일 전)` }
+          : { phase: 'now', left: null, label: '지금 신청할 수 있어요 · 출산 후 30일까지' };
+      }
+      const end = addDays(birth, 30);
+      return now <= end ? due(end, '신청') : { phase: 'over', label: '신청 기간(출산 후 30일)이 지났어요' };
+    }
+    if (rule === 'card2y') { // 출산일(출산 전에 신청했다면 예정일)부터 2년 → 정확한 날은 몰라서 달까지만
+      if (!born) return { phase: 'now', left: null, label: '임신 중에 신청 · 출산 후 2년까지 사용' };
+      const end = addMonths(birth, 24);
+      return now < end ? { phase: 'now', left: null, end, label: `${end.getFullYear()}년 ${end.getMonth() + 1}월쯤까지 사용 (출산 전에 신청했다면 예정일 기준)` }
+        : { phase: 'over', label: '사용 기간(2년)이 지났을 수 있어요' };
+    }
+    return { phase: 'info', label: '' };
+  }
+
   const api = { searchDeals, checkReport, BANDS, CATS, STRONG_SAVE_PCT, parseDate, startOfDay, addDays, addMonths, daysBetween, ymd, iso, md,
     ageMonths, bandOf, bandIds, dealStatus, savings, parsePrices, priceCompare, parseSpan, windowOf, gcalUrl, icsText, dealEvent, agenda,
-    inputNumber, supplyDaysLeft, porridgeCalc, weekendOf, weekendPicks };
+    inputNumber, supplyDaysLeft, porridgeCalc, weekendOf, weekendPicks, moneyStatus };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JK = api;
 })(typeof window !== 'undefined' ? window : this);

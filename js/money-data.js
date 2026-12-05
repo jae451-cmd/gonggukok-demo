@@ -1,0 +1,89 @@
+/* 받을 돈 달력 — 지원금 목록. 공식 안내를 지금콕이 짧게 요약 + 원문 링크(그대로 옮기지 않음).
+ * 금액·기한은 해마다 바뀜 → 고칠 때: 원문 다시 확인 → 문구·checkedAt 갱신 → node web/tests/data.test.js
+ * rule(계산은 JK.moneyStatus): apply60 출생일 포함 60일 안 신청 / use2y 생년월일부터 2년 / mother30 예정일 40일 전~출산 후 30일 / card2y 출산 후 2년 사용 / info 날짜 없음
+ * 출처끼리 다르면 이른 날짜를 쓰고 note에 적는다(산모·신생아: 정부24 30일 vs 일부 보건소 60일). */
+globalThis.MONEY_DATA = {
+  checkedAt: '2026-12-05',
+  apply: {
+    bokjiro: { name: '복지로', url: 'https://www.bokjiro.go.kr/' },
+    gov24: { name: '정부24', url: 'https://www.gov.kr/' }
+  },
+  items: [
+    {
+      id: 'parent', icon: 'parent', name: '부모급여', rule: 'apply60', untilMonths: 24, // 0~23개월
+      amount: '0세 월 100만 원 · 1세 월 50만 원',
+      who: '0~23개월 아기. 매달 25일에 들어와요.',
+      note: '어린이집에 다니면 보육료를 뺀 차액만 현금으로 받아요(0세 41만 6천 원, 1세는 차액 없음).',
+      where: ['bokjiro', 'gov24', '주민센터'],
+      sources: [
+        { name: '정책브리핑 「2026년 부모급여, 이렇게 지원합니다」(2026.1.14)', url: 'https://www.korea.kr/multi/visualNewsView.do?newsId=148957936' }
+      ]
+    },
+    {
+      id: 'child', icon: 'child', name: '아동수당', rule: 'apply60',
+      amount: '월 10만~12만 원 (사는 곳에 따라)',
+      who: '만 9세 미만 아이 모두. 매달 25일에 들어와요.',
+      note: '수도권 10만 원, 비수도권 10.5만 원, 인구감소지역 11만~12만 원(지역사랑상품권으로 받으면 1만 원 더). 우리 동네가 어디에 드는지는 주민센터에 물어보세요.',
+      where: ['bokjiro', 'gov24', '주민센터'],
+      sources: [
+        { name: '보건복지부 「아동수당 지급」(2026.3.31 수정)', url: 'https://www.mohw.go.kr/menu.es?mid=a10711030100' },
+        { name: '정부24 「아동수당」 신청기간(2026.2.20 수정)', url: 'https://www.gov.kr/portal/service/serviceInfo/135200000120' }
+      ]
+    },
+    {
+      id: 'firstmeet', icon: 'firstmeet', name: '첫만남이용권', rule: 'use2y',
+      amount: '첫째 200만 원 · 둘째부터 300만 원',
+      who: '2024년 이후 태어난 아기. 국민행복카드 포인트로 받아요.',
+      note: '생년월일부터 2년 안에 신청하고 써야 해요. 늦게 신청할수록 쓸 기간이 줄어요.',
+      where: ['bokjiro', 'gov24', '주민센터'],
+      sources: [
+        { name: '정부24 「첫만남이용권 지원」(2025.11.28 수정)', url: 'https://www.gov.kr/portal/service/serviceInfo/135200005015' },
+        { name: '보건복지부 「임신·출산 지원」', url: 'https://www.mohw.go.kr/menu.es?mid=a10711020100' }
+      ]
+    },
+    {
+      id: 'mother', icon: 'mother', name: '산모·신생아 건강관리', rule: 'mother30',
+      amount: '건강관리사가 집으로 와요 · 5~40일',
+      who: '출산한 가정. 대상·본인 부담금은 보건소에 확인하세요.',
+      note: '기간은 아기 수·출산 순위·고른 유형에 따라 달라요. 출산 후 30일까지는 정부24 기준이고, 60일까지로 안내하는 보건소도 있어요. 빠른 날짜로 보여 드려요.',
+      where: ['보건소', 'bokjiro', 'gov24'],
+      sources: [
+        { name: '정부24 「산모·신생아 건강관리 지원」(2026.5.13 수정)', url: 'https://www.gov.kr/portal/service/serviceInfo/PTR000050390' }
+      ]
+    },
+    {
+      id: 'card', icon: 'card', name: '임신·출산 진료비', rule: 'card2y',
+      amount: '임신 1회 100만 원 (쌍둥이 이상 140만 원부터)',
+      who: '임신부. 국민행복카드로 받아 진료비에 써요.',
+      note: '분만 취약지는 20만 원 더. 출산일(출산 전에 신청했다면 예정일)부터 2년까지 쓸 수 있어요.',
+      where: ['건강보험공단', '카드사', 'gov24'],
+      sources: [
+        { name: '보건복지부 「임신·출산진료비지원사업」(2026.3.31 수정)', url: 'https://www.mohw.go.kr/menu.es?mid=a10705020100' }
+      ]
+    },
+    {
+      id: 'local', icon: 'local', name: '우리 동네 출산지원금', rule: 'info',
+      when: '지역마다 금액·신청 기한이 달라요',
+      amount: '시·군·구마다 따로 줘요',
+      who: '사는 곳에서 주는 출산지원금·축하금이 있어요.',
+      note: '기한을 몰라 놓치는 일이 많아요. 출생신고하러 갈 때 주민센터에서 "우리 동네 출산지원금"도 같이 물어보세요.',
+      where: ['주민센터', 'bokjiro'],
+      sources: [
+        { name: '복지로 (지역 복지서비스 찾기)', url: 'https://www.bokjiro.go.kr/' }
+      ]
+    }
+  ],
+  // 출생신고 때 한 번에: 보건복지부 보도자료(2024.1.11) — 출생신고 때 첫만남이용권·아동수당·부모급여 신청서를 같이 낼 수 있음(행복출산 원스톱)
+  onestop: {
+    steps: [
+      { icon: 'paper', title: '출생신고', text: '주민센터에서 출생신고를 하면서' },
+      { icon: 'check', title: '"행복출산 원스톱" 같이 신청', text: '부모급여·아동수당·첫만남이용권을 한 번에 신청할 수 있어요.' },
+      { icon: 'coin', title: '매달 25일 입금', text: '부모급여·아동수당이 들어와요.' }
+    ],
+    tip: '온라인 신청은 아기 부모만 할 수 있어요. 조부모 등 다른 보호자는 주민센터에 가요.',
+    sources: [
+      { name: '보건복지부 보도자료(2024.1.11)', url: 'https://www.mohw.go.kr/board.es?mid=a10503000000&bid=0027&list_no=1479791&act=view' },
+      { name: '정부24 「아동수당」', url: 'https://www.gov.kr/portal/service/serviceInfo/135200000120' }
+    ]
+  }
+};

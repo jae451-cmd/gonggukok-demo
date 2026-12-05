@@ -1030,14 +1030,14 @@ function showTab(name) {
   document.body.classList.remove('is-onboarding');
   $('start').hidden = true; $('tabbar').hidden = false;
   document.querySelectorAll('.tab').forEach((s) => { s.hidden = s.id !== 'tab-' + name; });
-  const navName = ['supplies', 'feeding', 'night', 'firstaid', 'weekend', 'care', 'party'].includes(name) ? 'tools' : name;
+  const navName = ['supplies', 'feeding', 'night', 'firstaid', 'weekend', 'care', 'party', 'money'].includes(name) ? 'tools' : name;
   document.querySelectorAll('.tabbar button').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === navName ? 'page' : 'false'));
   $('searchBtn').hidden = false;
   $('recentBtn').hidden = false; $('alertsBtn').hidden = false;
   ({
     home: renderHome, agenda: renderAgenda, likes: renderLikes, more: renderMore, koktalk: () => window.renderKoktalk(),
     search: renderSearch, report: renderReport, supplies: renderSupplies, feeding: renderFeeding,
-    party: renderParty, tools: renderTools, night: renderNight, firstaid: renderFirstAid, weekend: renderWeekend, care: renderCare
+    party: renderParty, money: renderMoney, tools: renderTools, night: renderNight, firstaid: renderFirstAid, weekend: renderWeekend, care: renderCare
   })[name]();
   updateBadges();
   if (entering) react($('tab-' + name), 'is-entering');
@@ -1524,7 +1524,7 @@ document.addEventListener('click', (ev) => {
   } else if (el.dataset.toggle) {
     const box = el.closest('.deal, .info, .sheet__box, .story-foot') || document;
     const m = box.querySelector(`[data-menu="${CSS.escape(el.dataset.toggle)}"]`);
-    if (m) { m.hidden = !m.hidden; if (box.classList.contains('story-foot')) stopStoryTimer(); }
+    if (m) { m.hidden = !m.hidden; if (box.classList?.contains('story-foot')) stopStoryTimer(); } // box가 document일 땐 classList 없음
   } else if (el.dataset.share) {
     share(el.dataset.share);
   } else if (el.dataset.open) {
@@ -1766,6 +1766,7 @@ function renderR6Home() {
 
 /* ---------- 7차 B: 도우미 2열 아이콘 타일 · 응급처치 상황 아이콘 · 이유식 타임라인/재료 그림 ---------- */
 const TOOL_ICONS = {
+  money: MONEY_ICONS.parent,
   firstaid: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="10" width="34" height="28" rx="8" fill="#FFE1D6" stroke="#2F2A26" stroke-width="2.2"/><path d="M18 10V7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3" fill="none" stroke="#2F2A26" stroke-width="2.2"/><path d="M24 17v14M17 24h14" stroke="#AB3925" stroke-width="3.6" stroke-linecap="round"/></svg>`,
   night: `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#E4DFEE"/><path d="M31 28a11 11 0 0 1-14-14 11 11 0 1 0 14 14Z" fill="#FFE27A" stroke="#2F2A26" stroke-width="2.2" stroke-linejoin="round"/><path d="M31 13v6M28 16h6" stroke="#2F2A26" stroke-width="2.2" stroke-linecap="round"/></svg>`,
   care: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="9" width="28" height="31" rx="6" fill="#FFFDFA" stroke="#2F2A26" stroke-width="2.2"/><path d="M10 17h28" stroke="#2F2A26" stroke-width="2.2"/><rect x="10" y="9" width="28" height="8" rx="4" fill="#D7E8E3" stroke="#2F2A26" stroke-width="2.2"/><path d="M17 6v6M31 6v6" stroke="#2F2A26" stroke-width="2.2" stroke-linecap="round"/><path d="m18 28 4 4 9-9" fill="none" stroke="#AB3925" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -1823,7 +1824,7 @@ const NIGHT_LINKS = [
 
 function renderTools() {
   const months = JK.ageMonths(birthDate(), now()), meta = feedingMeta(), inFeeding = months >= meta.minMonths && months <= meta.maxMonths;
-  const urgent = urgentSupplies()[0];
+  const urgent = urgentSupplies()[0], money = moneyUrgent()[0];
   const { rows, completed } = careDataFor(myBand());
   const regionSub = state.night?.sido ? formatRegionLabel(state.night) : '동네 고르기';
   const tile = (attr, iconKey, title, sub, badge = '') => `<button type="button" class="tool-tile" ${attr}>
@@ -1835,6 +1836,7 @@ function renderTools() {
   $('toolsList').innerHTML = `<div class="tools-grid">`
     + tile('data-tab="firstaid"', 'firstaid', '응급처치', '목에 걸림·숨 안 쉼·열·화상', '119')
     + tile('data-night-view', 'night', '밤·휴일 진료', state.night?.sido ? `${regionSub} 달빛어린이병원` : '달빛어린이병원 · 약국')
+    + tile('data-tab="money"', 'money', '받을 돈 달력', money ? `${moneyNames(money)} 신청 ${money.left === 0 ? '오늘 마감' : 'D-' + money.left}` : '부모급여·아동수당 신청 기한', money && money.left <= 30 ? (money.left === 0 ? '오늘' : 'D-' + money.left) : '')
     + tile('data-tab="care"', 'care', '검진·접종 챙기기', rows.length ? `${myBand().label} · ${completed}/${rows.length} 완료` : '개월별 챙길 것 확인')
     + tile('data-feeding-view', 'feeding', '이유식 도우미', inFeeding ? `${feedingStageFor(months).title} · 배죽·재료` : '단계·배죽 계산·재료 기록')
     + tile('data-supply-view', 'supplies', '우리 집 소모품', urgent ? `${SUPPLIES[urgent.id].name} ${supplyDayLabel(urgent.result.days)}` : '기저귀·분유 떨어질 날 알림', urgent ? (urgent.result.days <= 3 ? '3일 안' : '곧') : '')

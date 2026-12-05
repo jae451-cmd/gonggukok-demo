@@ -8,6 +8,7 @@ function setupR11() {
   $('homeDashboard').prepend($('homeCatSection'));
   $('homeRankSection').after($('homeStoriesSection'));
   $('homeCare').append($('babyHero'), $('dailyCheck'), $('homeSupplyUrgent'), $('homeSupplyDeals'), $('morningTip'));
+  $('babyHero').insertAdjacentHTML('afterend', '<div id="moneyHomeLink"></div>'); // 급한 받을 돈 마감은 프로필 바로 아래
   $('homeCare').insertAdjacentHTML('beforeend', '<div id="careHomeLink"></div><div id="partyHomeLink"></div>');
   $('homeHeroSection').querySelector('.sec-head').insertAdjacentHTML('beforeend', '<button type="button" class="sec-more" data-tab="agenda">전체 일정 →</button>');
   document.querySelector('main').insertAdjacentHTML('beforeend', '<section class="tab" id="tab-party" hidden><div id="partyContent"></div></section>');
@@ -32,6 +33,7 @@ function renderHomeR11(months) {
   const { rows, completed } = careDataFor(myBand());
   $('careHomeLink').innerHTML = `${!urgentSupplies().length ? '<button type="button" class="care-entry" data-supply-view><span class="party-entry-art" aria-hidden="true">◇</span><span><b>소모품 떨어질 날 챙기기</b><small>기저귀·분유 사용량을 등록해 보세요</small></span></button>' : ''}<button type="button" class="care-entry" data-tab="care">${TOOL_ICONS.care}<span><b>검진·접종 시기 챙기기</b><small>${completed}/${rows.length} 완료 · 공식 출처로 확인해요</small></span><span aria-hidden="true">→</span></button>`;
   $('partyHomeLink').innerHTML = months >= 0 && months <= 12 ? `<button type="button" class="care-entry" data-tab="party">${partyImg("kind-table", "table", "pimg--entry", false)}<span><b>${months >= 2 && months <= 4 ? '백일상 준비' : months >= 8 ? '돌잔치 준비 시작' : '백일·돌잔치 준비'}</b><small>우리 가족에게 맞는 잔치를 찾아요</small></span><span aria-hidden="true">→</span></button>` : '';
+  renderMoneyHome();
   $('homeOverview').hidden = true; syncLowestButtons();
 }
 // 홈 "다른 개월" 펼침창: 바깥을 누르거나, 개월을 고르거나, Esc를 누르면 닫는다
