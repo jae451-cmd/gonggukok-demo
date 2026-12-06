@@ -118,9 +118,10 @@
 .heroactions15>button[aria-pressed=true] {border-color:#f0c4b6!important;background:var(--c-tint)!important;color:var(--c-main)!important}
 .heroactions15>button.herogo15:not(.heart15) {border:0!important;background:var(--c-main)!important;color:#fff!important}
 .heroactions15 svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.herogo15 svg {fill:currentColor;stroke:none}
-/* ON AIR 배지 */
-.onair15 {position:absolute;left:12px;top:12px;width:auto;height:30px;filter:drop-shadow(0 2px 6px #0004);animation:onair15 2.4s ease-in-out infinite}
-@keyframes onair15 {50% {transform:scale(1.04)}}
-@media (prefers-reduced-motion:reduce) {.onair15 {animation:none}}
-.onairdot15 {width:16px;height:16px;vertical-align:-3px;margin-right:4px}
-.onairrow15 {display:block;width:auto;height:15px;margin-top:4px}
+/* LIVE 배지: 방송 앱식 납작한 빨간 상자 + 깜빡이는 흰 점 */
+.livetag15 {display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:4px;background:#E5322D;color:#fff;font:800 11.5px/1 var(--font-body);letter-spacing:.08em;vertical-align:-5px}
+.livetag15 i {width:6px;height:6px;border-radius:50%;background:#fff;animation:livetag15 1.4s ease-in-out infinite}
+@keyframes livetag15 {50% {opacity:.25}}
+@media (prefers-reduced-motion:reduce) {.livetag15 i {animation:none}}
+.livetag15--hero {position:absolute;left:12px;top:12px;height:26px;padding:0 10px;font-size:13px;box-shadow:0 2px 8px #0003}
+.livetag15--row {display:flex;width:max-content;height:18px;margin-top:5px;padding:0 6px;gap:4px;font-size:10px;vertical-align:0}.livetag15--row i {width:5px;height:5px}

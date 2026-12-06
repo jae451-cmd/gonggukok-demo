@@ -59,13 +59,13 @@ function liveActions15(l, phase) {
   return `<div class="liveacts15"><button type="button" class="livego15" data-live-visit="${esc(l.id)}">${icon15('play')}${phase === 'on' ? '지금 방송 보러 가기' : ended ? '방송 페이지 보기' : '방송 보러 가기'}<span aria-hidden="true">↗</span></button>
   <div class="livesub15">${ended ? '' : `<button type="button" data-live-remind="${esc(l.id)}" aria-pressed="${rem}">${icon15('bell')}<span>${rem ? '알림 예약됨' : '10분 전 알림'}</span></button>`}<button type="button" data-live-calendar="${esc(l.id)}">${icon15('cal')}<span>캘린더에 넣기</span></button><button type="button" data-live-like="${esc(l.id)}" aria-pressed="${liked}" aria-label="${esc(l.title)} ${liked ? '찜 취소' : '찜하기'}">${icon15('heart')}<span>${liked ? '찜했어요' : '찜하기'}</span></button></div></div>`;
 }
-// ON AIR 배지(안티그래비티 2026-12-06): 방송 중일 때만
-const ONAIR15 = '<img class="onair15" src="assets/live/onair.webp" alt="방송 중" width="256" height="80">';
-const ONAIRDOT15 = '<img class="onairdot15" src="assets/live/onair-dot.webp" alt="" width="64" height="64">';
+// LIVE 배지(사장님 2026-12-06: 'LIVE', 유아틱 말고 전문적으로) — 그림 대신 글자라 작아도 또렷
+const LIVEBADGE15 = (cls = '') => `<span class="livetag15 ${cls}" role="img" aria-label="방송 중"><i aria-hidden="true"></i>LIVE</span>`;
+const ONAIR15 = LIVEBADGE15('livetag15--hero');
 function liveHeart15(l) { return `<button type="button" class="heart15" data-live-like="${esc(l.id)}" aria-label="${esc(l.title)} ${liveLiked15(l.id) ? '찜 취소' : '찜하기'}" aria-pressed="${liveLiked15(l.id)}">${liveLiked15(l.id) ? '♥' : '♡'}</button>`; }
 function liveList15(list) {
   const dates = [...new Set(list.map(l => l.start.slice(0,10)))].sort((a,b) => (a < date15(0)) - (b < date15(0)) || a.localeCompare(b));
-  return dates.map(iso => `<section class="livegroup15"><h2>${dayLabel15(iso)} <small>${JK.md(JK.parseDate(iso))} ${weekday15(iso)}</small></h2>${list.filter(l => l.start.startsWith(iso)).sort((a,b) => a.start.localeCompare(b.start)).map(l => `<article class="liverow15 ${livePhase15(l) === 'ended' ? 'ended15' : ''}"><button type="button" class="liveopen15" data-live-open="${esc(l.id)}"><time>${l.start.slice(11,16)}${livePhase15(l) === 'on' ? '<img class="onairrow15" src="assets/live/onair.webp" alt="방송 중" width="256" height="80">' : ''}</time>${liveArt15(l)}<span class="livecopy15"><strong>${esc(l.title)}</strong><small>${esc(l.platform)} · ${esc(l.brand)}</small>${liveMoney15(l)}<small>${livePhase15(l) === 'ended' ? '방송 종료' : esc(l.benefit)}</small></span></button>${liveHeart15(l)}</article>`).join('')}</section>`).join('');
+  return dates.map(iso => `<section class="livegroup15"><h2>${dayLabel15(iso)} <small>${JK.md(JK.parseDate(iso))} ${weekday15(iso)}</small></h2>${list.filter(l => l.start.startsWith(iso)).sort((a,b) => a.start.localeCompare(b.start)).map(l => `<article class="liverow15 ${livePhase15(l) === 'ended' ? 'ended15' : ''}"><button type="button" class="liveopen15" data-live-open="${esc(l.id)}"><time>${l.start.slice(11,16)}${livePhase15(l) === 'on' ? LIVEBADGE15('livetag15--row') : ''}</time>${liveArt15(l)}<span class="livecopy15"><strong>${esc(l.title)}</strong><small>${esc(l.platform)} · ${esc(l.brand)}</small>${liveMoney15(l)}<small>${livePhase15(l) === 'ended' ? '방송 종료' : esc(l.benefit)}</small></span></button>${liveHeart15(l)}</article>`).join('')}</section>`).join('');
 }
 function renderLive15() {
   const byDate = (data.lives || []).filter(l => !liveDay15 || l.start.startsWith(liveDay15));
@@ -92,7 +92,7 @@ function renderLiveLikes15() {
 function openLive15(id) {
   const l = (data.lives || []).find(l => l.id === id); if (!l) return;
   const mins = Math.ceil((new Date(l.start) - new Date()) / 60000), phase = livePhase15(l);
-  openUtility('라방 상세', `<div class="livedetail15">${liveArt15(l)}<p class="note">${l.url === '#' ? '연출 예시 · 실제 방송이 아니에요' : liveSrc15(l) + ' · 시간·가격은 방송에서 다시 확인하세요'}</p><p class="coral15">${phase === 'on' ? ONAIRDOT15 + '방송 중' : phase === 'ended' ? '방송 종료' : '방송 예정'} · ${dayLabel15(l.start.slice(0,10))} ${new Date(l.start).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})}${mins > 0 ? ' · ' + (mins < 60 ? mins + '분' : Math.ceil(mins / 60) + '시간') + ' 뒤' : ''}</p><h2>${esc(l.title)}</h2><p>${esc(l.platform)} · ${esc(l.brand)}</p>${liveMoney15(l)}<p>${esc(l.benefit)}</p>${liveActions15(l, phase)}<p class="note">알림은 이 브라우저 알림함에서 확인해요. 웹 푸시가 아니에요.</p></div>`);
+  openUtility('라방 상세', `<div class="livedetail15">${liveArt15(l)}<p class="note">${l.url === '#' ? '연출 예시 · 실제 방송이 아니에요' : liveSrc15(l) + ' · 시간·가격은 방송에서 다시 확인하세요'}</p><p class="coral15">${phase === 'on' ? LIVEBADGE15() + ' 방송 중' : phase === 'ended' ? '방송 종료' : '방송 예정'} · ${dayLabel15(l.start.slice(0,10))} ${new Date(l.start).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})}${mins > 0 ? ' · ' + (mins < 60 ? mins + '분' : Math.ceil(mins / 60) + '시간') + ' 뒤' : ''}</p><h2>${esc(l.title)}</h2><p>${esc(l.platform)} · ${esc(l.brand)}</p>${liveMoney15(l)}<p>${esc(l.benefit)}</p>${liveActions15(l, phase)}<p class="note">알림은 이 브라우저 알림함에서 확인해요. 웹 푸시가 아니에요.</p></div>`);
   $('sheet').dataset.liveId = id;
 }
 function showLiveAlerts15() {
