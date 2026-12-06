@@ -2,8 +2,11 @@
  * (방법: docs/05_koktalk-setup.md) 비어 있으면 예시판(이 폰에만 저장)으로 동작.
  * anon(public) 키는 공개해도 되는 키. service_role 키는 절대 넣지 말 것. */
 window.KOKTALK_CONFIG = {
-  url: '',      // 예: https://abcd1234.supabase.co
-  anonKey: ''   // Project Settings > API > anon public
+  // 피드백 받는 동안은 예시판(사장님 2026-12-06 "로그인 화면은 맨 마지막에"). 로그인 붙일 때 아래 두 값을 넣는다.
+  // 사장님 프로젝트(2026-12-06, 뭄바이·무료, SQL 적용·권한 확인 완료): https://abkiitcongxuahnaefvk.supabase.co
+  // 공개(publishable) 키: sb_publishable_B65JnKlXiuOQQislnM490w_VBs-gf42
+  url: '',
+  anonKey: ''
 };
 // 화면은 콕톡을 처음 쓰기 전에 await KOKTALK_READY 할 것(실제 서버판으로 바뀌는 걸 기다림)
 window.KOKTALK_READY = (function () {

@@ -5,7 +5,7 @@
   const cfg = (window.KOKTALK_CONFIG || {});
   if (!cfg.url || !cfg.anonKey || !window.supabase) return;
   const sb = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' } });
-  const PAGE = 20;
+  const PAGE = 12, BUCKET = 'koktalk';
   let blocked = null; // 차단한 사람 id 모음(세션마다 한 번 받음)
 
   const FRIENDLY = [
@@ -29,11 +29,21 @@
   }
   sb.auth.onAuthStateChange(() => { blocked = null; });
 
-  const POST_COLS = 'id, board, band, user_id, body, like_count, comment_count, hidden, created_at, author:profiles(nickname, band)';
+  const POST_COLS = 'id, board, band, user_id, title, body, images, deal_id, view_count, pinned, like_count, comment_count, hidden, created_at, author:profiles(nickname, band)';
+  const photoUrl = (path) => sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   function toPost(r, me, likedIds) {
     return { id: String(r.id), board: r.board, boardBand: r.band, band: r.author?.band || '', userId: r.user_id, nickname: r.author?.nickname || '(알 수 없음)',
-      body: r.body, createdAt: r.created_at, likeCount: r.like_count, commentCount: r.comment_count,
+      title: r.title || '', body: r.body, images: (r.images || []).map(photoUrl), dealId: r.deal_id || null, viewCount: r.view_count || 0, pinned: !!r.pinned,
+      createdAt: r.created_at, likeCount: r.like_count, commentCount: r.comment_count,
       likedByMe: likedIds.has(String(r.id)), mine: r.user_id === me, hidden: r.hidden };
+  }
+  async function decorate(rows) {
+    const me = await uid(), liked = await likedSet(rows.map((r) => r.id)), skip = await myBlocks();
+    return rows.filter((r) => !skip.has(r.user_id)).map((r) => toPost(r, me, liked));
+  }
+  async function feed(args) {
+    const { data, error } = await sb.rpc('koktalk_feed', args).select(POST_COLS); if (error) fail(error);
+    const posts = await decorate(data); posts.raw = data.length; return posts;
   }
   async function likedSet(ids) {
     if (!ids.length || !(await uid())) return new Set();
@@ -55,7 +65,17 @@
       if (error) fail(error);
     },
     async signOut() { const { error } = await sb.auth.signOut(); if (error) fail(error); },
-    async deleteAccount() { const { error } = await sb.rpc('delete_me'); if (error) fail(error); await sb.auth.signOut(); },
+    async deleteAccount() {
+      const me = await uid(); if (!me) throw new Error('먼저 로그인해 주세요');
+      // 올린 사진을 먼저 지운다(계정이 지워지면 사진 통 권한이 없어짐). 하나라도 실패하면 탈퇴를 멈춘다
+      for (;;) {
+        const { data, error } = await sb.storage.from(BUCKET).list(me, { limit: 100 }); if (error) fail(error);
+        if (!data.length) break;
+        const { data: gone, error: rmError } = await sb.storage.from(BUCKET).remove(data.map((f) => `${me}/${f.name}`)); if (rmError) fail(rmError);
+        if (!gone?.length) throw new Error('사진을 지우지 못해 탈퇴를 멈췄어요. 잠시 후 다시 시도해 주세요'); // 권한이 없으면 조용히 0개라 무한 반복 방지
+      }
+      const { error } = await sb.rpc('delete_me'); if (error) fail(error); await sb.auth.signOut();
+    },
     async setProfile({ nickname, band }) {
       const me = await uid(); if (!me) throw new Error('먼저 로그인해 주세요');
       const nick = String(nickname || '').trim();
@@ -65,28 +85,62 @@
       const { error } = had ? await sb.from('profiles').update(row).eq('id', me) : await sb.from('profiles').insert({ id: me, ...row });
       if (error) fail(error);
     },
-    async listPosts({ board, band, before } = {}) {
-      const me = await uid(), skip = await myBlocks();
-      let q = sb.from('posts').select(POST_COLS).eq('board', board).order('created_at', { ascending: false }).limit(PAGE);
-      if (board === 'band' && band) q = q.eq('band', band);
-      if (before) q = q.lt('created_at', before);
-      const { data, error } = await q; if (error) fail(error);
-      const liked = await likedSet(data.map((r) => r.id));
-      const posts = data.filter((r) => !skip.has(r.user_id)).map((r) => toPost(r, me, liked));
-      return { posts, next: data.length === PAGE ? data[data.length - 1].created_at : null };
+    async listPosts({ board = 'all', band, sort = 'new', q = '', before } = {}) {
+      const offset = Number(before) || 0; // next는 다음 쪽 시작 위치(화면은 그대로 돌려줌)
+      const posts = await feed({ p_board: board, p_band: band || '', p_sort: sort, p_q: String(q).trim().slice(0, 50), p_offset: offset, p_limit: PAGE });
+      return { posts, next: posts.raw === PAGE ? String(offset + PAGE) : null };
     },
-    async getPost(id) {
+    async hotPosts() { return feed({ p_sort: 'hot', p_recent: true, p_limit: 5 }); },
+    async notices() {
+      const { data, error } = await sb.from('posts').select(POST_COLS).eq('pinned', true).eq('hidden', false).order('created_at', { ascending: false }).limit(3);
+      if (error) fail(error);
+      return decorate(data);
+    },
+    async myActivity(kind) {
+      const me = await uid(); if (!me) return [];
+      let q = sb.from('posts').select(POST_COLS).eq('hidden', false).order('created_at', { ascending: false }).limit(50);
+      if (kind === 'posts') q = q.eq('user_id', me);
+      else {
+        const { data, error } = kind === 'likes' ? await sb.from('likes').select('post_id').eq('user_id', me) : await sb.from('comments').select('post_id').eq('user_id', me).eq('hidden', false);
+        if (error) fail(error);
+        const ids = [...new Set(data.map((r) => r.post_id))]; if (!ids.length) return [];
+        q = q.in('id', ids.slice(0, 200));
+      }
+      const { data, error } = await q; if (error) fail(error);
+      return decorate(data);
+    },
+    async getPost(id, { view = true } = {}) {
+      if (view) await sb.rpc('view_post', { pid: Number(id) }); // 조회수는 못 올라가도 글은 보여 준다
       const me = await uid();
       const { data, error } = await sb.from('posts').select(POST_COLS).eq('id', id).maybeSingle(); if (error) fail(error);
       if (!data) throw new Error('가려졌거나 지워진 글이에요');
       return toPost(data, me, await likedSet([data.id]));
     },
-    async createPost({ board, band, body }) {
-      const { data, error } = await sb.from('posts').insert({ board, band: board === 'band' ? (band || '') : '', body: String(body || '').trim() }).select(POST_COLS).single();
-      if (error) fail(error);
-      return toPost(data, await uid(), new Set());
+    async createPost({ board, title, body, images = [], dealId = null }) {
+      const me = await uid(); if (!me) throw new Error('먼저 로그인해 주세요');
+      const t = String(title || '').trim();
+      if (t.length < 2 || t.length > 40) throw new Error('제목은 2~40자로 적어 주세요.');
+      if (!Array.isArray(images) || images.length > 3) throw new Error('사진은 최대 3장이에요.');
+      const { band } = (await this.session()) || {};
+      const paths = [];
+      try {
+        for (const src of images) { // 화면이 줄인 JPEG dataURL → 사진 통 "<내 id>/<무작위>.jpg"
+          const blob = await (await fetch(src)).blob();
+          if (!/^image\/(jpeg|webp)$/.test(blob.type) || blob.size > 524288) throw new Error('줄인 사진을 최대 3장까지 올려 주세요.');
+          const path = `${me}/${crypto.randomUUID()}.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`;
+          const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: false }); if (error) fail(error);
+          paths.push(path);
+        }
+        const { data, error } = await sb.from('posts').insert({ board, band: board === 'band' ? (band || '') : '', title: t, body: String(body || '').trim(), images: paths, deal_id: dealId || null }).select(POST_COLS).single();
+        if (error) fail(error);
+        return toPost(data, me, new Set());
+      } catch (e) { if (paths.length) await sb.storage.from(BUCKET).remove(paths); throw e; } // 글이 안 올라가면 사진도 지운다
     },
-    async deletePost(id) { const { error } = await sb.from('posts').delete().eq('id', id); if (error) fail(error); },
+    async deletePost(id) {
+      const { data } = await sb.from('posts').select('images').eq('id', id).maybeSingle();
+      const { error } = await sb.from('posts').delete().eq('id', id); if (error) fail(error);
+      if (data?.images?.length) await sb.storage.from(BUCKET).remove(data.images);
+    },
     async listComments(postId) {
       const me = await uid(), skip = await myBlocks();
       const { data, error } = await sb.from('comments').select('id, post_id, user_id, body, hidden, created_at, author:profiles(nickname, band)').eq('post_id', postId).order('created_at');
