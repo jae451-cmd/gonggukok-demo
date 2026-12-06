@@ -21,11 +21,11 @@ function partyResults() {
   return partyInEvent(partyKind).filter((v) => (!partyThemes.length || partyThemes.some((t) => v.themes.includes(t))) && (!partyPrice || partyTier(v) === partyPrice));
 }
 const manwon = (p) => p < 100000 ? p.toLocaleString('ko-KR') : `${+(p / 10000).toFixed(1)}만`; // 10만 아래는 49,800처럼 그대로
-function partyPriceShort(v) { return v.priceFrom == null ? '가격 문의' : `${manwon(v.priceFrom)}원부터`; }
+function partyPriceShort(v) { return v.priceFrom == null ? '가격 문의' : `${/^1인/.test(v.unit) ? '1인 ' : ''}${manwon(v.priceFrom)}원부터`; } // 1인 식대와 패키지 총액이 헷갈리지 않게
 function partyPriceFull(v) { return v.priceFrom == null ? '가격 문의' : v.priceTo ? `${manwon(v.priceFrom)}~${manwon(v.priceTo)}원` : `${manwon(v.priceFrom)}원부터`; }
-// 그림이 없으면 종류별 색 + 기호가 보인다(onerror로 img를 지움)
+// 업체 그림이 없으면 종류 그림, 그것도 없으면 종류별 색 + 기호(onerror)
 function partyImg(id, kind, cls, label) {
-  return `<span class="pimg ${cls}" data-kind="${esc(kind)}"><span class="pimg__sym" aria-hidden="true">${PARTY_SYMBOLS[kind] || '✿'}</span><img src="assets/party/${esc(id)}.webp" alt="" loading="lazy" width="640" height="480" onerror="this.remove()">${label ? '<i class="pimg__tag">분위기 예시</i>' : ''}</span>`;
+  return `<span class="pimg ${cls}" data-kind="${esc(kind)}"><span class="pimg__sym" aria-hidden="true">${PARTY_SYMBOLS[kind] || '✿'}</span><img src="assets/party/${esc(id)}.webp" alt="" loading="lazy" width="640" height="480" data-fb="assets/party/kind-${esc(kind)}.webp" onerror="if(this.dataset.fb&&!this.src.endsWith(this.dataset.fb)){this.src=this.dataset.fb;this.dataset.fb=''}else{this.nextElementSibling?.remove();this.remove()}">${label ? '<i class="pimg__tag">분위기 예시</i>' : ''}</span>`;
 }
 function partyHeart(v) {
   const on = (state.partySaved || []).includes(v.id);
