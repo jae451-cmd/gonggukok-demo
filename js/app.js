@@ -317,7 +317,7 @@ function detailCard(d, opts = {}) {
     <div class="detail-timer-row">${countdownPillHtml(d)}</div>
     ${future ? `<p class="opening-copy">${esc(JK.md(JK.parseDate(d.openDate)))} 10시 오픈 예정</p>` : ''}
     ${priceCompareHtml(d, 'lg')}
-    <div class="meta">${esc(JK.md(JK.parseDate(d.openDate)))} ~ ${esc(JK.md(JK.parseDate(d.closeDate)))} · ${esc(d.seller)}</div>
+    <div class="meta">${esc(JK.md(JK.parseDate(d.openDate)))} ~ ${esc(JK.md(JK.parseDate(d.closeDate)))}</div>
     <div class="actions">
       <button type="button" class="act-cal" data-toggle="${esc(key)}"><span class="cal-label">${st.calWord}일 캘린더에</span></button>
       ${future ? '' : `<a class="act-go" href="${esc(d.link)}" target="_blank" rel="noopener${ad ? ' sponsored' : ''}">공구 보러 가기</a>`}
@@ -1489,7 +1489,7 @@ function openSheet(id) {
   openSheet.id = id;
   markDealSeen(id);
   state.recent = [String(id), ...(state.recent || []).filter((x) => x !== String(id))].slice(0, 10); save();
-  $('sheetBody').innerHTML = `<div class="detail-photo photo-wrap">${photo(d)}<span class="photo-caption">연출 예시</span></div>` + detailCard(d, { noShare: false }) + `<button class="seller-link" data-seller="${esc(d.seller)}">${esc(d.seller)} 공구 소식 · 이 셀러 공구 모아 보기</button><p class="note">셀러 알림 받기는 앱에서 준비할 예정이에요.</p>`;
+  $('sheetBody').innerHTML = `<div class="detail-photo photo-wrap">${photo(d)}<span class="photo-caption">연출 예시</span></div>` + detailCard(d, { noShare: false }) + `<button type="button" class="seller-link seller-row" data-seller="${esc(d.seller)}">${icon('shopping')}<span><b>${esc(d.seller)}</b><small>이 셀러 공구 모아 보기</small></span><i class="ce-go" aria-hidden="true"></i></button>`;
   const actions = $('sheetBody').querySelector('.deal > .actions');
   if (actions) {
     const content = document.createElement('div'); content.className = 'detail-scroll';

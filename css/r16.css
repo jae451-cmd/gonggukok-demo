@@ -246,3 +246,17 @@ h1>.hd-ico svg.jk-ico{width:28px;height:28px}
 #tab-feeding .photo-caption{font-size:12px}
 .aid-tile__title small{font-size:12px}
 .rmap__src{font-size:12px}
+
+/* ===== 23차: 공구 상세 (Taste Skill: 흩어진 아래쪽 줄 정리 — 기간 한 줄, 공유 알약, 셀러는 카드 한 장, '준비할 예정' 안내 뺌, 12px 밑 글씨 없애기) ===== */
+.detail-scroll .photo-caption,.sheet .age-badge,.detail-scroll .price-verdict b{font-size:12px}
+.detail-scroll .price-ranking{padding-bottom:8px}
+.detail-scroll .deal>.meta{display:flex;align-items:center;gap:10px;margin:0;padding:14px 0;border-top:1px solid var(--c-line);font-size:14px;color:var(--c-ink)}
+.detail-scroll .deal>.meta::before{content:"공구 기간";flex:none;font-size:13px;font-weight:700;color:var(--c-muted)}
+.detail-scroll .deal__foot{display:flex;align-items:center;gap:8px;padding:0 0 4px}
+.detail-scroll .deal__foot>span:empty{display:none}
+.detail-scroll .deal__foot .share{min-height:44px;padding:0 18px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-card);color:var(--c-ink);font-size:14px;font-weight:700;text-decoration:none}
+.seller-row{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;margin:12px 0 8px;padding:12px 14px;border:1px solid var(--c-line);border-radius:16px;background:var(--c-card);color:var(--c-ink);text-align:left;text-decoration:none}
+.seller-row>svg{flex:none;width:44px;height:44px;padding:11px;border-radius:12px;background:var(--c-tint);color:var(--c-main)}
+.seller-row>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.seller-row b{font-size:15px}.seller-row small{font-size:13px;color:var(--c-muted)}
+.price-place b{font-size:12px}
