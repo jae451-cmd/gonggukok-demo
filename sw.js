@@ -1,7 +1,7 @@
 /* 지금콕 서비스워커: 앱 화면(껍데기)만 캐시해서 빨리 열리게.
  * 공구 데이터(구글 시트 등 다른 주소)는 캐시하지 않음 → 지난 공구 정보가 보일 일 없음.
  * 화면 파일을 고치면 VERSION을 올린다. */
-const VERSION = 'jk-v35';
+const VERSION = 'jk-v37';
 const SHELL = ['./', 'index.html', 'css/r15.css', 'js/live.js', 'js/live-sample.js', 'css/style.css', 'js/core.js', 'js/sample-data.js', 'js/feeding-data.js', 'js/hours.js', 'js/moonlight-data.js', 'js/firstaid-data.js', 'js/weekend-data.js', 'js/weekend.js', 'js/app.js', 'assets/img/welcome.webp',
   'css/koktalk.css', 'css/r11.css', 'css/r13.css', 'css/r14.css', 'css/party.css', 'css/region-map.css', 'js/r11.js', 'js/party.js', 'js/region-map.js', 'js/region-map-data.js', 'js/party-data.js', 'js/money-data.js', 'js/calc.js', 'css/calc.css', 'js/guide-data.js', 'js/guide.js', 'css/guide.css', 'js/money.js', 'css/money.css', 'js/koktalk-demo.js', 'js/koktalk-config.js', 'js/koktalk-ui.js',
   'manifest.webmanifest', 'assets/icon-192.png', 'assets/icon-512.png'];

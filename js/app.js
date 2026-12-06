@@ -1,7 +1,11 @@
 /* 지금콕 웹 앱 — 화면 담당. 계산은 core.js(JK) */
 const CONFIG = {
   // 구글 시트 Apps Script 웹앱 주소(…/exec). 비워 두면 샘플 데이터로 동작합니다.
+  // 사장님 시트(2026-12-06 만듦·배포 완료): https://script.google.com/macros/s/AKfycbwBzWYYk7yAYUd03vjWEnz7U50RQiNL7aLL2FrbNKPemdn0vuSd0aaVo5FM8nyguKuK/exec
+  // 시트에 진짜 공구·라방이 채워지면 아래에 넣는다(넣는 순간 예시 데이터는 꺼짐).
   DATA_URL: '',
+  // 공구는 예시인 동안에도 라방만 진짜 일정(시트 '라방' 탭)을 받아 옴. 비우면 라방도 예시
+  LIVE_URL: 'https://script.google.com/macros/s/AKfycbwBzWYYk7yAYUd03vjWEnz7U50RQiNL7aLL2FrbNKPemdn0vuSd0aaVo5FM8nyguKuK/exec',
   // 카카오톡 채널 주소 (예: https://pf.kakao.com/_xxxxx). 비워 두면 메뉴를 숨깁니다.
   KAKAO_CHANNEL_URL: ''
   // 셀러 제보는 DATA_URL(같은 Apps Script)로 보내져 시트의 '제보' 탭에 쌓입니다.
@@ -1616,7 +1620,12 @@ window.addEventListener('hashchange', () => { const m = location.hash.match(/^#d
 
 /* ---------- 시작 ---------- */
 async function init() {
-  if (DEMO) { data = window.SAMPLE_DATA; $('demoBar').hidden = false; }
+  if (DEMO) {
+    data = window.SAMPLE_DATA; $('demoBar').hidden = false;
+    if (CONFIG.LIVE_URL) fetch(CONFIG.LIVE_URL).then((r) => r.json()).then((j) => { // 실패하면 예시 라방 그대로
+      if (Array.isArray(j.lives) && j.lives.length) { data.lives = j.lives; if (typeof renderLive15 === 'function') { renderLive15(); renderMy15(); } }
+    }).catch(() => {});
+  }
   else {
     try { const r = await fetch(CONFIG.DATA_URL); if (!r.ok) throw new Error(r.status); data = await r.json(); }
     catch { data = { deals: [], info: [] }; toast('공구 정보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); }

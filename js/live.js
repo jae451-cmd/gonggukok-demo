@@ -41,22 +41,25 @@ function renderDeals15() {
     }).join('')}</div>` : empty15('deal', '이 날은 공구가 없어요')}
     <p class="note">%는 인터넷 최저가 대비예요. 날짜·가격은 게시 전 다시 확인하세요. 이미지는 연출 예시예요.</p><button type="button" class="report15" data-tab="report">＋ 제보</button>`;
 }
+// 진짜 방송은 판매처 사진을 안 쓰므로 카테고리별 우리 그림(연출 이미지)으로
+const LIVE_ART15 = { '기저귀·물티슈': 'assets/live/live-1.webp', '이유식·간식': 'assets/live/live-3.webp', '장난감': 'assets/live/live-5.webp', '옷·신발': 'assets/live/live-6.webp', '가구·용품': 'assets/live/live-9.webp' };
+const liveImg15 = (l) => l.image || LIVE_ART15[l.category] || 'assets/live/live-9.webp';
 function liveMoney15(l) { return `<span class="price15"><em>${l.rate ? l.rate + '%' : ''}</em> 방송가 <b>${l.price ? won(l.price) : '방송에서 확인'}</b></span>`; }
 function liveHeart15(l) { return `<button type="button" class="heart15" data-live-like="${esc(l.id)}" aria-label="${esc(l.title)} ${liveLiked15(l.id) ? '찜 취소' : '찜하기'}" aria-pressed="${liveLiked15(l.id)}">${liveLiked15(l.id) ? '♥' : '♡'}</button>`; }
 function liveList15(list) {
   const dates = [...new Set(list.map(l => l.start.slice(0,10)))].sort((a,b) => (a < date15(0)) - (b < date15(0)) || a.localeCompare(b));
-  return dates.map(iso => `<section class="livegroup15"><h2>${dayLabel15(iso)} <small>${JK.md(JK.parseDate(iso))} ${weekday15(iso)}</small></h2>${list.filter(l => l.start.startsWith(iso)).sort((a,b) => a.start.localeCompare(b.start)).map(l => `<article class="liverow15 ${livePhase15(l) === 'ended' ? 'ended15' : ''}"><button type="button" class="liveopen15" data-live-open="${esc(l.id)}"><time>${l.start.slice(11,16)}</time>${art15(l.image)}<span class="livecopy15"><strong>${esc(l.title)}</strong><small>${esc(l.platform)} · ${esc(l.brand)}</small>${liveMoney15(l)}<small>${livePhase15(l) === 'ended' ? '방송 종료' : esc(l.benefit)}</small></span></button>${liveHeart15(l)}</article>`).join('')}</section>`).join('');
+  return dates.map(iso => `<section class="livegroup15"><h2>${dayLabel15(iso)} <small>${JK.md(JK.parseDate(iso))} ${weekday15(iso)}</small></h2>${list.filter(l => l.start.startsWith(iso)).sort((a,b) => a.start.localeCompare(b.start)).map(l => `<article class="liverow15 ${livePhase15(l) === 'ended' ? 'ended15' : ''}"><button type="button" class="liveopen15" data-live-open="${esc(l.id)}"><time>${l.start.slice(11,16)}</time>${art15(liveImg15(l))}<span class="livecopy15"><strong>${esc(l.title)}</strong><small>${esc(l.platform)} · ${esc(l.brand)}</small>${liveMoney15(l)}<small>${livePhase15(l) === 'ended' ? '방송 종료' : esc(l.benefit)}</small></span></button>${liveHeart15(l)}</article>`).join('')}</section>`).join('');
 }
 function renderLive15() {
-  const byDate = SAMPLE_DATA.lives.filter(l => !liveDay15 || l.start.startsWith(liveDay15));
+  const byDate = (data.lives || []).filter(l => !liveDay15 || l.start.startsWith(liveDay15));
   const list = byDate.filter(l => !liveCategory15 || l.category === liveCategory15);
-  const categories = [...new Set(SAMPLE_DATA.lives.map(l => l.category))];
+  const categories = [...new Set((data.lives || []).map(l => l.category))];
   const next = [...list].filter(l => livePhase15(l) !== 'ended').sort((a,b) => a.start.localeCompare(b.start))[0];
   $('tab-live').innerHTML = `<div class="head15"><h1>라방</h1><button type="button" data-live-alerts15 aria-label="라방 알림함">${bellSvg()}</button></div><p class="intro15">오늘·내일 육아 라이브 방송을 모아 봤어요</p>
     <div class="under15 scroll15" aria-label="방송 날짜"><button type="button" data-live-day="" aria-pressed="${!liveDay15}">전체</button>${Array.from({length: 7},(_,i) => `<button type="button" data-live-day="${date15(i)}" aria-pressed="${liveDay15 === date15(i)}">${dayLabel15(date15(i))}${i > 1 ? ' ' + weekday15(date15(i)) : ''}</button>`).join('')}</div>
     <div class="livecats15 scroll15" aria-label="방송 카테고리">${['',...categories].map(c => `<button type="button" data-live-cat="${c}" aria-pressed="${liveCategory15 === c}">${c || '전체'} <b>${byDate.filter(l => !c || l.category === c).length}</b></button>`).join('')}</div>
-    ${next ? `<h2 class="next15">${livePhase15(next) === 'on' ? '지금 방송 중' : '다음 방송'}</h2><article class="livehero15"><button type="button" data-live-open="${next.id}" class="liveheroart15">${art15(next.image)}<span class="livebadge15">${livePhase15(next) === 'on' ? '● 방송 중' : dayLabel15(next.start.slice(0,10)) + ' ' + next.start.slice(11,16)}</span><span class="artnote15">연출 예시</span></button><div class="liveherocopy15"><small>${esc(next.platform)} · ${esc(next.brand)}</small><button type="button" class="herotitle15" data-live-open="${next.id}">${esc(next.title)}</button>${liveMoney15(next)}<div class="heroactions15"><button type="button" data-live-remind="${next.id}" aria-pressed="${liveReminder15(next.id)}">${liveReminder15(next.id) ? '알림 예약됨 ✓' : '알림 받기'}</button>${liveHeart15(next)}</div></div></article>` : ''}
-    ${list.length ? liveList15(list) : empty15('live','이 날은 라방이 없어요')}<p class="note">모두 가상의 예시 방송이에요. 실제 구매로 연결되지 않아요.</p>`;
+    ${next ? `<h2 class="next15">${livePhase15(next) === 'on' ? '지금 방송 중' : '다음 방송'}</h2><article class="livehero15"><button type="button" data-live-open="${next.id}" class="liveheroart15">${art15(liveImg15(next))}<span class="livebadge15">${livePhase15(next) === 'on' ? '● 방송 중' : dayLabel15(next.start.slice(0,10)) + ' ' + next.start.slice(11,16)}</span><span class="artnote15">연출 이미지</span></button><div class="liveherocopy15"><small>${esc(next.platform)} · ${esc(next.brand)}</small><button type="button" class="herotitle15" data-live-open="${next.id}">${esc(next.title)}</button>${liveMoney15(next)}<div class="heroactions15"><button type="button" data-live-remind="${next.id}" aria-pressed="${liveReminder15(next.id)}">${liveReminder15(next.id) ? '알림 예약됨 ✓' : '알림 받기'}</button>${liveHeart15(next)}</div></div></article>` : ''}
+    ${list.length ? liveList15(list) : empty15('live','이 날은 라방이 없어요')}<p class="note">${(data.lives || []).some((l) => l.url === '#') ? '모두 가상의 예시 방송이에요. 실제 구매로 연결되지 않아요.' : '네이버·카카오 쇼핑라이브 공개 일정에서 옮겼어요. 그림은 연출 이미지이고, 시간·가격은 방송에서 다시 확인하세요.'}</p>`;
 }
 function renderMy15() {
   renderTools(); renderMore();
@@ -66,17 +69,17 @@ function renderMy15() {
   else $('myTools15').innerHTML = '<button type="button" class="btn" data-tab="tools">육아 도우미 열기</button>';
 }
 function renderLiveLikes15() {
-  const list = SAMPLE_DATA.lives.filter(l => liveLiked15(l.id));
+  const list = (data.lives || []).filter(l => liveLiked15(l.id));
   $('tab-liveLikes').innerHTML = `<button type="button" data-tab="my" class="back-link">← 마이</button><h1>찜한 라방 <small>${list.length}</small></h1>${list.length ? liveList15(list) : empty15('live','아직 찜한 라방이 없어요')}<button type="button" class="btn" data-tab="live">라방 둘러보기</button>`;
 }
 function openLive15(id) {
-  const l = SAMPLE_DATA.lives.find(l => l.id === id); if (!l) return;
+  const l = (data.lives || []).find(l => l.id === id); if (!l) return;
   const mins = Math.ceil((new Date(l.start) - new Date()) / 60000), phase = livePhase15(l);
-  openUtility('라방 상세', `<div class="livedetail15">${art15(l.image)}<p class="note">연출 예시 · 실제 방송이 아니에요</p><p class="coral15">${phase === 'on' ? '● 방송 중' : phase === 'ended' ? '방송 종료' : '방송 예정'} · ${dayLabel15(l.start.slice(0,10))} ${new Date(l.start).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})}${mins > 0 ? ' · ' + (mins < 60 ? mins + '분' : Math.ceil(mins / 60) + '시간') + ' 뒤' : ''}</p><h2>${esc(l.title)}</h2><p>${esc(l.platform)} · ${esc(l.brand)}</p>${liveMoney15(l)}<p>${esc(l.benefit)}</p><div class="livebuttons15"><button type="button" data-live-visit="${l.id}">방송 보러 가기 ↗</button><button type="button" data-live-remind="${l.id}" aria-pressed="${liveReminder15(l.id)}">${liveReminder15(l.id) ? '알림 예약 취소' : '시작 10분 전 알림'}</button><button type="button" data-live-calendar="${l.id}">캘린더에 추가</button>${liveHeart15(l)}</div><p class="note">알림은 이 브라우저 알림함에서 확인해요. 웹 푸시가 아니에요.</p></div>`);
+  openUtility('라방 상세', `<div class="livedetail15">${art15(liveImg15(l))}<p class="note">${l.url === '#' ? '연출 예시 · 실제 방송이 아니에요' : '그림은 연출 이미지예요 · 시간·가격은 방송에서 다시 확인하세요'}</p><p class="coral15">${phase === 'on' ? '● 방송 중' : phase === 'ended' ? '방송 종료' : '방송 예정'} · ${dayLabel15(l.start.slice(0,10))} ${new Date(l.start).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})}${mins > 0 ? ' · ' + (mins < 60 ? mins + '분' : Math.ceil(mins / 60) + '시간') + ' 뒤' : ''}</p><h2>${esc(l.title)}</h2><p>${esc(l.platform)} · ${esc(l.brand)}</p>${liveMoney15(l)}<p>${esc(l.benefit)}</p><div class="livebuttons15"><button type="button" data-live-visit="${l.id}">방송 보러 가기 ↗</button><button type="button" data-live-remind="${l.id}" aria-pressed="${liveReminder15(l.id)}">${liveReminder15(l.id) ? '알림 예약 취소' : '시작 10분 전 알림'}</button><button type="button" data-live-calendar="${l.id}">캘린더에 추가</button>${liveHeart15(l)}</div><p class="note">알림은 이 브라우저 알림함에서 확인해요. 웹 푸시가 아니에요.</p></div>`);
   $('sheet').dataset.liveId = id;
 }
 function showLiveAlerts15() {
-  const list = SAMPLE_DATA.lives.filter(l => liveReminder15(l.id));
+  const list = (data.lives || []).filter(l => liveReminder15(l.id));
   openUtility('라방 알림함', '<p class="note">이 폰에 예약돼요. 시작 10분 전부터 여기에서 확인해요.</p>' + (list.map(l => `<button type="button" class="reminder15" data-live-open="${l.id}"><strong>${esc(l.title)}</strong><span>${dayLabel15(l.start.slice(0,10))} ${l.start.slice(11,16)} · ${Date.now() >= new Date(l.start).getTime()-600000 ? livePhase15(l) === 'ended' ? '방송 종료' : '방송 확인할 시간이에요' : '알림 대기'}</span></button>`).join('') || '<p>예약한 라방이 없어요.</p>'));
 }
 document.addEventListener('click', (e) => {
@@ -93,7 +96,7 @@ document.addEventListener('click', (e) => {
   if (b.dataset.liveOpen) { openLive15(b.dataset.liveOpen); return; }
   const id = b.dataset.liveLike || b.dataset.liveRemind || b.dataset.liveCalendar || b.dataset.liveVisit;
   if (id) {
-    const l = SAMPLE_DATA.lives.find(l => l.id === id); if (!l) return;
+    const l = (data.lives || []).find(l => l.id === id); if (!l) return;
     if (b.dataset.liveVisit) { if (l.url === '#') toast('예시 방송이에요. 실제 방송 링크는 준비 중이에요.'); else if (/^https?:\/\//.test(l.url)) window.open(l.url, '_blank', 'noopener,noreferrer'); return; }
     if (b.dataset.liveCalendar) {
       const stamp = (d) => d.toISOString().replace(/[-:]/g, '').slice(0,15) + 'Z';
