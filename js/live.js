@@ -8,11 +8,11 @@ const liveEnd15 = (l) => l.end ? new Date(l.end) : new Date(new Date(l.start).ge
 const livePhase15 = (l) => new Date() >= liveEnd15(l) ? 'ended' : new Date() >= new Date(l.start) ? 'on' : 'next';
 const liveLiked15 = (id) => (state.liveLikes || []).includes(id);
 const liveReminder15 = (id) => (state.liveReminders || []).includes(id);
-function art15(path, emoji = '🧸') {
-  return `<span class="art15"><span aria-hidden="true">${emoji}</span><img src="${esc(path)}" alt="연출 예시" loading="lazy" onerror="this.remove()"></span>`;
+function art15(path, ico = 'shopping') {
+  return `<span class="art15"><span aria-hidden="true">${icon(ico)}</span><img src="${esc(path)}" alt="연출 예시" loading="lazy" onerror="this.remove()"></span>`;
 }
 function empty15(kind, text) {
-  return `<div class="empty15">${art15(`assets/live/${kind}-empty.webp`, kind === 'live' ? '📺' : '🛍️')}<h2>${text}</h2><button type="button" data-alerts15>키워드 알림 받기</button></div>`;
+  return `<div class="empty15">${art15(`assets/live/${kind}-empty.webp`, kind === 'live' ? 'live' : 'shopping')}<h2>${text}</h2><button type="button" data-alerts15>키워드 알림 받기</button></div>`;
 }
 function dealRows15() {
   const day = date15(0);
@@ -29,15 +29,15 @@ function renderDeals15() {
   if (dealScope !== 'all') { dealStatus15 = dealScope === 'today' ? 'open' : 'closing'; dealScope = 'all'; }
   const list = dealRows15(), grid = state.dealView === 'grid';
   const statusNames = {open: '오늘 오픈', active: '진행 중', closing: '오늘 마감', soon: '오픈 예정'};
-  $('tab-deals').innerHTML = `<div class="head15"><h1>공구 <small>${list.length}</small></h1><div><button type="button" data-tab="search" aria-label="공구 검색">⌕</button><button type="button" data-alerts15 aria-label="키워드 알림">${bellSvg()}</button></div></div>
+  $('tab-deals').innerHTML = `<div class="head15"><h1>공구 <small>${list.length}</small></h1><div><button type="button" data-tab="search" aria-label="공구 검색">${icon('search')}</button><button type="button" data-alerts15 aria-label="키워드 알림">${bellSvg()}</button></div></div>
     <div class="dealbar15"><div class="under15"><button type="button" aria-current="page">리스트</button><button type="button" data-tab="agenda">달력</button></div><div class="view15"><button type="button" data-view15="list" aria-pressed="${!grid}">목록</button><button type="button" data-view15="grid" aria-pressed="${grid}">사진</button></div></div>
     <div class="dates15" aria-label="공구 날짜"><button type="button" data-day15="" aria-pressed="${!dealDay15}">전체</button>${Array.from({length: 15}, (_, i) => { const iso = date15(i - 1); return `<button type="button" data-day15="${iso}" class="${i === 1 ? 'today15' : ''}" aria-pressed="${dealDay15 === iso}" aria-label="${iso} 공구 ${data.deals.filter(d => activeOn15(d, iso)).length}건"><span>${weekday15(iso)}</span><b>${JK.parseDate(iso).getDate()}</b><small>${data.deals.filter(d => activeOn15(d, iso)).length}건</small></button>`; }).join('')}</div>
-    <div class="filters15"><label><span class="sr-only">카테고리</span><select id="cat15"><option value="">카테고리</option>${CATS.map(c => `<option ${filterCat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label><label><span class="sr-only">공구 상태</span><select id="status15"><option value="">상태 전체</option>${Object.entries(statusNames).map(([k,v]) => `<option value="${k}" ${dealStatus15 === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label><button type="button" data-mine15 aria-pressed="${!allAges}">내 개월만 ${!allAges ? '✓' : ''}</button><label><span class="sr-only">정렬</span><select id="sort15">${Object.entries({closing: '마감 빠른 순',new: '최신 순',saving: '할인 큰 순'}).map(([k,v]) => `<option value="${k}" ${sortOrder === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
+    <div class="filters15"><label><span class="sr-only">카테고리</span><select id="cat15"><option value="">카테고리</option>${CATS.map(c => `<option ${filterCat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label><label><span class="sr-only">공구 상태</span><select id="status15"><option value="">상태 전체</option>${Object.entries(statusNames).map(([k,v]) => `<option value="${k}" ${dealStatus15 === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label><button type="button" data-mine15 aria-pressed="${!allAges}">내 개월만 ${!allAges ? icon('check') : ''}</button><label><span class="sr-only">정렬</span><select id="sort15">${Object.entries({closing: '마감 빠른 순',new: '최신 순',saving: '할인 큰 순'}).map(([k,v]) => `<option value="${k}" ${sortOrder === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
     <div class="selected15">${[[filterCat,'category'],[statusNames[dealStatus15],'status'],[dealDay15 && dayLabel15(dealDay15),'day'],[sellerFilter,'seller']].filter(x => x[0]).map(([v,k]) => `<button type="button" data-clear15="${k}" aria-label="${esc(v)} 필터 해제">${esc(v)} ×</button>`).join('')}</div>
     ${list.length ? grid ? `<div class="ig-grid">${list.map(d => dealTile(d)).join('')}</div>` : `<div class="dealrows15">${list.map(d => {
       const upcoming = d.openDate > date15(0), closing = d.closeDate === date15(0), status = upcoming ? 'D-' + JK.daysBetween(JK.parseDate(d.openDate),now()) : closing ? '오늘 마감' : '진행 중';
       const pct = JK.savings(d)?.pct;
-      return `<article class="dealrow15"><button type="button" class="dealopen15" data-open="${esc(d.id)}">${photo(d)}<span class="dealcopy15"><span class="meta15"><span class="tag">${esc(d.category)}</span><span>${d.ad && d.ad !== '없음' ? '[광고]' : '셀러 공구'}</span></span><strong>${esc(d.product)}</strong><span class="dealbottom15"><span class="price15">공구가 <b>${won(d.price)}</b>${pct > 0 ? `<em>${pct}%</em>` : ''}</span><small title="${esc(d.seller)} · ${d.openDate}~${d.closeDate}">${esc(d.seller)} · ${JK.md(JK.parseDate(d.openDate))}~${JK.md(JK.parseDate(d.closeDate))}</small></span></span></button><div class="dealright15"><span class="${closing ? 'coral15' : upcoming ? '' : 'green15'}">${status}</span><button type="button" class="heart15" data-like="${esc(d.id)}" aria-label="${esc(d.product)} ${liked(d.id) ? '찜 취소' : '찜하기'}" aria-pressed="${liked(d.id)}">${liked(d.id) ? '♥' : '♡'}</button></div></article>`;
+      return `<article class="dealrow15"><button type="button" class="dealopen15" data-open="${esc(d.id)}">${photo(d)}<span class="dealcopy15"><span class="meta15"><span class="tag">${esc(d.category)}</span><span>${d.ad && d.ad !== '없음' ? '[광고]' : '셀러 공구'}</span></span><strong>${esc(d.product)}</strong><span class="dealbottom15"><span class="price15">공구가 <b>${won(d.price)}</b>${pct > 0 ? `<em>${pct}%</em>` : ''}</span><small title="${esc(d.seller)} · ${d.openDate}~${d.closeDate}">${esc(d.seller)} · ${JK.md(JK.parseDate(d.openDate))}~${JK.md(JK.parseDate(d.closeDate))}</small></span></span></button><div class="dealright15"><span class="${closing ? 'coral15' : upcoming ? '' : 'green15'}">${status}</span><button type="button" class="heart15" data-like="${esc(d.id)}" aria-label="${esc(d.product)} ${liked(d.id) ? '찜 취소' : '찜하기'}" aria-pressed="${liked(d.id)}">${liked(d.id) ? icon('heart-filled') : icon('heart')}</button></div></article>`;
     }).join('')}</div>` : empty15('deal', '이 날은 공구가 없어요')}
     <p class="note">%는 인터넷 최저가 대비예요. 날짜·가격은 게시 전 다시 확인하세요. 이미지는 연출 예시예요.</p><button type="button" class="report15" data-tab="report">＋ 제보</button>`;
 }
@@ -47,22 +47,22 @@ const catArt15 = (l) => LIVE_ART15[l.category] || 'assets/live/live-9.webp';
 // 사장님 결정(2026-12-06): 진짜 방송은 플랫폼의 대표 사진을 복사하지 않고 원래 주소로 띄움 + 출처 표시. 못 불러오면 우리 그림
 const liveSrc15 = (l) => /^https:\/\//.test(l.image || '') ? `사진: ${l.platform} 쇼핑라이브` : '연출 이미지';
 function liveArt15(l) {
-  if (!/^https:\/\//.test(l.image || '')) return art15(l.image || catArt15(l));
-  return `<span class="art15"><span aria-hidden="true">🧸</span><img src="${esc(l.image)}" alt="${esc(l.title)} 방송 대표 사진" loading="lazy" referrerpolicy="no-referrer" data-fb="${esc(catArt15(l))}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb='';this.alt='연출 이미지'}else this.remove()"></span>`;
+  if (!/^https:\/\//.test(l.image || '')) return art15(l.image || catArt15(l), 'live');
+  return `<span class="art15"><span aria-hidden="true">${icon('live')}</span><img src="${esc(l.image)}" alt="${esc(l.title)} 방송 대표 사진" loading="lazy" referrerpolicy="no-referrer" data-fb="${esc(catArt15(l))}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb='';this.alt='연출 이미지'}else this.remove()"></span>`;
 }
 function liveMoney15(l) { return `<span class="price15"><em>${l.rate ? l.rate + '%' : ''}</em> 방송가 <b>${l.price ? won(l.price) : '방송에서 확인'}</b></span>`; }
 // 상세 버튼: 큰 '방송 보러 가기' 하나 + 아래 같은 크기 세 칸(알림·캘린더·찜)
-const ICON15 = { play: '<path d="M8 5.5v13l10.5-6.5z"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', cal: '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>', heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>' };
-const icon15 = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON15[n]}</svg>`;
+const ICON15 = { play: 'play', bell: 'bell', bellOn: 'bell-filled', cal: 'calendar', heart: 'heart', heartOn: 'heart-filled' };
+const icon15 = (n) => icon(ICON15[n] || n);
 function liveActions15(l, phase) {
   const rem = liveReminder15(l.id), liked = liveLiked15(l.id), ended = phase === 'ended';
   return `<div class="liveacts15"><button type="button" class="livego15" data-live-visit="${esc(l.id)}">${icon15('play')}${phase === 'on' ? '지금 방송 보러 가기' : ended ? '방송 페이지 보기' : '방송 보러 가기'}<span aria-hidden="true">↗</span></button>
-  <div class="livesub15">${ended ? '' : `<button type="button" data-live-remind="${esc(l.id)}" aria-pressed="${rem}">${icon15('bell')}<span>${rem ? '알림 예약됨' : '10분 전 알림'}</span></button>`}<button type="button" data-live-calendar="${esc(l.id)}">${icon15('cal')}<span>캘린더에 넣기</span></button><button type="button" data-live-like="${esc(l.id)}" aria-pressed="${liked}" aria-label="${esc(l.title)} ${liked ? '찜 취소' : '찜하기'}">${icon15('heart')}<span>${liked ? '찜했어요' : '찜하기'}</span></button></div></div>`;
+  <div class="livesub15">${ended ? '' : `<button type="button" data-live-remind="${esc(l.id)}" aria-pressed="${rem}">${icon15(rem ? 'bellOn' : 'bell')}<span>${rem ? '알림 예약됨' : '10분 전 알림'}</span></button>`}<button type="button" data-live-calendar="${esc(l.id)}">${icon15('cal')}<span>캘린더에 넣기</span></button><button type="button" data-live-like="${esc(l.id)}" aria-pressed="${liked}" aria-label="${esc(l.title)} ${liked ? '찜 취소' : '찜하기'}">${icon15(liked ? 'heartOn' : 'heart')}<span>${liked ? '찜했어요' : '찜하기'}</span></button></div></div>`;
 }
 // LIVE 배지(사장님 2026-12-06: 'LIVE', 유아틱 말고 전문적으로) — 그림 대신 글자라 작아도 또렷
 const LIVEBADGE15 = (cls = '') => `<span class="livetag15 ${cls}" role="img" aria-label="방송 중"><i aria-hidden="true"></i>LIVE</span>`;
 const ONAIR15 = LIVEBADGE15('livetag15--hero');
-function liveHeart15(l) { return `<button type="button" class="heart15" data-live-like="${esc(l.id)}" aria-label="${esc(l.title)} ${liveLiked15(l.id) ? '찜 취소' : '찜하기'}" aria-pressed="${liveLiked15(l.id)}">${liveLiked15(l.id) ? '♥' : '♡'}</button>`; }
+function liveHeart15(l) { return `<button type="button" class="heart15" data-live-like="${esc(l.id)}" aria-label="${esc(l.title)} ${liveLiked15(l.id) ? '찜 취소' : '찜하기'}" aria-pressed="${liveLiked15(l.id)}">${liveLiked15(l.id) ? icon('heart-filled') : icon('heart')}</button>`; }
 function liveList15(list) {
   const dates = [...new Set(list.map(l => l.start.slice(0,10)))].sort((a,b) => (a < date15(0)) - (b < date15(0)) || a.localeCompare(b));
   return dates.map(iso => `<section class="livegroup15"><h2>${dayLabel15(iso)} <small>${JK.md(JK.parseDate(iso))} ${weekday15(iso)}</small></h2>${list.filter(l => l.start.startsWith(iso)).sort((a,b) => a.start.localeCompare(b.start)).map(l => `<article class="liverow15 ${livePhase15(l) === 'ended' ? 'ended15' : ''}"><button type="button" class="liveopen15" data-live-open="${esc(l.id)}"><time>${l.start.slice(11,16)}${livePhase15(l) === 'on' ? LIVEBADGE15('livetag15--row') : ''}</time>${liveArt15(l)}<span class="livecopy15"><strong>${esc(l.title)}</strong><small>${esc(l.platform)} · ${esc(l.brand)}</small>${liveMoney15(l)}<small>${livePhase15(l) === 'ended' ? '방송 종료' : esc(l.benefit)}</small></span></button>${liveHeart15(l)}</article>`).join('')}</section>`).join('');
@@ -80,7 +80,7 @@ function renderLive15() {
 }
 function renderMy15() {
   renderTools(); renderMore();
-  $('tab-my').innerHTML = `<div class="head15"><h1>마이</h1></div><p class="intro15">담아 둔 공구와 육아 도우미를 한곳에</p><div class="mytiles15"><button type="button" data-tab="likes"><span>♡</span><b>찜한 공구 ${(state.likes || []).length}</b></button><button type="button" data-tab="liveLikes"><span>▻</span><b>찜한 라방 ${(state.liveLikes || []).length}</b></button><button type="button" data-alerts15><span>♧</span><b>키워드 알림</b></button></div><h2 class="myheading15">육아 도우미</h2><div id="myTools15"></div><h2 class="myheading15">내 정보와 설정</h2><div class="mysettings15"><button type="button" data-profile15>아기 프로필 바꾸기 <span>›</span></button><button type="button" data-tab="more">우리 동네 · 알림 · 설정 <span>›</span></button><button type="button" data-tab="report">공구 제보하기 <span>›</span></button><button type="button" data-live-alerts15>라방 알림함 <span>›</span></button></div>`;
+  $('tab-my').innerHTML = `<div class="head15"><h1>마이</h1></div><p class="intro15">담아 둔 공구와 육아 도우미를 한곳에</p><div class="mytiles15"><button type="button" data-tab="likes"><span aria-hidden="true">${icon('heart')}</span><b>찜한 공구 ${(state.likes || []).length}</b></button><button type="button" data-tab="liveLikes"><span aria-hidden="true">${icon('play-circle')}</span><b>찜한 라방 ${(state.liveLikes || []).length}</b></button><button type="button" data-alerts15><span aria-hidden="true">${icon('bell')}</span><b>키워드 알림</b></button></div><h2 class="myheading15">육아 도우미</h2><div id="myTools15"></div><h2 class="myheading15">내 정보와 설정</h2><div class="mysettings15"><button type="button" data-profile15>아기 프로필 바꾸기 <span>›</span></button><button type="button" data-tab="more">우리 동네 · 알림 · 설정 <span>›</span></button><button type="button" data-tab="report">공구 제보하기 <span>›</span></button><button type="button" data-live-alerts15>라방 알림함 <span>›</span></button></div>`;
   const tools = $('tab-tools').querySelector('.tools-grid');
   if (tools) $('myTools15').innerHTML = tools.outerHTML;
   else $('myTools15').innerHTML = '<button type="button" class="btn" data-tab="tools">육아 도우미 열기</button>';
@@ -143,9 +143,9 @@ document.addEventListener('change', (e) => {
 /* 예전 진입점은 유지하고 아래 탭만 새 구조로 배치합니다. */
 (() => {
   const nav = document.getElementById('tabbar'), buttons = [...nav.children];
-  const make = (name, label, path) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.tab = name; b.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${label}`; return b; };
+  const make = (name, label, ico) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.tab = name; b.innerHTML = `${tabIcon(ico)}${label}`; return b; };
   buttons[2].dataset.tab = 'my'; buttons[2].childNodes.forEach(n => { if(n.nodeType === Node.TEXT_NODE) n.textContent = '마이'; });
-  nav.replaceChildren(buttons[0], make('deals','공구','M4 8h16v13H4ZM8 8V6a4 4 0 0 1 8 0v2'), make('live','라방','M3 6h18v15H3Zm5-4 4 4 4-4m-6 9 5 3-5 3Z'), buttons[1], buttons[2]);
+  nav.replaceChildren(buttons[0], make('deals','공구','shopping'), make('live','라방','live'), buttons[1], buttons[2]);
   nav.setAttribute('aria-label','주 메뉴');
   document.querySelector('#tab-agenda h1')?.insertAdjacentHTML('afterend','<button type="button" class="back-link" data-tab="deals">← 공구 리스트</button>');
   let returnFocus;
@@ -165,7 +165,7 @@ document.addEventListener('change', (e) => {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
   });
   document.addEventListener('DOMContentLoaded',() => {
-    document.getElementById('searchBtn').insertAdjacentHTML('beforebegin','<button type="button" class="icon-btn" id="likesBtn15" data-tab="likes" aria-label="찜한 공구">♡</button>');
+    document.getElementById('searchBtn').insertAdjacentHTML('beforebegin',`<button type="button" class="icon-btn" id="likesBtn15" data-tab="likes" aria-label="찜한 공구">${icon('heart', 'icon')}</button>`);
     const oldAlerts = showAlerts;
     showAlerts = function() { oldAlerts(); document.querySelector('.alerts-view').insertAdjacentHTML('afterbegin',`<section><h3>라방 알림</h3><button type="button" class="utility-link" data-live-alerts15>예약한 라방 ${(state.liveReminders || []).length}개 확인</button></section>`); };
     document.getElementById('alertsBtn').onclick = () => showAlerts();

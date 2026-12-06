@@ -28,7 +28,7 @@ function calcInput(c = calcSaved()) {
 }
 
 function calcPersonFields(who, label, v) {
-  return `<fieldset class="cc-person cc-person--${who}"><legend>${label}</legend>
+  return `<fieldset class="cc-person cc-person--${who}"><legend><span class="cc-person__ico" aria-hidden="true">${icon(who === 'dad' ? 'tt-user-sage' : 'tt-user-warm')}</span>${label}</legend>
     <label class="cc-field"><span>월 통상임금 <small>세전 · 만 원</small></span><input type="number" inputmode="numeric" min="0" step="10" placeholder="예: 300" data-calc="${who}.wage" value="${esc(v.wage)}"></label>
     <div class="cc-two">
       <label class="cc-field"><span>육아휴직</span><span class="cc-unit"><input type="number" inputmode="numeric" min="0" max="18" data-calc="${who}.months" value="${esc(v.months)}"><em>개월</em></span></label>
@@ -48,16 +48,16 @@ function renderCalc() {
   if (editing && !calcDraft) calcDraft = JSON.parse(JSON.stringify(calcSaved()));
   const c = calcDraft || calcSaved();
   const seg = (key, opts) => `<div class="cc-seg" role="group">${opts.map(([v, l]) => `<button type="button" data-calc-pick="${key}" data-v="${esc(v)}" aria-pressed="${String(c[key]) === String(v)}">${esc(l)}</button>`).join('')}</div>`;
-  const foot = `<a class="mn-129" href="tel:1350"><span aria-hidden="true">☎</span><span><b>육아휴직 급여는 1350</b><small>고용노동부 고객상담센터에 물어보세요</small></span></a>
+  const foot = `<a class="mn-129" href="tel:1350"><span aria-hidden="true">${icon('phone')}</span><span><b>육아휴직 급여는 1350</b><small>고용노동부 고객상담센터에 물어보세요</small></span></a>
     <p class="disclaimer">예상 금액이에요. 실제 금액은 고용센터·주민센터 확인 결과를 따라요. 지역 출산지원금은 빠져 있어요.</p>
     <p class="sample-source">출처: ${C.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join(' · ')} · 부모급여·아동수당·첫만남은 받을 돈 달력 출처 · ${esc(checkedDate(JK.parseDate(C.checkedAt)))} 확인</p>`;
-  const head = `<div class="ph-head"><p>우리 집은 얼마?</p><h1 data-ico="🧮" data-tone="mint">받을 돈 계산기</h1></div>`;
+  const head = `<div class="ph-head"><p>우리 집은 얼마?</p><h1 data-icon="tt-calculator" data-tone="mint">${iconBadge('tt-calculator', 'mint')}받을 돈 계산기</h1></div>`;
   if (!editing) {
     $('calcContent').innerHTML = `${head}
       <section class="cc-mine"><div class="cc-mine__top"><b>내 조건</b><button type="button" class="cc-edit" data-calc-edit>조건 바꾸기</button></div>
         <ul>${calcSummary(c).map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>
       <div id="calcResult"></div>
-      <button type="button" class="care-entry mn-calc-entry" data-tab="guide"><span class="mn-ico mn-ico--mother" aria-hidden="true" style="font-size:30px">🧭</span><span><b>어떻게 신청해요?</b><small>필요 서류와 순서는 신청 길잡이에서</small></span><span aria-hidden="true">→</span></button>${foot}`;
+      <button type="button" class="care-entry mn-calc-entry" data-tab="guide"><span class="mn-ico mn-ico--mother" aria-hidden="true">${icon('tt-compass')}</span><span><b>어떻게 신청해요?</b><small>필요 서류와 순서는 신청 길잡이에서</small></span><span aria-hidden="true">→</span></button>${foot}`;
     renderCalcResult();
     return;
   }
@@ -65,7 +65,7 @@ function renderCalc() {
     <ol class="cc-steps" aria-label="순서"><li class="is-on">조건 넣기</li><li>저장</li><li>결과 보기</li></ol>
     <p class="note">아래 조건을 넣고 저장하면 생후 24개월까지 매달 받을 돈을 합쳐 보여 줘요. 입력한 월급은 이 폰에만 저장돼요.</p>
     <section class="cc-form" aria-label="조건 넣기">
-      <h2 data-ico="✏️" data-tone="peach">조건 넣기</h2>
+      <h2 data-icon="tt-edit" data-tone="peach">${iconBadge('tt-edit', 'peach')}조건 넣기</h2>
       <div class="cc-row"><span class="cc-label">몇째예요?</span>${seg('order', [[1, '첫째'], [2, '둘째 이상']])}</div>
       <div class="cc-row"><span class="cc-label">사는 곳 <small>아동수당</small></span>${seg('region', C.childByRegion.map((r) => [r.id, r.label]))}</div>
       <div class="cc-row"><label class="cc-field"><span>어린이집 시작 <small>안 보내면 비워 두세요</small></span><span class="cc-unit"><em>생후</em><input type="number" inputmode="numeric" min="0" max="23" placeholder="-" data-calc="daycare" value="${esc(c.daycare)}"><em>개월</em></span></label></div>
@@ -88,16 +88,17 @@ function renderCalcResult() {
     <span class="cc-bar" aria-hidden="true">${parts.map((pt) => x[pt.k] ? `<i style="width:${x[pt.k] / top * 100}%;background:${pt.color}"></i>` : '').join('')}</span>
     <span class="cc-amt">${ccWon(x.total)}</span></li>`;
   const hint = p.single ? '' : r.special ? `<p class="cc-tip cc-tip--ok"><b>6+6 특례 적용</b> 두 사람 다 첫 ${r.special}개월은 월급 100%(상한 최대 450만 원)로 계산했어요.</p>`
-    : p.mom.months && !p.dad.months ? '<p class="cc-tip"><b>💡 아빠도 같이 쓰면</b> 아기 생후 18개월 안에 둘 다 육아휴직하면 첫 6개월까지 상한이 올라가요(6+6). 각각 3개월 이상 쓰면 휴직도 1년 6개월까지 늘어요.</p>' : '';
+    : p.mom.months && !p.dad.months ? `<p class="cc-tip"><b>${icon('bulb')} 아빠도 같이 쓰면</b> 아기 생후 18개월 안에 둘 다 육아휴직하면 첫 6개월까지 상한이 올라가요(6+6). 각각 3개월 이상 쓰면 휴직도 1년 6개월까지 늘어요.</p>` : '';
   const clipped = (p.mom.months > r.mom.months || (!p.single && p.dad.months > r.dad.months)) ? `<p class="cc-tip">육아휴직은 ${r.max === 18 ? '1년 6개월' : '1년'}까지라 그만큼만 계산했어요.</p>` : '';
   box.innerHTML = `<section class="cc-sum">
+      <span class="cc-sum__ico" aria-hidden="true">${icon('wallet')}</span>
       <small>생후 24개월까지 받을 수 있는 돈 (예상)</small>
       <strong>${ccWon(r.rows.slice(0, 24).reduce((a, x) => a + x.total, 0))}</strong>
       <div class="cc-stack" aria-hidden="true">${parts.map((pt) => `<i style="flex:${T[pt.k]};background:${pt.color}"></i>`).join('')}</div>
       <ul class="cc-legend">${parts.map((pt) => `<li><i style="background:${pt.color}"></i>${pt.label}<b>${ccWon(T[pt.k])}</b></li>`).join('')}</ul>
       ${r.rows.length > 24 ? `<small class="cc-more">24개월 뒤 육아휴직분까지 더하면 ${ccWon(T.all)}</small>` : ''}
     </section>${hint}${clipped}
-    <section class="cc-months"><h2 data-ico="📅" data-tone="blue">달마다 얼마?</h2>
+    <section class="cc-months"><h2 data-icon="tt-calendar" data-tone="blue">${iconBadge('tt-calendar', 'blue')}달마다 얼마?</h2>
       <ul class="cc-list">${r.rows.slice(0, 12).map(row).join('')}</ul>
       <details class="cc-rest"><summary>${r.rows.length}개월까지 더 보기</summary><ul class="cc-list">${r.rows.slice(12).map(row).join('')}</ul></details>
     </section>`;

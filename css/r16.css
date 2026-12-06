@@ -13,13 +13,13 @@
 .r11-segments button[aria-pressed=true],.party-switch button[aria-pressed=true]{min-height:46px;border-radius:12px;background:transparent;box-shadow:none;color:var(--c-muted);font-size:15px}
 .r11-segments button[aria-pressed=true],.party-switch button[aria-pressed=true]{background:var(--c-card);color:var(--c-ink);box-shadow:0 1px 2px #2f2a2614,0 4px 10px #2f2a260f}
 
-/* 오늘 체크: 한 줄 글자 → 세 칸 타일 */
-#homeCare .daily-check{margin:16px 0 20px;padding:0;border:0}
+/* 오늘 체크: 세 칸 알약(사장님: 타일이 너무 크다 → 한 줄 높이로) */
+#homeCare .daily-check{margin:12px 0 16px;padding:0;border:0}
 #homeCare .daily-check__rail{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-height:32px;overflow:visible}
 #homeCare .daily-check__label{margin:0;font-size:14px;color:var(--c-ink)}
 #homeCare .daily-check__list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:0 0 100%;margin-top:8px}
-#homeCare .daily-check--inline .daily-chip{flex-direction:column;justify-content:center;gap:6px;min-height:76px;padding:10px 4px;border:1px solid var(--c-line);border-radius:16px;background:var(--c-card);box-shadow:0 1px 2px #2f2a260d;font-size:13px;font-weight:700;white-space:normal;text-align:center}
-#homeCare .daily-chip__dot{width:24px;height:24px;font-size:13px}
+#homeCare .daily-check--inline .daily-chip{flex-direction:row;justify-content:center;gap:6px;min-height:46px;padding:6px 4px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-card);box-shadow:none;font-size:13px;font-weight:700;white-space:nowrap;text-align:center}
+#homeCare .daily-chip__dot{width:18px;height:18px;font-size:11px}
 #homeCare .daily-check--inline .daily-chip[aria-pressed=true]{background:var(--c-sage-bg,#E6EFEA);border-color:var(--c-sage,#3F6B5C);color:var(--c-sage,#3F6B5C)}
 
 /* 이번 달 가이드: 이모지 → 그림 아이콘 */
@@ -33,3 +33,141 @@
 .care-entry b{font-size:16px}
 .care-entry small{margin-top:4px;font-size:13px}
 .ce-go{flex:none;width:9px;height:9px;margin-right:4px;border-top:2px solid var(--c-muted);border-right:2px solid var(--c-muted);transform:rotate(45deg)}
+
+/* ===== 17차: Ant Design 기반 아이콘 시스템 (투톤 · 보라/라벤더 제거 · 텍스트 정렬) ===== */
+:root{--cat-sleep:#E6EFEA}
+svg.jk-ico{display:inline-block;width:1em;height:1em;vertical-align:-0.14em;fill:currentColor;stroke:none!important;flex-shrink:0}
+svg.jk-ico .jk-s{stroke:#2F2A26!important;stroke-width:60!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+svg.jk-ico .jk-s--thin{stroke-width:48!important}
+svg.jk-ico .jk-s--accent{stroke:#B83C26!important}
+svg.jk-ico .jk-s--sage{stroke:#3B604E!important}
+svg.jk-ico .jk-s--cur{stroke:currentColor!important}
+
+/* 제목 아이콘 칩: 이모지 ::before 대신 투톤 SVG 칩, 라벤더 톤 제거 */
+[data-ico]::before{content:none!important;display:none!important}
+[data-icon],[data-ico]{display:flex;align-items:center;gap:10px}
+[data-tone=peach]{--hd-bg:#FFF0EB}
+[data-tone=yellow]{--hd-bg:#FBF0D9}
+[data-tone=mint]{--hd-bg:#E6EFEA}
+[data-tone=blue]{--hd-bg:#E6EFEA}
+[data-tone=lav]{--hd-bg:#E6EFEA}
+[data-tone=pink]{--hd-bg:#FFF0EB}
+.hd-ico{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--hd-bg,#FFF0EB);box-shadow:inset 0 -2px 0 #2f2a260e;color:var(--c-ink)}
+.hd-ico svg.jk-ico{width:22px;height:22px;vertical-align:0}
+h1>.hd-ico{width:46px;height:46px;border-radius:15px}
+h1>.hd-ico svg.jk-ico{width:28px;height:28px}
+.hd-txt{min-width:0}
+
+/* 라벤더 타일 제거 + 아이콘 컨테이너별 크기·배경 정돈 */
+.mn-ico{background:#FFF0EB}
+.mn-ico--child{background:#FFF0EB}
+.mn-ico--firstmeet{background:#FBF0D9}
+.mn-ico--mother,.mn-ico--card,.mn-ico--local{background:#E6EFEA}
+.mn-ico svg.jk-ico{width:34px;height:34px}
+.mn-steps__ico svg.jk-ico{width:28px;height:28px}
+.mn-hero--calm::before,.cc-sum::before{content:none!important;display:none!important}
+.mn-hero__ico{display:grid;place-items:center;width:56px;height:56px;margin-bottom:10px;border-radius:18px;background:#FBF0D9;box-shadow:inset 0 -2px 0 #2f2a260e}
+.mn-hero__ico svg.jk-ico{width:32px;height:32px}
+.cc-sum__ico{display:grid;place-items:center;width:48px;height:48px;margin-bottom:12px;border-radius:15px;background:#ffffff1a;color:#FBF0D9}
+.cc-sum__ico svg.jk-ico{width:28px;height:28px}
+.cc-person--mom legend::before,.cc-person--dad legend::before{content:none!important;display:none!important}
+.cc-person__ico{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;border-radius:13px;background:#FFF0EB}
+.cc-person--dad .cc-person__ico{background:#E6EFEA}
+.cc-person__ico svg.jk-ico{width:24px;height:24px}
+
+/* 도우미 타일 · 응급처치 타일 · 이유식 단계/재료 */
+.tool-tile__art{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#FFF0EB;padding:9px;box-sizing:border-box}
+.tool-tile[data-night-view] .tool-tile__art,
+.tool-tile[data-tab="care"] .tool-tile__art,
+.tool-tile[data-tab="guide"] .tool-tile__art,
+.tool-tile[data-tab="weekend"] .tool-tile__art{background:#E6EFEA}
+.tool-tile__art svg.jk-ico{width:100%;height:100%}
+.aid-tile__icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#FFF0EB;padding:7px;box-sizing:border-box}
+.aid-tile[data-aid-select="burn"] .aid-tile__icon{background:#E6EFEA}
+.aid-tile__icon svg.jk-ico{width:100%;height:100%}
+.stage-stop__icon{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#FFF0EB}
+.stage-stop[aria-pressed="true"] .stage-stop__icon{background:#FFFDFA}
+.stage-stop__icon svg.jk-ico{width:30px;height:30px}
+.ing-tile__art{display:grid;place-items:center}
+.ing-tile__art svg.jk-ico{width:36px;height:36px}
+.ing-allergen,.allergen-details summary{display:inline-flex;align-items:center;gap:4px}
+.ing-allergen svg.jk-ico,.ing-tile__name svg.jk-ico,.allergen-details summary svg.jk-ico{width:0.95em;height:0.95em;color:var(--c-main)}
+.gd-ico{background:#FFF0EB}
+.gd-ico svg.jk-ico{width:30px;height:30px}
+.gd-body h3 svg.jk-ico,.gd-words summary svg.jk-ico,.cc-tip svg.jk-ico,.pg-done svg.jk-ico,.pr-sido label svg.jk-ico{width:1.1em;height:1.1em;margin-right:4px;color:var(--c-main)}
+.gd-words summary{gap:6px}
+.mn-129>span:first-child svg.jk-ico{width:22px;height:22px}
+
+/* 하단 탭바: Ant Design Outlined ↔ Filled 전환 */
+.tabbar button .tab-ico-fill{display:none}
+.tabbar button[aria-current="page"] .tab-ico-out{display:none}
+.tabbar button[aria-current="page"] .tab-ico-fill{display:inline-flex}
+.tabbar button .tab-ico-out,.tabbar button .tab-ico-fill{align-items:center;justify-content:center}
+.tabbar button svg.jk-ico{width:23px;height:23px;vertical-align:0}
+.tabbar button[aria-current="page"] svg.jk-ico{fill:var(--c-ink)}
+.tabbar button[aria-current="page"][data-tab="my"] svg.jk-ico,
+.tabbar button[aria-current="page"][data-tab="likes"] svg.jk-ico{fill:var(--c-main)}
+
+/* 상단 바 · 마이 · 라방 · 공구 · 콕톡 아이콘 정돈 */
+.icon-btn svg.jk-ico{width:21px;height:21px;vertical-align:0}
+.head15 button{display:inline-grid;place-items:center}
+.head15 button svg.jk-ico{width:22px;height:22px;vertical-align:0}
+.heart15{display:inline-grid;place-items:center}
+.heart15 svg.jk-ico{width:22px;height:22px;vertical-align:0}
+.pv-like svg.jk-ico{width:22px;height:22px;vertical-align:0}
+.pk-chip,.pr-sido select{min-height:44px}
+.mytiles15 span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#fff;color:var(--c-main)}
+.mytiles15 span svg.jk-ico{width:20px;height:20px;vertical-align:0}
+.livego15 svg.jk-ico{width:18px;height:18px;fill:currentColor}
+.livesub15 svg.jk-ico{width:20px;height:20px;fill:currentColor}
+.heroactions15 svg.jk-ico{width:17px;height:17px;fill:currentColor}
+.art15>span svg.jk-ico{width:40px;height:40px;color:var(--c-muted)}
+.liveheroart15>.art15>span svg.jk-ico{width:52px;height:52px}
+.wk-art svg.jk-ico{width:38px;height:38px}
+.party-switch svg.jk-ico{width:20px;height:20px;fill:currentColor}
+.party-switch svg.jk-ico .jk-s{stroke:currentColor!important}
+.pimg__sym svg.jk-ico{width:28px;height:28px;opacity:.7}
+.family-send svg.jk-ico{width:20px;height:20px;fill:currentColor}
+.cat-circle svg.jk-ico{width:24px;height:24px;fill:currentColor}
+.matched-category .cat-circle svg.jk-ico{width:20px;height:20px}
+.cat-circle i svg.jk-ico{width:11px;height:11px;vertical-align:0}
+.daily-chip__dot svg.jk-ico{width:12px;height:12px;vertical-align:0}
+.ig-tile__liked{display:inline-grid;place-items:center}
+.ig-tile__liked svg.jk-ico{width:14px;height:14px;vertical-align:0}
+.dawn__hi svg.jk-ico{width:24px;height:24px;color:#FFE27A}
+.dawn__btns span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#ffffff14}
+.dawn__btns a span{background:#2f2a2614}
+.dawn__btns svg.jk-ico{width:22px;height:22px;vertical-align:0}
+.kt-top svg.jk-ico{width:20px;height:20px;vertical-align:0}
+.kt-like svg.jk-ico{width:18px;height:18px;vertical-align:0}
+.kt-search-open{display:flex;align-items:center;gap:8px}
+.kt-search-open svg.jk-ico,.kt-write svg.jk-ico,.kt-notice svg.jk-ico,.kt-link-deal svg.jk-ico,.kt-photo-add svg.jk-ico{width:1.15em;height:1.15em}
+.kt-row-copy small svg.jk-ico,.kt-hot-card small svg.jk-ico{width:1.05em;height:1.05em;vertical-align:-0.14em}
+.kt-photo-add{gap:6px}
+.kt-link-deal{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.kok-heart.jk-ico{width:22px;height:22px;fill:var(--c-ink)}
+.kok-like[aria-pressed="true"] .kok-heart.jk-ico{fill:var(--c-main)}
+.kok-heart--xs.jk-ico{width:16px;height:16px;fill:var(--c-main)}
+.kok-heart--empty.jk-ico{width:44px;height:44px;fill:var(--c-main)}
+.care-entry>svg.jk-ico{width:56px;height:56px;flex:none;border-radius:16px;background:var(--c-tint);padding:11px;box-sizing:border-box}
+.mg-main__ico svg.jk-ico{width:34px;height:34px}
+.mg-ico svg.jk-ico{width:22px;height:22px}
+.view-toggle svg.jk-ico{width:16px;height:16px;margin-right:4px}
+.age-badge svg.jk-ico{width:12px;height:12px}
+.welcome__icon svg.jk-ico,.menu__badge svg.jk-ico,.summary-tile__ico svg.jk-ico{width:20px;height:20px;vertical-align:0}
+.lock svg.jk-ico,.avatar-pick__badge svg.jk-ico,.suggest-chip__ico.jk-ico{width:15px;height:15px}
+.avatar__cam.jk-ico{width:38%;height:38%;fill:var(--c-muted)}
+.aid-call-btn svg.jk-ico{width:18px;height:18px}
+.kw-toggle svg.jk-ico{width:16px;height:16px;margin-right:4px}
+.overview-icon svg.jk-ico{width:26px;height:26px}
+.search-bar-btn svg.jk-ico{width:18px;height:18px}
+.sheet__close svg.jk-ico,.story-close svg.jk-ico{width:18px;height:18px}
+.wiz-bar__btn svg.jk-ico{width:16px;height:16px}
+.howto svg.jk-ico{width:16px;height:16px;vertical-align:-0.18em}
+.pl-clear svg.jk-ico{width:12px;height:12px;margin-right:3px}
+.pd-includes li::before{content:none!important}
+.pd-includes li{padding-left:12px;display:inline-flex;align-items:center;gap:6px}
+.pd-includes li svg.jk-ico{width:14px;height:14px;color:var(--c-main)}
+.pg-baek p::before{content:none!important}
+.pg-baek p{padding-left:0;display:flex;align-items:flex-start;gap:7px}
+.pg-baek p svg.jk-ico{width:15px;height:15px;margin-top:4px;color:var(--c-main)}

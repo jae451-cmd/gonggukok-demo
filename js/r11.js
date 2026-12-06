@@ -27,7 +27,7 @@ function setupR11() {
 function syncLowestButtons() { document.querySelectorAll('[data-only-lowest]').forEach((b) => b.setAttribute('aria-pressed', String(!!state.onlyLowest))); }
 function renderHomeR11(months) {
   const care = homePane === 'care';
-  $('pickTitle').textContent = '오늘의 공구';
+  setHeadingText($('pickTitle'), '오늘의 공구');
   $('homeSwitch').innerHTML = `<button type="button" data-home-pane="care" aria-pressed="${care}">${esc(babyName().length <= 5 && state.baby?.name ? babyName() + '의 오늘' : '우리 아기 오늘')}</button><button type="button" data-home-pane="deals" aria-pressed="${!care}">공구</button>`;
   $('homeCare').hidden = !care || homeView === 'deals';
   if (care && homeView !== 'deals') $('homeDashboard').hidden = true;
@@ -48,10 +48,10 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const d 
 function renderDawn() {
   const h = new Date().getHours();
   $('dawnCard').innerHTML = h < 5 ? `<section class="dawn" aria-label="새벽에 급할 때">
-    <p class="dawn__hi"><span aria-hidden="true">🌙</span> 새벽이에요. 급할 때 바로 가요</p>
+    <p class="dawn__hi"><span aria-hidden="true">${icon('moon')}</span> 새벽이에요. 급할 때 바로 가요</p>
     <div class="dawn__btns">
-      <button type="button" data-tab="night"><span aria-hidden="true">🏥</span>밤·휴일 진료 찾기</button>
-      <button type="button" data-tab="firstaid"><span aria-hidden="true">🩹</span>응급처치 보기</button>
-      <a href="tel:119"><span aria-hidden="true">🚑</span>119 전화</a>
+      <button type="button" data-tab="night"><span aria-hidden="true">${icon('tt-clinic')}</span>밤·휴일 진료 찾기</button>
+      <button type="button" data-tab="firstaid"><span aria-hidden="true">${icon('tt-medicine')}</span>응급처치 보기</button>
+      <a href="tel:119"><span aria-hidden="true">${icon('phone')}</span>119 전화</a>
     </div></section>` : '';
 }

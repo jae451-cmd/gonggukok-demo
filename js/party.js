@@ -4,10 +4,10 @@
  * 섬네일 assets/party/<id>.webp 는 지금콕이 만든 '분위기 예시' 그림(업체 사진 아님) → 업체 그림에 라벨 필수. */
 let partySido = null; // 장소 지역(null = 아직 안 고름 → 내 지역)
 let partyEvent = null, partyView = 'hub', partyKind = '', partyVendor = '', partyThemes = [], partyPrice = '';
-const PARTY_SYMBOLS = { venue: '⌂', table: '✿', snap: '▣', hanbok: '◇', helper: '✧', favor: '❀' };
+const PARTY_SYMBOLS = { venue: icon('home'), table: icon('cake'), snap: icon('camera'), hanbok: icon('skin'), helper: icon('star'), favor: icon('gift') };
 const PARTY_EVENT_ICONS = {
-  baek: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a8 8 0 1 0 6 13A7 7 0 0 1 15 3Z"/><path d="M6 5v2M5 6h2"/></svg>',
-  dol: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-7H4Z"/><path d="M4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0M12 13V9"/><path d="M12 4.5c1 1 1 2.5 0 3-1-.5-1-2 0-3Z"/></svg>'
+  baek: icon('moon'),
+  dol: icon('cake')
 };
 function partyTier(v) {
   if (v.priceFrom == null) return '문의';
@@ -40,11 +40,11 @@ function partyImg(id, kind, cls, label, real) {
   const fb = (src ? [own, kindArt] : [kindArt]).filter((u) => u !== own || !id.startsWith('kind-')).join('|');
   const small = /row|q|chip/.test(cls), name = src ? partySrcName(src) : '';
   const tag = src ? (small ? `출처 ${name.split(' ')[0].replace('업체', '업체')}` : `사진: ${name}`) : '분위기 예시';
-  return `<span class="pimg ${cls}" data-kind="${esc(kind)}"><span class="pimg__sym" aria-hidden="true">${PARTY_SYMBOLS[kind] || '✿'}</span><img src="${esc(src || own)}" alt="" loading="lazy" width="640" height="480" referrerpolicy="no-referrer" data-real="${src ? 1 : ''}" data-fb="${fb}" onerror="partyImgErr(this)">${label || src ? `<i class="pimg__tag">${tag}</i>` : ''}</span>`;
+  return `<span class="pimg ${cls}" data-kind="${esc(kind)}"><span class="pimg__sym" aria-hidden="true">${PARTY_SYMBOLS[kind] || icon('star')}</span><img src="${esc(src || own)}" alt="" loading="lazy" width="640" height="480" referrerpolicy="no-referrer" data-real="${src ? 1 : ''}" data-fb="${fb}" onerror="partyImgErr(this)">${label || src ? `<i class="pimg__tag">${tag}</i>` : ''}</span>`;
 }
 function partyHeart(v) {
   const on = (state.partySaved || []).includes(v.id);
-  return `<button type="button" class="like pv-like" data-party-save="${esc(v.id)}" aria-pressed="${on}" aria-label="${esc(v.name)} ${on ? '저장 취소' : '저장'}"></button>`;
+  return `<button type="button" class="like kok-like pv-like" data-party-save="${esc(v.id)}" aria-pressed="${on}" aria-label="${esc(v.name)} ${on ? '저장 취소' : '저장'}">${on ? icon('heart-filled', 'pv-heart') : icon('heart', 'pv-heart')}</button>`;
 }
 function partyBack(go, label) { return `<button type="button" class="link-btn back-link" ${go}>← ${esc(label)}</button>`; }
 function partyRow(v) {
@@ -71,12 +71,12 @@ function partyHub() {
   const chip = (attr, val, on) => `<button type="button" class="chip" ${attr}="${esc(val)}" aria-pressed="${on}">${esc(val)}</button>`;
   const groups = partyKind ? [[partyKind, vendors]] : kinds.map(([k]) => [k, vendors.filter((v) => v.kind === k)]).filter(([, l]) => l.length);
   return `${partyBack('data-tab="tools"', '육아 도우미')}
-  <header class="ph-head"><p>우리 가족의 첫 기념일</p><h1 data-ico="🎂" data-tone="pink">${partyEvent === 'baek' ? '백일 준비' : '돌잔치 준비'}</h1></header>
+  <header class="ph-head"><p>우리 가족의 첫 기념일</p><h1 data-icon="tt-cake" data-tone="pink">${iconBadge('tt-cake', 'pink')}${partyEvent === 'baek' ? '백일 준비' : '돌잔치 준비'}</h1></header>
   <div class="party-switch" role="group" aria-label="잔치 종류">${ev('baek', '백일')}${ev('dol', '돌잔치')}</div>
   <div class="ph-quick${saved.length ? '' : ' is-one'}"><button type="button" class="ph-q" data-party-go="guide">${partyImg('guide', 'helper', 'pimg--q', false)}<span><b>준비 가이드</b><small>예산·일정·계약 확인</small></span></button>${saved.length ? `<button type="button" class="ph-q" data-party-go="saved">${partyImg(saved[0].id, saved[0].kind, 'pimg--q', false, saved[0].image)}<span><b>저장한 업체</b><small>${saved.length}곳</small></span></button>` : ''}</div>
   ${partySidoRow()}
   <div class="pk-chips" role="group" aria-label="종류 고르기">${kindChip('', '전체', partyInEvent('').length)}${kinds.map(([k, n]) => kindChip(k, D.kinds[k], n)).join('')}</div>
-  ${themes.length + tiers.length > 1 ? `<div class="pl-chips" aria-label="테마·가격대 고르기">${filtered ? '<button type="button" class="chip pl-clear" data-party-reset>✕ 전체</button>' : ''}${themes.map((t) => chip('data-party-theme', t, partyThemes.includes(t))).join('')}<span class="pl-sep" aria-hidden="true"></span>${tiers.map((t) => chip('data-party-price', t, partyPrice === t)).join('')}</div>` : ''}
+  ${themes.length + tiers.length > 1 ? `<div class="pl-chips" aria-label="테마·가격대 고르기">${filtered ? `<button type="button" class="chip pl-clear" data-party-reset>${icon('close')} 전체</button>` : ''}${themes.map((t) => chip('data-party-theme', t, partyThemes.includes(t))).join('')}<span class="pl-sep" aria-hidden="true"></span>${tiers.map((t) => chip('data-party-price', t, partyPrice === t)).join('')}</div>` : ''}
   ${partyKind === 'venue' ? '<p class="pl-tip">장소는 1인 식대 × 보증인원 + 대관료로 비교해요</p>' : ''}
   ${vendors.length ? groups.map(([k, l]) => `<section class="pr-group"><h2>${esc(D.kinds[k])} <small>${l.length}곳</small></h2>${partyRows(l)}</section>`).join('') : '<div class="empty panel"><h2>조건에 맞는 곳이 없어요</h2><button type="button" class="btn" data-party-reset>조건 지우기</button></div>'}
   ${partyFoot()}`;
@@ -86,7 +86,7 @@ function partySidoRow() {
   const sidos = [...new Set([...venues.map((v) => v.sido), ...(sd ? [sd] : [])])].sort((a, b) => venues.filter((v) => v.sido === b).length - venues.filter((v) => v.sido === a).length);
   const name = (x) => (typeof SIDO_SHORT !== 'undefined' && SIDO_SHORT[x]) || x;
   const n = venues.filter((v) => v.sido === sd).length;
-  return `<div class="pr-sido"><label><span>📍 장소 지역</span><select data-party-sido aria-label="장소 지역">${`<option value="" ${!sd ? 'selected' : ''}>전국 ${venues.length}곳</option>`}${sidos.map((x) => `<option value="${esc(x)}" ${x === sd ? 'selected' : ''}>${esc(name(x))} ${venues.filter((v) => v.sido === x).length}곳${x === state.night?.sido ? ' · 우리 동네' : ''}</option>`).join('')}</select></label>${sd && !n ? `<p>${esc(name(sd))} 장소는 아직 정리 중이에요. 아는 곳이 있으면 제보해 주세요.</p>` : ''}</div>`;
+  return `<div class="pr-sido"><label><span>${icon('location')} 장소 지역</span><select data-party-sido aria-label="장소 지역">${`<option value="" ${!sd ? 'selected' : ''}>전국 ${venues.length}곳</option>`}${sidos.map((x) => `<option value="${esc(x)}" ${x === sd ? 'selected' : ''}>${esc(name(x))} ${venues.filter((v) => v.sido === x).length}곳${x === state.night?.sido ? ' · 우리 동네' : ''}</option>`).join('')}</select></label>${sd && !n ? `<p>${esc(name(sd))} 장소는 아직 정리 중이에요. 아는 곳이 있으면 제보해 주세요.</p>` : ''}</div>`;
 }
 function partyDetail() {
   const D = PARTY_DATA, v = D.vendors.find((x) => x.id === partyVendor);
@@ -96,7 +96,7 @@ function partyDetail() {
   <p class="pd-meta">${esc(D.kinds[v.kind])} · ${esc(v.region)}</p><h1 class="pd-name">${esc(v.name)}</h1>
   <p class="pd-price">${esc(partyPriceFull(v))}${v.unit ? `<small>${esc(v.unit)}</small>` : ''}</p>
   ${v.themes.length ? `<div class="pd-tags">${v.themes.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
-  ${v.includes ? `<h2 class="pd-sub">이런 게 들어 있어요</h2><ul class="pd-includes">${v.includes.split(/\s+·\s+/).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+  ${v.includes ? `<h2 class="pd-sub">이런 게 들어 있어요</h2><ul class="pd-includes">${v.includes.split(/\s+·\s+/).map((t) => `<li>${icon('check')}${esc(t)}</li>`).join('')}</ul>` : ''}
   ${v.note ? `<div class="pd-note"><b>꼭 확인</b><p>${esc(v.note)}</p></div>` : ''}
   <a class="btn pd-official" href="${esc(v.url)}" target="_blank" rel="noopener">공식 페이지에서 사진·가격 보기 ↗</a>
   <p class="pd-source">${esc(checkedDate(JK.parseDate(v.checkedAt)))} 확인 · 가격은 업체에서 다시 확인하세요<br>출처: ${esc(v.sourceName)} · ${v.image ? `사진은 ${partySrcName(v.image)}의 대표 사진이에요(빼길 원하시면 제보로 알려 주세요)` : '그림은 분위기 예시예요'}</p>`;
@@ -104,20 +104,20 @@ function partyDetail() {
 function partySavedView() {
   const D = PARTY_DATA, list = (state.partySaved || []).map((id) => D.vendors.find((v) => v.id === id)).filter(Boolean);
   return `${partyBack('data-party-go="hub"', partyEvent === 'baek' ? '백일 준비' : '돌잔치 준비')}
-  <header class="pl-head"><h1 data-ico="📌" data-tone="peach">저장한 업체</h1></header>
+  <header class="pl-head"><h1 data-icon="tt-pin" data-tone="peach">${iconBadge('tt-pin', 'peach')}저장한 업체</h1></header>
   ${list.length ? partyRows(list) : '<div class="empty panel"><h2>저장한 업체가 없어요</h2><p>마음에 드는 곳의 하트를 눌러 두세요.</p></div>'}
   <p class="party-foot">저장은 이 폰에만 남아요.</p>`;
 }
 function partyGuide() {
   const D = PARTY_DATA, g = D.guide, checks = state.partyChecks || {}, done = g.checks.filter((_, i) => checks[i]).length;
   return `${partyBack('data-party-go="hub"', partyEvent === 'baek' ? '백일 준비' : '돌잔치 준비')}
-  <div class="pg-hero">${partyImg('guide', 'helper', 'pimg--hero', false)}<div><p>차근차근</p><h1 data-ico="📖" data-tone="blue">준비 가이드</h1></div></div>
-  ${partyEvent === 'baek' ? `<section class="pg-sec pg-baek"><h2>백일은 이렇게</h2>${g.baek.map((t) => `<p>${esc(t)}</p>`).join('')}</section>` : ''}
-  <section class="pg-sec"><h2 data-ico="💸" data-tone="yellow">예산 먼저 정해요 <small>돌잔치 기준</small></h2><ol class="pg-budget">${g.budgets.map((b, i) => `<li><span class="pg-bar" style="--w:${(i + 1) * 25}%"><b>${esc(b.label)}</b></span><strong>${esc(b.range)}</strong><small>${esc(b.who)}</small></li>`).join('')}</ol></section>
-  <section class="pg-sec"><h2 data-ico="📅" data-tone="blue">언제 무엇을 할까요</h2><ol class="pg-time">${g.timeline.map((t, i) => `<li><span class="pg-time__dot" aria-hidden="true">${i + 1}</span><div><b>${esc(t.when)}</b><p>${esc(t.what)}</p></div></li>`).join('')}</ol></section>
-  <section class="pg-sec"><h2 data-ico="🏷️" data-tone="lav">항목별 시세</h2><ul class="pg-market">${g.items.map((it) => `<li>${D.kinds[it.kind] ? partyImg('kind-' + it.kind, it.kind, 'pimg--dot', false) : `<span class="pimg pimg--dot" data-kind="${esc(it.kind)}"><span class="pimg__sym" aria-hidden="true">${PARTY_SYMBOLS[it.kind] || '✿'}</span></span>`}<div><b>${esc(it.label)}</b><span class="pg-ranges">${it.range.split(/\s+·\s+/).map((r) => `<span>${esc(r)}</span>`).join('')}</span></div></li>`).join('')}</ul></section>
-  <section class="pg-sec"><h2 data-ico="☑️" data-tone="mint">계약 전, 다섯 가지 확인</h2><p class="note">체크는 이 폰에만 저장돼요.</p>${g.checks.map((c, i) => { const [head, ...rest] = c.split(': '); return `<label class="party-check"><input type="checkbox" data-party-check="${i}" ${checks[i] ? 'checked' : ''}><span><b>${esc(head)}</b>${rest.length ? `<small>${esc(rest.join(': '))}</small>` : ''}</span></label>`; }).join('')}
-  ${done === g.checks.length ? '<p class="pg-done">✿ 다 확인했어요. 좋은 날 되세요!</p>' : ''}</section>
+  <div class="pg-hero">${partyImg('guide', 'helper', 'pimg--hero', false)}<div><p>차근차근</p><h1 data-icon="tt-book" data-tone="blue">${iconBadge('tt-book', 'blue')}준비 가이드</h1></div></div>
+  ${partyEvent === 'baek' ? `<section class="pg-sec pg-baek"><h2>백일은 이렇게</h2>${g.baek.map((t) => `<p>${icon('star')}<span>${esc(t)}</span></p>`).join('')}</section>` : ''}
+  <section class="pg-sec"><h2 data-icon="tt-wallet" data-tone="yellow">${iconBadge('tt-wallet', 'yellow')}예산 먼저 정해요 <small>돌잔치 기준</small></h2><ol class="pg-budget">${g.budgets.map((b, i) => `<li><span class="pg-bar" style="--w:${(i + 1) * 25}%"><b>${esc(b.label)}</b></span><strong>${esc(b.range)}</strong><small>${esc(b.who)}</small></li>`).join('')}</ol></section>
+  <section class="pg-sec"><h2 data-icon="tt-calendar" data-tone="blue">${iconBadge('tt-calendar', 'blue')}언제 무엇을 할까요</h2><ol class="pg-time">${g.timeline.map((t, i) => `<li><span class="pg-time__dot" aria-hidden="true">${i + 1}</span><div><b>${esc(t.when)}</b><p>${esc(t.what)}</p></div></li>`).join('')}</ol></section>
+  <section class="pg-sec"><h2 data-icon="tt-tag" data-tone="mint">${iconBadge('tt-tag', 'mint')}항목별 시세</h2><ul class="pg-market">${g.items.map((it) => `<li>${D.kinds[it.kind] ? partyImg('kind-' + it.kind, it.kind, 'pimg--dot', false) : `<span class="pimg pimg--dot" data-kind="${esc(it.kind)}"><span class="pimg__sym" aria-hidden="true">${PARTY_SYMBOLS[it.kind] || icon('star')}</span></span>`}<div><b>${esc(it.label)}</b><span class="pg-ranges">${it.range.split(/\s+·\s+/).map((r) => `<span>${esc(r)}</span>`).join('')}</span></div></li>`).join('')}</ul></section>
+  <section class="pg-sec"><h2 data-icon="tt-check-square" data-tone="mint">${iconBadge('tt-check-square', 'mint')}계약 전, 다섯 가지 확인</h2><p class="note">체크는 이 폰에만 저장돼요.</p>${g.checks.map((c, i) => { const [head, ...rest] = c.split(': '); return `<label class="party-check"><input type="checkbox" data-party-check="${i}" ${checks[i] ? 'checked' : ''}><span><b>${esc(head)}</b>${rest.length ? `<small>${esc(rest.join(': '))}</small>` : ''}</span></label>`; }).join('')}
+  ${done === g.checks.length ? `<p class="pg-done">${icon('star')} 다 확인했어요. 좋은 날 되세요!</p>` : ''}</section>
   <p class="party-foot">시세는 구성에 따라 달라요 · <a href="${esc(g.sourceUrl)}" target="_blank" rel="noopener">${esc(g.sourceName)} ↗</a></p>`;
 }
 

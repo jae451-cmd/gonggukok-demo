@@ -1,6 +1,8 @@
 /* 신청 길잡이: 제도를 몰라도 순서대로 따라 하게. 질문 2개(엄마·아빠 회사 다니나요?) → 내게 맞는 할 일만, 묶음(임신 중/태어나면 바로/60일/육아휴직)별 카드.
  * 카드 = 쉬운 한 줄 + 기한 칩 → 펼치면 준비물 체크·순서·어디서·꼭 알아 둘 것·출처. 체크·답은 이 폰(state.guide)에만 */
 const GUIDE_WORK = [['yes', '네'], ['no', '아니요'], ['unsure', '잘 모르겠어요']];
+const GUIDE_GROUP_ICONS = { preg: 'tt-heart', soon: 'tt-smile', sixty: 'tt-clock', leave: 'tt-bank' };
+const GUIDE_TASK_ICONS = { card: 'tt-credit-card', maternity: 'tt-bank', mother: 'tt-home-heart', birthreg: 'tt-file-text', onestop: 'tt-gift', leaveask: 'tt-user-warm', leavepay: 'tt-wallet' };
 
 function guideState() { return { done: {}, docs: {}, ...state.guide }; }
 function guideLeaveStart() { // 계산기에 저장한 육아휴직 시작(월급 넣은 사람 중 빠른 쪽)
@@ -36,16 +38,16 @@ function guideCard(task, g, leaveStart) {
   const workNote = task.work && (task.work === 'mom' ? g.momWork : (g.momWork === 'unsure' || g.dadWork === 'unsure') ? 'unsure' : '') === 'unsure'
     ? '<p class="gd-note">월급명세서에 "고용보험"이 빠져 나가면 가입돼 있는 거예요.</p>' : '';
   return `<details class="gd-card${done ? ' is-done' : ''}" data-guide-card="${esc(task.id)}">
-    <summary><span class="gd-ico" aria-hidden="true">${task.ico}</span><span class="gd-head"><b>${esc(task.title)}</b><small>${esc(task.easy)}</small>
-      <span class="gd-meta">${done ? '<span class="gd-chip gd-chip--done">다 했어요 ✓</span>' : guideChip(task, due)}<span class="gd-docs-count">준비물 ${docsDone}/${task.docs.length}</span></span></span></summary>
+    <summary><span class="gd-ico" aria-hidden="true">${icon(GUIDE_TASK_ICONS[task.id] || 'tt-file-text')}</span><span class="gd-head"><b>${esc(task.title)}</b><small>${esc(task.easy)}</small>
+      <span class="gd-meta">${done ? `<span class="gd-chip gd-chip--done">다 했어요 ${icon('check')}</span>` : guideChip(task, due)}<span class="gd-docs-count">준비물 ${docsDone}/${task.docs.length}</span></span></span></summary>
     <div class="gd-body">${leaveNote}${workNote}
-      <h3>📋 준비물 <small>챙기면 눌러 두세요</small></h3>
+      <h3>${icon('file-done')} 준비물 <small>챙기면 눌러 두세요</small></h3>
       <ul class="gd-docs">${task.docs.map((d, i) => { const k = task.id + '|' + i; return `<li><label><input type="checkbox" data-guide-doc="${esc(k)}" ${g.docs[k] ? 'checked' : ''}><span><b>${esc(d.name)}</b>${d.from ? `<small>${esc(d.from)}</small>` : ''}</span></label></li>`; }).join('')}</ul>
-      <h3>👣 이렇게 해요</h3>
+      <h3>${icon('profile')} 이렇게 해요</h3>
       <ol class="gd-steps">${task.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
-      ${task.where.filter((w) => w.url).length ? `<h3>📍 어디서</h3><div class="mn-where">${task.where.map((w) => w.url ? `<a class="mn-where__link" href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.name)} ↗</a>` : `<span class="mn-where__place">${esc(w.name)}</span>`).join('')}</div>` : ''}
-      ${task.mistakes.length ? `<h3>⚠️ 꼭 알아 둘 것</h3><ul class="gd-warn">${task.mistakes.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
-      <button type="button" class="gd-done" data-guide-done="${esc(task.id)}" aria-pressed="${done}">${done ? '다 했어요 ✓' : '이거 다 했어요'}</button>
+      ${task.where.filter((w) => w.url).length ? `<h3>${icon('location')} 어디서</h3><div class="mn-where">${task.where.map((w) => w.url ? `<a class="mn-where__link" href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.name)} ↗</a>` : `<span class="mn-where__place">${esc(w.name)}</span>`).join('')}</div>` : ''}
+      ${task.mistakes.length ? `<h3>${icon('warning')} 꼭 알아 둘 것</h3><ul class="gd-warn">${task.mistakes.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
+      <button type="button" class="gd-done" data-guide-done="${esc(task.id)}" aria-pressed="${done}">${done ? `다 했어요 ${icon('check')}` : '이거 다 했어요'}</button>
       <p class="sample-source">출처: ${task.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join(' · ')}</p>
     </div></details>`;
 }
@@ -58,18 +60,18 @@ function renderGuide() {
   const doneN = tasks.filter((t) => g.done[t.id]).length;
   const q = (key, label) => `<div class="gd-q"><span>${label}</span><div class="cc-seg" role="group">${GUIDE_WORK.map(([v, l]) => `<button type="button" data-guide-work="${key}" data-v="${v}" aria-pressed="${g[key] === v}">${l}</button>`).join('')}</div></div>`;
   const workLabel = (v) => ({ yes: '회사 다녀요', no: '회사 안 다녀요', unsure: '잘 몰라요' }[v]);
-  $('guideContent').innerHTML = `<div class="ph-head"><p>처음이라도 괜찮아요</p><h1 data-ico="🧭" data-tone="blue">신청 길잡이</h1></div>
+  $('guideContent').innerHTML = `<div class="ph-head"><p>처음이라도 괜찮아요</p><h1 data-icon="tt-compass" data-tone="blue">${iconBadge('tt-compass', 'blue')}신청 길잡이</h1></div>
     <p class="note">출산 전후에 신청할 것을 <b>순서대로</b> 모았어요. 카드를 눌러 준비물을 챙기고, 다 하면 "다 했어요"를 눌러 주세요. 체크는 이 폰에만 저장돼요.</p>
-    ${!asked || g.asking ? `<section class="gd-ask"><h2 data-ico="🙋" data-tone="peach">먼저 두 가지만 알려 주세요</h2>
+    ${!asked || g.asking ? `<section class="gd-ask"><h2 data-icon="tt-user-warm" data-tone="peach">${iconBadge('tt-user-warm', 'peach')}먼저 두 가지만 알려 주세요</h2>
       <p class="gd-ask__why">회사에 다니면(고용보험) 출산휴가·육아휴직 급여도 챙겨야 해서요.</p>
       ${q('momWork', '엄마는 회사에 다니나요?')}${q('dadWork', '아빠는 회사에 다니나요?')}
       ${asked ? '<button type="button" class="cc-save" data-guide-ok>이대로 보기</button>' : ''}</section>`
     : `<div class="gd-who"><span>엄마 ${workLabel(g.momWork)} · 아빠 ${workLabel(g.dadWork)}</span><button type="button" class="cc-edit" data-guide-ask>바꾸기</button></div>`}
-    ${asked && !g.asking ? `<div class="gd-progress"><div><b>할 일 ${tasks.length}개 중 ${doneN}개 끝</b><span>${doneN === tasks.length ? '모두 끝났어요 🎉' : '하나씩 해 봐요'}</span></div><progress max="${tasks.length}" value="${doneN}" aria-label="신청 길잡이 ${doneN}/${tasks.length} 완료"></progress></div>
-    ${(JK.ageMonths(birthDate(), now()) >= 0 ? [...G.groups.slice(1), G.groups[0]] : G.groups).map((gr) => { const list = tasks.filter((t) => t.group === gr.id); return list.length ? `<section class="gd-group"><h2 data-ico="${gr.ico}" data-tone="${{ preg: 'pink', soon: 'mint', sixty: 'yellow', leave: 'blue' }[gr.id]}">${esc(gr.title)}</h2>${list.map((t) => guideCard(t, g, leaveStart)).join('')}</section>` : ''; }).join('')}
-    <details class="gd-words"><summary>📖 어려운 말 풀이</summary><dl>${G.words.map((w) => `<dt>${esc(w.w)}</dt><dd>${esc(w.d)}</dd>`).join('')}</dl></details>` : ''}
-    <div class="gd-calls"><a class="mn-129" href="tel:129"><span aria-hidden="true">☎</span><span><b>지원금은 129</b><small>보건복지상담센터</small></span></a>
-      <a class="mn-129" href="tel:1350"><span aria-hidden="true">☎</span><span><b>휴가·휴직 급여는 1350</b><small>고용노동부 고객상담센터</small></span></a></div>
+    ${asked && !g.asking ? `<div class="gd-progress"><div><b>할 일 ${tasks.length}개 중 ${doneN}개 끝</b><span>${doneN === tasks.length ? `모두 끝났어요 ${icon('star')}` : '하나씩 해 봐요'}</span></div><progress max="${tasks.length}" value="${doneN}" aria-label="신청 길잡이 ${doneN}/${tasks.length} 완료"></progress></div>
+    ${(JK.ageMonths(birthDate(), now()) >= 0 ? [...G.groups.slice(1), G.groups[0]] : G.groups).map((gr) => { const list = tasks.filter((t) => t.group === gr.id); const tone = { preg: 'pink', soon: 'mint', sixty: 'yellow', leave: 'blue' }[gr.id]; const gIco = GUIDE_GROUP_ICONS[gr.id] || 'tt-calendar'; return list.length ? `<section class="gd-group"><h2 data-icon="${gIco}" data-tone="${tone}">${iconBadge(gIco, tone)}${esc(gr.title)}</h2>${list.map((t) => guideCard(t, g, leaveStart)).join('')}</section>` : ''; }).join('')}
+    <details class="gd-words"><summary>${icon('book')} 어려운 말 풀이</summary><dl>${G.words.map((w) => `<dt>${esc(w.w)}</dt><dd>${esc(w.d)}</dd>`).join('')}</dl></details>` : ''}
+    <div class="gd-calls"><a class="mn-129" href="tel:129"><span aria-hidden="true">${icon('phone')}</span><span><b>지원금은 129</b><small>보건복지상담센터</small></span></a>
+      <a class="mn-129" href="tel:1350"><span aria-hidden="true">${icon('phone')}</span><span><b>휴가·휴직 급여는 1350</b><small>고용노동부 고객상담센터</small></span></a></div>
     <p class="disclaimer">공식 안내를 지금콕이 쉬운 말로 줄였어요. 서류는 기관·상황마다 더 달라질 수 있으니 신청 전에 꼭 확인하세요.</p>
     <p class="party-foot">${esc(checkedDate(JK.parseDate(G.checkedAt)))} 확인</p>`;
   open.forEach((id) => { const d = document.querySelector(`.gd-card[data-guide-card="${CSS.escape(id)}"]`); if (d) d.open = true; });

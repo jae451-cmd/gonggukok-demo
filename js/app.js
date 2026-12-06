@@ -59,15 +59,8 @@ function vibrateConfirm() {
 }
 
 const CAT_KEYS = ['feed', 'sleep', 'bath', 'travel', 'toys', 'mom'];
-const CAT_PATHS = [
-  'M9 3h6v4l3 4v9H6v-9l3-4ZM9 13h6M9 17h4',
-  'M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11Z',
-  'M3 12h18l-2 7H5ZM6 12V6a3 3 0 0 1 6 0M7 21v-2m10 2v-2',
-  'M5 4h3l3 9h8l2-7H9M11 13l-2 4h10M10 21h.01M18 21h.01',
-  'M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M3 10h18M12 10v11',
-  'M8 4h8v4l3 3v10H5V11l3-3ZM8 14h8'
-];
-function catIcon(c) { const i = CATS.indexOf(c); return `<span class="cat-circle cat-${CAT_KEYS[i] || 'feed'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CAT_PATHS[i] || CAT_PATHS[0]}"/></svg><i>✓</i></span>`; }
+const CAT_ICONS = ['bottle', 'moon', 'bath', 'car', 'toy-block', 'shopping'];
+function catIcon(c) { const i = CATS.indexOf(c); return `<span class="cat-circle cat-${CAT_KEYS[i] || 'feed'}">${icon(CAT_ICONS[i] || CAT_ICONS[0])}<i>${icon('check')}</i></span>`; }
 function categoryButtons(selected, attr = 'data-category') { return CATS.map((c) => `<button type="button" class="category" ${attr}="${esc(c)}" aria-pressed="${selected === c}">${catIcon(c)}<span>${esc(c)}</span></button>`).join(''); }
 function photo(d) { const key = CAT_KEYS[CATS.indexOf(d.category)] || 'feed'; return `<img class="product-photo" src="${esc(d.image || 'assets/sample/cat-' + key + '.webp')}" data-fallback="assets/sample/cat-${key}.webp" alt="${esc(d.category)} 연출 예시" loading="lazy" width="640" height="480">`; }
 document.addEventListener('error', (e) => { const img = e.target; if (img.matches?.('img[data-fallback]')) { if (!img.dataset.failed) { img.dataset.failed = '1'; img.src = img.dataset.fallback; } else { img.hidden = true; img.parentElement.classList.add('photo-failed'); } } }, true);
@@ -103,7 +96,7 @@ function avatarInner(photoUrl, rawName, showCameraWhenEmpty = false) {
   if (safePhoto) return `<img src="${esc(safePhoto)}" alt="">`;
   const trimmed = sanitizeBabyName(rawName);
   if (showCameraWhenEmpty && !trimmed) {
-    return '<svg class="avatar__cam" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3v11H4Z"/><circle cx="12" cy="13.5" r="3.2"/></svg>';
+    return icon('camera', 'avatar__cam');
   }
   const initial = (trimmed || '우리 아기').charAt(0);
   return `<span class="avatar__initial">${esc(initial)}</span>`;
@@ -210,21 +203,21 @@ function calMenu(ev, key, dealId) {
 }
 
 /* ---------- 8차: 콕 찜 SVG · 최저가 비교 블록 · 살아 있는 카운트다운 ---------- */
-function kokHeartSvg(cls = 'kok-heart') {
-  return `<svg class="${cls}" viewBox="0 0 28 28" aria-hidden="true"><path class="kok-heart__shape" d="M13 22.8C13 22.8 4.2 17.3 4.2 10.9C4.2 7.9 6.6 5.7 9.4 5.7C11.1 5.7 12.4 6.6 13 7.8C13.6 6.6 14.9 5.7 16.6 5.7C19.4 5.7 21.8 7.9 21.8 10.9C21.8 17.3 13 22.8 13 22.8Z"/><circle class="kok-heart__dot" cx="23.2" cy="5.5" r="2.3"/></svg>`;
+function kokHeartSvg(cls = 'kok-heart', filled = false) {
+  return icon(filled ? 'kok-heart-filled' : 'kok-heart', cls);
 }
 function likeBtn(d) {
   const on = liked(d.id);
-  return `<button type="button" class="like kok-like" data-like="${esc(d.id)}" aria-pressed="${on}" aria-label="${on ? '찜 취소' : '찜하기'}">${kokHeartSvg()}<span class="kok-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></button>`;
+  return `<button type="button" class="like kok-like" data-like="${esc(d.id)}" aria-pressed="${on}" aria-label="${on ? '찜 취소' : '찜하기'}">${kokHeartSvg('kok-heart', on)}<span class="kok-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></button>`;
 }
 
 function priceCompareHtml(d, mode = 'full') {
   const c = JK.priceCompare(d);
   if (!c) return mode === 'lg' && Number(d.price) > 0 ? '<p class="note">가격 비교 확인 전이에요.</p>' : '';
   // "에서"는 받침과 상관없이 붙어서(이마트·@셀러) 조사 틀릴 일이 없다
-  const label = !c.isLowest ? `${c.cheapest.source}에서 ${won(c.gap)} 더 싸요`
-    : c.gap ? `최저가 ✓ · ${won(c.gap)} 더 저렴 · ${c.rows.length}곳 비교` : `최저가와 같아요 · ${c.rows.length}곳 비교`;
-  const badge = `<span class="price-verdict ${c.isLowest ? 'is-lowest' : ''}">${esc(label)}</span>`;
+  const badgeHtml = !c.isLowest ? esc(`${c.cheapest.source}에서 ${won(c.gap)} 더 싸요`)
+    : c.gap ? `최저가 ${icon('check')} · ${esc(won(c.gap))} 더 저렴 · ${c.rows.length}곳 비교` : `최저가와 같아요 · ${c.rows.length}곳 비교`;
+  const badge = `<span class="price-verdict ${c.isLowest ? 'is-lowest' : ''}">${badgeHtml}</span>`;
   if (mode !== 'lg') return `<div class="price-verdict-wrap">${badge}</div>`;
   const lowest = c.rows[0].price;
   return `<section class="price-ranking"><h3>가격 비교</h3>${badge}<ol>${c.rows.map((r, i) => {
@@ -299,7 +292,7 @@ function ageBadge(d) {
   const ids = JK.bandIds(d.bands), matches = ids.includes((viewBand || myBand()).id);
   const label = matches ? `${selectedAgeLabel()} 맞춤`
     : `${BANDS.filter((b) => ids.includes(b.id)).map((b) => b.label).join(' · ') || '개월 확인 전'}${ids.length ? '용' : ''}`;
-  return `<span class="age-badge ${matches ? 'age-badge--match' : ''}">${matches ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg>' : ''}${esc(label)}</span>`;
+  return `<span class="age-badge ${matches ? 'age-badge--match' : ''}">${matches ? icon('check') : ''}${esc(label)}</span>`;
 }
 function noMatchedDeals() {
   return `<div class="hero-empty"><span class="empty-age-icon" aria-hidden="true">${catIcon(CATS[0])}</span><p>지금 ${esc(selectedAgeLabel())} 맞춤 공구가 없어요</p><div class="hero-empty__actions"><button type="button" class="hero-empty__btn" data-age-scope="all">전체 개월 공구 보기</button><button type="button" class="hero-empty__btn hero-empty__btn--ghost" data-request>이런 공구 찾아요</button></div></div>`;
@@ -351,7 +344,7 @@ function dealPriceLine(d) {
 }
 function dealCompareText(d) {
   const c = JK.priceCompare(d); if (!c) return '';
-  return `<span class="calm-cmp ${c.isLowest ? 'is-lowest' : ''}">${esc(!c.isLowest ? `${c.cheapest.source}에서 ${won(c.gap)} 더 싸요` : c.gap ? `최저가 ✓ ${won(c.gap)} 더 저렴` : '최저가와 같아요')}</span>`;
+  return `<span class="calm-cmp ${c.isLowest ? 'is-lowest' : ''}">${!c.isLowest ? esc(`${c.cheapest.source}에서 ${won(c.gap)} 더 싸요`) : c.gap ? `최저가 ${icon('check')} ${esc(won(c.gap))} 더 저렴` : '최저가와 같아요'}</span>`;
 }
 const catBg = (d) => `var(--cat-${CAT_KEYS[CATS.indexOf(d.category)] || 'feed'})`;
 function heroDealCard(d) {
@@ -398,7 +391,7 @@ function dealTile(d) {
   const n = now(), open = JK.parseDate(d.openDate), close = JK.parseDate(d.closeDate), future = open > n, left = JK.daysBetween(close, n);
   const badge = future ? { t: `오픈 ${JK.daysBetween(open, n)}일전`, c: 'open' } : left === 0 ? { t: '오늘 마감!', c: 'close' } : { t: `마감 ${left}일전`, c: left <= 1 ? 'close' : '' };
   const sv = JK.savings(d), ad = d.ad && d.ad !== '없음';
-  return `<button type="button" class="ig-tile" data-open="${esc(d.id)}" aria-label="${esc(d.product)} · ${badge.t}${liked(d.id) ? ' · 찜함' : ''} · 상세 보기">${photo(d)}<span class="ig-tile__badge ig-tile__badge--${badge.c}">${badge.t}</span>${ad ? '<span class="ig-tile__ad">광고</span>' : ''}${liked(d.id) ? '<span class="ig-tile__liked" aria-hidden="true">♥</span>' : ''}<span class="ig-tile__copy"><b>${future ? esc(JK.md(open)) + ' 10시 오픈' : (sv ? `<em>${sv.pct}%</em> ` : '') + won(d.price)}</b><span>${esc(d.product)}</span></span></button>`;
+  return `<button type="button" class="ig-tile" data-open="${esc(d.id)}" aria-label="${esc(d.product)} · ${badge.t}${liked(d.id) ? ' · 찜함' : ''} · 상세 보기">${photo(d)}<span class="ig-tile__badge ig-tile__badge--${badge.c}">${badge.t}</span>${ad ? '<span class="ig-tile__ad">광고</span>' : ''}${liked(d.id) ? `<span class="ig-tile__liked" aria-hidden="true">${icon('heart-filled')}</span>` : ''}<span class="ig-tile__copy"><b>${future ? esc(JK.md(open)) + ' 10시 오픈' : (sv ? `<em>${sv.pct}%</em> ` : '') + won(d.price)}</b><span>${esc(d.product)}</span></span></button>`;
 }
 function rankDealRow(d, idx) { return calmRow(d, idx + 1); }
 
@@ -418,7 +411,7 @@ function renderCare() {
   const mine = myBand(), band = viewBand || mine;
   const done = state.done || {};
   const { rows, windows, completed } = careDataFor(band);
-  $('careBandTitle').textContent = `${band.label} 챙길 것`;
+  setHeadingText($('careBandTitle'), `${band.label} 챙길 것`);
   const careIdx = rows.findIndex((i, idx) => windows[idx]?.phase === 'now');
   const wNow = windows[careIdx];
   $('monthTimeline').innerHTML = `<div class="timeline-labels"><b>${months < 0 ? '출산 준비' : months + '개월'} · 지금</b><span>${Math.max(0, months + 1)}개월</span></div><div class="timeline-track"><span></span><i style="left:${wNow ? Math.max(0, Math.min(100, JK.daysBetween(n, wNow.start) / Math.max(1, JK.daysBetween(wNow.end, wNow.start)) * 100)) : 30}%"></i></div><small>${wNow ? esc(wNow.label) : '개월별 검진·접종 시기를 확인하세요'}</small>`;
@@ -549,10 +542,10 @@ function renderHeroDeals(matched, band, mine, months, name) {
     b.setAttribute('aria-pressed', String(b.dataset.heroSeg === heroSegment));
   });
   if ($('pickTitle')) {
-    $('pickTitle').textContent = (allAges ? '전체 개월 공구' : `${band.id === mine.id ? name + '(' + selectedAgeLabel() + ')' : selectedAgeLabel()} 맞춤 공구`);
+    setHeadingText($('pickTitle'), (allAges ? '전체 개월 공구' : `${band.id === mine.id ? name + '(' + selectedAgeLabel() + ')' : selectedAgeLabel()} 맞춤 공구`));
   }
   if ($('heroCountBadge')) $('heroCountBadge').textContent = matched.length;
-  $('matchedAgeChip').textContent = `${allAges ? '' : '✓ '}${selectedAgeLabel()} 맞춤`;
+  $('matchedAgeChip').innerHTML = `${allAges ? '' : icon('check') + ' '}${esc(selectedAgeLabel())} 맞춤`;
   document.querySelectorAll('[data-age-scope]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.ageScope === 'all') === allAges)));
   $('heroSegments').hidden = !matched.length;
 
@@ -660,12 +653,12 @@ function renderDailyCheck() {
   }
   $('dailyCheckList').innerHTML = DAILY_ITEMS.map((item) => {
     const on = daily.done.includes(item.id);
-    return `<button type="button" class="daily-chip" data-daily-check="${item.id}" aria-label="${esc(item.label)}" aria-pressed="${on}"><span class="daily-chip__dot" aria-hidden="true">${on ? '✓' : ''}</span><span>${({ deals: '공구 보기', feeding: '재료 기록', supplies: '소모품' })[item.id]}</span></button>`;
+    return `<button type="button" class="daily-chip" data-daily-check="${item.id}" aria-label="${esc(item.label)}" aria-pressed="${on}"><span class="daily-chip__dot" aria-hidden="true">${on ? icon('check') : ''}</span><span>${({ deals: '공구 보기', feeding: '재료 기록', supplies: '소모품' })[item.id]}</span></button>`;
   }).join('');
 }
 /* 이번 달 가이드: 지금 받을 것 하나를 크게(D-day·기간 막대) + 이번 달 목록(체크 상태) + 바로가기. 문구는 챙길 것 데이터(출처 있음) 그대로 */
 // 이모지 대신 앱 아이콘 세트와 같은 그림(Taste Skill: 이모지 아이콘은 AI 티)
-const SYRINGE_ICO = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#DCE6EF"/><path d="M15 33l4-4m-2-6l8 8 10-10-8-8Z" fill="#FFFDFA" stroke="#2F2A26" stroke-width="2.2" stroke-linejoin="round"/><path d="M27 13l8 8m-4-12l8 8" stroke="#2F2A26" stroke-width="2.2" stroke-linecap="round"/><path d="M21 25l4 4" stroke="#FF7A59" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+const SYRINGE_ICO = icon('tt-syringe');
 const kindIco = (k) => ({ 검진: TOOL_ICONS.care, 접종: SYRINGE_ICO, 생활: TOOL_ICONS.feeding })[k] || TOOL_ICONS.care;
 function monthGuide(rows, windows, tip, tipIdx) {
   const n = now(), done = state.done || {}, months = JK.ageMonths(birthDate(), n);
@@ -720,19 +713,18 @@ function renderOverview(matched) {
   const fresh = new Set(keywordHits().flatMap((h) => h.deals.filter((d) => newIds.has(String(d.id))).map((d) => String(d.id)))).size;
   const ingredients = Object.keys(state.ingredients || {}).filter((name) => ingredientItems().includes(name)).length;
   const feeding = months >= 4 && months <= 12;
-  const icon = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
   const dots = (count, total) => `<span class="overview-dots" aria-hidden="true">${Array.from({ length: Math.min(total, 7) }, (_, i) => `<i class="${i < count ? 'is-filled' : ''}"></i>`).join('')}</span>`;
   const tile = (attr, image, value, title, extra) => `<button type="button" class="overview-tile" ${attr}><span class="overview-icon">${image}</span><span class="overview-copy"><strong>${esc(value)}</strong><span>${title}</span></span><span class="overview-extra">${extra}</span></button>`;
   $('homeOverview').innerHTML =
-    tile('data-overview-deals', icon('M4 7h16l-2 13H6ZM8 7V5a4 4 0 0 1 8 0v2'), `${matched.length}개`, '맞춤 공구', `<span>진행 ${live.length} · 오늘 오픈 ${opens}</span>${dots(opens, matched.length)}`)
-    + tile('data-tab="likes"', icon('M12 20S3 15 3 8a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 7-9 12-9 12Z'), `${likes.length}개`, '찜', `<span>${likeAlert ? '오늘·내일 소식 있어요' : '마음에 담은 공구'}</span><i class="overview-dot ${likeAlert ? 'is-alert' : ''}" aria-hidden="true"></i>`)
+    tile('data-overview-deals', icon('shopping'), `${matched.length}개`, '맞춤 공구', `<span>진행 ${live.length} · 오늘 오픈 ${opens}</span>${dots(opens, matched.length)}`)
+    + tile('data-tab="likes"', icon('heart'), `${likes.length}개`, '찜', `<span>${likeAlert ? '오늘·내일 소식 있어요' : '마음에 담은 공구'}</span><i class="overview-dot ${likeAlert ? 'is-alert' : ''}" aria-hidden="true"></i>`)
     + tile('data-tab="care"', TOOL_ICONS.care, `${care.completed}/${care.rows.length}`, '챙길 것', `<span>검진·접종</span><svg class="overview-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="${care.rows.length ? care.completed / care.rows.length * 100 : 0} 100"/></svg>`)
     + tile('data-supply-view', TOOL_ICONS.supplies, supply ? `D-${supply.result.days}` : '등록하기', supply ? `소모품 · ${esc(SUPPLIES[supply.id].name)}` : '소모품', `<span>${supply ? '입력한 사용량 기준' : '떨어질 날 챙기기'}</span>`)
     + tile(feeding ? 'data-feeding-view' : 'data-tab="night"', feeding ? TOOL_ICONS.feeding : TOOL_ICONS.night, feeding ? feedingStageFor(months).title : '찾아보기', feeding ? '이유식' : '밤 진료', `<span>${feeding ? `먹어 본 재료 ${ingredients}개` : esc(formatRegionLabel(state.night) || '우리 동네 진료 찾기')}</span>`)
     + tile('data-overview-alerts', bellSvg(), state.keywords?.length ? `새 공구 ${fresh}` : '키워드 등록', '키워드 알림', `<span>${state.keywords?.length ? `등록한 단어 ${state.keywords.length}개` : '찾는 공구 알려 주세요'}</span>`);
 }
 function renderMatchedCategories(matched) {
-  $('matchedCategoryTitle').textContent = `${selectedAgeLabel()} 아기에게 지금 열린 공구`;
+  setHeadingText($('matchedCategoryTitle'), `${selectedAgeLabel()} 아기에게 지금 열린 공구`);
   $('homeCategories').innerHTML = CATS.map((cat) => {
     const count = matched.filter(({ d }) => d.category === cat).length;
     return `<button type="button" class="matched-category ${count ? '' : 'is-empty'}" data-matched-category="${esc(cat)}">${catIcon(cat)}<span>${esc(cat)}</span><b>${count}<small>개</small></b></button>`;
@@ -825,7 +817,7 @@ function renderStoryCard() {
     <div class="story-bars" aria-hidden="true">${group.deals.map((_, idx) => `<span class="story-bar ${idx < storyState.itemIdx ? 'is-done' : idx === storyState.itemIdx ? (auto ? 'is-active' : 'is-done') : ''}"><i></i></span>`).join('')}</div>
     <div class="story-head">
       <div class="story-head__seller"><strong>${esc(group.seller)}</strong><span>${storyState.itemIdx + 1} / ${group.deals.length}</span></div>
-      <button type="button" class="story-close" id="storyCloseBtn" aria-label="스토리 닫기"><svg class="icon" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      <button type="button" class="story-close" id="storyCloseBtn" aria-label="스토리 닫기">${icon('close', 'icon')}</button>
     </div>
     <div class="story-stage">
       <button type="button" class="story-nav story-nav--prev" data-story-nav="prev" aria-label="이전 공구"></button>
@@ -913,7 +905,7 @@ function renderAgendaList() {
     ${g.items.map(({ kind, d }) => `<button type="button" class="agenda__row" data-open="${esc(d.id)}">${photo(d)}
       <span class="tag ${kind === '마감' ? 'tag--closing' : 'tag--open'}">${kind}</span>
       <span class="agenda__name">${esc(d.product)}</span>
-      <span class="agenda__price">${won(d.price)}</span>${liked(d.id) ? `<span class="agenda__like" aria-label="찜한 공구">${kokHeartSvg('kok-heart kok-heart--xs')}</span>` : ''}
+      <span class="agenda__price">${won(d.price)}</span>${liked(d.id) ? `<span class="agenda__like" aria-label="찜한 공구">${kokHeartSvg('kok-heart kok-heart--xs', true)}</span>` : ''}
     </button>`).join('')}
   </div>`).join('') + '<p class="note">앞으로 2주 일정이에요. 눌러서 자세히 보기. 빠진 공구가 있으면 <button type="button" class="link-btn" data-tab="report">제보해 주세요</button></p>';
 }
@@ -951,7 +943,7 @@ function renderSearch() {
 /* 키워드 알림: 등록한 단어가 들어간 공구를 알림함에 모아 보여 줌 (이 폰에만 저장) */
 const MAX_KEYWORDS = 10;
 function cleanKeyword(s) { return String(s || '').trim().replace(/\s+/g, ' ').slice(0, 20); }
-function bellSvg() { return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4ZM10 21h4"/></svg>'; }
+function bellSvg() { return icon('bell', 'icon'); }
 function keywordHits() {
   return (state.keywords || []).map((kw) => {
     const deals = JK.searchDeals(data.deals, kw, now()).map(({ d }) => d);
@@ -1036,7 +1028,7 @@ let reportMode = 'deal';
 function applyReportMode() {
   const live = reportMode === 'live';
   document.querySelectorAll('[data-report-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.reportMode === reportMode));
-  $('reportTitle').textContent = live ? '라방 등록하기' : '공구 제보하기';
+  setHeadingText($('reportTitle'), live ? '라방 등록하기' : '공구 제보하기');
   $('reportIntro').textContent = live ? '육아 라이브 방송을 하시는 셀러·브랜드님, 방송 일정을 알려 주세요. 등록은 무료이고, 확인 후 라방 탭에 올라가요.' : '셀러님이나 공구 소식을 아는 분이 알려 주세요. 제보는 무료이고, 확인 후 지금콕에 올릴지는 운영자가 정해요.';
   $('reportForm').hidden = live; $('reportDone').hidden = true; $('liveForm').hidden = !live; $('liveDone').hidden = true;
   if (live && $('liveCat').options.length === 1) $('liveCat').insertAdjacentHTML('beforeend', Object.keys(LIVE_ART15).map((c) => `<option>${esc(c)}</option>`).join(''));
@@ -1355,7 +1347,7 @@ function openProfileSheet() {
       <div class="photo-field photo-field--compact">
         <label class="avatar-pick" for="editPhotoInput">
           <span class="avatar avatar--md" id="editAvatarPreview" aria-hidden="true"></span>
-          <span class="avatar-pick__badge" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4Z"/><circle cx="12" cy="13.5" r="3.2"/></svg></span>
+          <span class="avatar-pick__badge" aria-hidden="true">${icon('camera', 'icon')}</span>
           <span class="sr-only">아기 사진 바꾸기</span>
         </label>
         <input type="file" id="editPhotoInput" accept="image/*" class="sr-only">
@@ -1364,7 +1356,7 @@ function openProfileSheet() {
             <button type="button" class="link-btn" id="editPhotoChange">${draft.photo ? '사진 바꾸기' : '사진 고르기'}</button>
             <button type="button" class="link-btn link-btn--danger" id="editPhotoRemove" ${draft.photo ? '' : 'hidden'}>지우기</button>
           </div>
-          <p class="lock photo-lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 4v3"/></svg><span>사진은 이 폰에만 저장돼요. 지금콕 서버로 보내지 않아요.</span></p>
+          <p class="lock photo-lock">${icon('lock', 'icon')}<span>사진은 이 폰에만 저장돼요. 지금콕 서버로 보내지 않아요.</span></p>
           <p class="form-err field-error" id="editPhotoErr" role="alert" hidden></p>
         </div>
       </div>
@@ -1518,7 +1510,7 @@ async function share(id) {
   const s = JK.savings(d);
   shareText(`${d.product} 공구 ${won(d.price)}${s && s.strong ? ` (최저가보다 ${s.pct}% 저렴)` : ''} · ${JK.md(JK.parseDate(d.openDate))}~${JK.md(JK.parseDate(d.closeDate))}`, url);
 }
-const FAMILY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3 19c0-3 2.2-5 5-5s5 2 5 5M13.5 19c0-2.4 1.3-4 3-4s3.5 1.6 3.5 4"/></svg>';
+const FAMILY_ICON = icon('team');
 /* 가족에게 보내기: 찜·이번 달 챙길 것을 글로 묶어 카톡 등으로. 아기 이름·생일·사진은 절대 안 넣음(아기 정보는 이 폰에만) */
 function familyText(kind) {
   const n = now();
@@ -1708,7 +1700,7 @@ function bandKeywords(bandId) {
 function suggestions(bandObj) {
   const b = bandObj || myBand();
   const list = [...new Set([...(state.queries || []), ...bandKeywords(b.id)])].slice(0, 6);
-  return list.map((q) => `<button type="button" class="suggest-chip" data-query="${esc(q)}"><svg class="suggest-chip__ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15.5 15.5 4.5 4.5"/></svg><span>${esc(q)}</span></button>`).join('');
+  return list.map((q) => `<button type="button" class="suggest-chip" data-query="${esc(q)}">${icon('search', 'suggest-chip__ico')}<span>${esc(q)}</span></button>`).join('');
 }
 function agendaDeals() { return data.deals.filter((d) => (agendaScope === 'all' || JK.bandIds(d.bands).includes(myBand().id)) && (!onlyLiked || liked(d.id))); }
 function dayItems(deals, date) { return JK.agenda(deals, date, 1).filter((x) => JK.iso(x.date) === JK.iso(date)); }
@@ -1787,26 +1779,26 @@ function showRequest() {
 
 function setupR5() {
   $('searchBtn').setAttribute('aria-label', '공구 검색');
-  $('searchBtn').insertAdjacentHTML('beforebegin', '<button type="button" class="icon-btn" id="recentBtn" aria-label="최근 본 공구"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></button><button type="button" class="icon-btn" id="alertsBtn" aria-label="알림함"><svg class="icon" viewBox="0 0 24 24"><path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4ZM10 21h4"/></svg></button>');
+  $('searchBtn').insertAdjacentHTML('beforebegin', `<button type="button" class="icon-btn" id="recentBtn" aria-label="최근 본 공구">${icon('clock', 'icon')}</button><button type="button" class="icon-btn" id="alertsBtn" aria-label="알림함">${icon('bell', 'icon')}</button>`);
   if (!document.querySelector('.persistent-search')) {
     $('homeDashboard').before(Object.assign(document.createElement('div'), {
       className: 'persistent-search',
-      innerHTML: '<button type="button" class="search-bar-btn" data-tab="search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><span>어떤 공구를 찾으세요?</span></button><div id="homeSuggestions" class="suggestion-row" aria-label="추천 검색어"></div>'
+      innerHTML: `<button type="button" class="search-bar-btn" data-tab="search">${icon('search', 'icon')}<span>어떤 공구를 찾으세요?</span></button><div id="homeSuggestions" class="suggestion-row" aria-label="추천 검색어"></div>`
     }));
   }
   if (!$('homeCategories')) {
     const upcoming = document.querySelector('.dashboard-upcoming');
     upcoming.querySelector('h2').id = 'pickTitle';
-    upcoming.insertAdjacentHTML('afterend', '<p id="swipeHint" class="swipe-hint">사진·카테고리를 옆으로 밀어보세요 <button type="button" data-dismiss-swipe aria-label="스와이프 안내 닫기">×</button></p><div class="home-cat-section"><div class="dashboard-heading"><h2 data-ico="🗂️" data-tone="lav">카테고리별 공구</h2></div><div id="homeCategories" class="category-rail"></div></div><section class="week-section"><div class="dashboard-heading"><h2 data-ico="📅" data-tone="blue">이번 주 공구</h2><button type="button" class="link-btn" data-tab="agenda">이번 달 전체 보기</button></div><div id="weekStrip" class="week-strip"></div><div id="weekDeals"></div></section><section><h2 class="sec" data-ico="⏰" data-tone="pink">곧 열려요</h2><div id="upcomingDeals" class="upcoming-rail"></div></section>');
+    upcoming.insertAdjacentHTML('afterend', `<p id="swipeHint" class="swipe-hint">사진·카테고리를 옆으로 밀어보세요 <button type="button" data-dismiss-swipe aria-label="스와이프 안내 닫기">×</button></p><div class="home-cat-section"><div class="dashboard-heading"><h2 data-icon="tt-folder" data-tone="mint">${iconBadge('tt-folder', 'mint')}카테고리별 공구</h2></div><div id="homeCategories" class="category-rail"></div></div><section class="week-section"><div class="dashboard-heading"><h2 data-icon="tt-calendar" data-tone="blue">${iconBadge('tt-calendar', 'blue')}이번 주 공구</h2><button type="button" class="link-btn" data-tab="agenda">이번 달 전체 보기</button></div><div id="weekStrip" class="week-strip"></div><div id="weekDeals"></div></section><section><h2 class="sec" data-icon="tt-clock" data-tone="pink">${iconBadge('tt-clock', 'pink')}곧 열려요</h2><div id="upcomingDeals" class="upcoming-rail"></div></section>`);
     $('homeCategories').parentElement.after($('allDealsButton'), $('swipeHint'));
   }
   $('homeDeals').querySelector('.sec').insertAdjacentHTML('afterend', '<div class="list-tools"><button type="button" class="text-toggle" id="allAges" aria-pressed="false">전체 개월 보기</button><button type="button" class="text-toggle" id="dealSort" aria-haspopup="dialog">정렬 · 마감 임박순</button></div><div id="sellerFilterNote"></div>');
-  $('filterChips').insertAdjacentHTML('afterend', '<div class="view-toggle" role="group" aria-label="보기 방식"><button type="button" data-deal-view="list" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>목록</button><button type="button" data-deal-view="grid" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>사진</button></div><p class="note ig-note" id="igNote" hidden>%는 인터넷 최저가보다 싼 정도예요. 사진을 누르면 자세히 봐요.</p>');
+  $('filterChips').insertAdjacentHTML('afterend', `<div class="view-toggle" role="group" aria-label="보기 방식"><button type="button" data-deal-view="list" aria-pressed="true">${icon('list')}목록</button><button type="button" data-deal-view="grid" aria-pressed="false">${icon('appstore')}사진</button></div><p class="note ig-note" id="igNote" hidden>%는 인터넷 최저가보다 싼 정도예요. 사진을 누르면 자세히 봐요.</p>`);
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-deal-view]'); if (!b) return; state.dealView = b.dataset.dealView; save(); renderHome(); });
   $('tab-agenda').querySelector('.seg').insertAdjacentHTML('afterend', '<div class="agenda-tools"><button type="button" class="text-toggle" id="onlyLiked" aria-pressed="false">찜만 보기</button><button type="button" id="agendaToday">오늘</button><button type="button" id="agendaMode">목록으로 보기</button></div><div id="monthly"><div class="month-heading"><button type="button" id="prevMonth" aria-label="이전 달">‹</button><h2 id="monthTitle"></h2><button type="button" id="nextMonth" aria-label="다음 달">›</button></div><div class="week-labels">' + [...'월화수목금토일'].map((x) => '<span>' + x + '</span>').join('') + '</div><div id="monthGrid" class="month-grid"></div></div>');
   $('likeList').insertAdjacentHTML('beforebegin', '<p id="likeSummary" class="like-summary"></p><div class="family-row"><button type="button" class="utility-link" id="batchCalendar">찜한 공구 한 번에 캘린더에</button><button type="button" class="family-send" data-family="likes">' + FAMILY_ICON + '가족에게 보내기</button></div>');
-  $('tab-more').querySelector('.menu').insertAdjacentHTML('afterbegin', '<div class="app-interest-card"><span class="menu__badge menu__badge--point" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4ZM10 21h4"/></svg></span><div><strong>앱이 나오면 알려드릴까요?</strong><small>알림 신청은 준비 중이에요.</small></div></div>');
-  $('editBtn').insertAdjacentHTML('afterend', '<button type="button" class="menu__item menu__item--icon" data-request><span class="menu__badge" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15.5 15.5 4.5 4.5"/></svg></span><span class="menu__body"><b>이런 공구 찾아요</b><span>원하는 상품·개월 알려 주기</span></span></button>');
+  $('tab-more').querySelector('.menu').insertAdjacentHTML('afterbegin', `<div class="app-interest-card"><span class="menu__badge menu__badge--point" aria-hidden="true">${icon('bell', 'icon')}</span><div><strong>앱이 나오면 알려드릴까요?</strong><small>알림 신청은 준비 중이에요.</small></div></div>`);
+  $('editBtn').insertAdjacentHTML('afterend', `<button type="button" class="menu__item menu__item--icon" data-request><span class="menu__badge" aria-hidden="true">${icon('search', 'icon')}</span><span class="menu__body"><b>이런 공구 찾아요</b><span>원하는 상품·개월 알려 주기</span></span></button>`);
   $('searchMine').checked = true;
   $('allAges').onclick = () => { allAges = !allAges; renderHome(); };
   $('dealSort').onclick = () => openUtility('공구 정렬', `<div class="sort-options" role="group" aria-label="공구 정렬">${Object.entries(SORT_LABELS).map(([value, label]) => `<button type="button" aria-pressed="${sortOrder === value}" data-sort="${value}">${label}</button>`).join('')}</div>`);
@@ -1873,52 +1865,55 @@ function renderR6Home() {
 /* ---------- 7차 B: 도우미 2열 아이콘 타일 · 응급처치 상황 아이콘 · 이유식 타임라인/재료 그림 ---------- */
 const TOOL_ICONS = {
   money: MONEY_ICONS.parent,
-  firstaid: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="10" width="34" height="28" rx="8" fill="#FFE1D6" stroke="#2F2A26" stroke-width="2.2"/><path d="M18 10V7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3" fill="none" stroke="#2F2A26" stroke-width="2.2"/><path d="M24 17v14M17 24h14" stroke="#AB3925" stroke-width="3.6" stroke-linecap="round"/></svg>`,
-  night: `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#E4DFEE"/><path d="M31 28a11 11 0 0 1-14-14 11 11 0 1 0 14 14Z" fill="#FFE27A" stroke="#2F2A26" stroke-width="2.2" stroke-linejoin="round"/><path d="M31 13v6M28 16h6" stroke="#2F2A26" stroke-width="2.2" stroke-linecap="round"/></svg>`,
-  care: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="9" width="28" height="31" rx="6" fill="#FFFDFA" stroke="#2F2A26" stroke-width="2.2"/><path d="M10 17h28" stroke="#2F2A26" stroke-width="2.2"/><rect x="10" y="9" width="28" height="8" rx="4" fill="#D7E8E3" stroke="#2F2A26" stroke-width="2.2"/><path d="M17 6v6M31 6v6" stroke="#2F2A26" stroke-width="2.2" stroke-linecap="round"/><path d="m18 28 4 4 9-9" fill="none" stroke="#AB3925" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  feeding: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 24h30a15 15 0 0 1-30 0Z" fill="#FF7A59" stroke="#2F2A26" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 24c0-5 4-8 10-8s10 3 10 8" fill="#FFFDFB" stroke="#2F2A26" stroke-width="2.2"/><path d="M30 16l7-7" stroke="#2F2A26" stroke-width="2.4" stroke-linecap="round"/><circle cx="38" cy="8" r="2.5" fill="#FFE27A" stroke="#2F2A26" stroke-width="1.8"/></svg>`,
-  supplies: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 17h28v19a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V17Z" fill="#F3E5B5" stroke="#2F2A26" stroke-width="2.2"/><path d="M8 17l4-7h24l4 7H8Z" fill="#FFFDFB" stroke="#2F2A26" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 10v7" stroke="#2F2A26" stroke-width="2"/><rect x="19" y="24" width="10" height="5" rx="2.5" fill="#FF7A59" stroke="#2F2A26" stroke-width="1.8"/></svg>`,
-  weekend: `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#DCE6EF"/><path d="M24 10c-6 0-11 4.6-11 10.6 0 7.4 11 17.4 11 17.4s11-10 11-17.4C35 14.6 30 10 24 10Z" fill="#FF7A59" stroke="#2F2A26" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="20.5" r="4.2" fill="#FFE27A" stroke="#2F2A26" stroke-width="2"/></svg>`
+  firstaid: icon('tt-medicine'),
+  night: icon('tt-moon-clinic'),
+  care: icon('tt-calendar-check'),
+  feeding: icon('tt-rice-bowl'),
+  supplies: icon('tt-supply-box'),
+  weekend: icon('tt-location'),
+  calc: icon('tt-calculator'),
+  guide: icon('tt-compass'),
+  party: icon('tt-cake')
 };
 
 // 응급처치: 자세·손 위치 그림 금지 → 오직 상황 구분용 추상/사물 아이콘만 사용
 const AID_ICONS = {
-  'choke-infant': { short: '목에 걸림 (돌 전)', icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#FFE1D6"/><circle cx="20" cy="20" r="10" fill="none" stroke="#2F2A26" stroke-width="2.2" stroke-dasharray="5 3"/><circle cx="20" cy="20" r="4.5" fill="#AB3925"/></svg>` },
-  'choke-child': { short: '목에 걸림 (돌 후)', icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#F4DBCA"/><path d="M20 9l10 18H10Z" fill="#FFE27A" stroke="#2F2A26" stroke-width="2.1" stroke-linejoin="round"/><path d="M20 16v5m0 3.2v.6" stroke="#2F2A26" stroke-width="2.2" stroke-linecap="round"/></svg>` },
-  'cpr': { short: '숨 안 쉼 · CPR', icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#FFE1D6"/><path d="M20 29s-10-6.2-10-12.6a5.6 5.6 0 0 1 10-3.4 5.6 5.6 0 0 1 10 3.4C30 22.8 20 29 20 29Z" fill="#FF7A59" stroke="#2F2A26" stroke-width="2" stroke-linejoin="round"/><path d="M13 20h4l2-4 3 7 2-3h3" fill="none" stroke="#FFFDFB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
-  'fever': { short: '열이 날 때', icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#F3E5B5"/><path d="M17 11a3 3 0 0 1 6 0v11.5a5.5 5.5 0 1 1-6 0Z" fill="#FFFDFB" stroke="#2F2A26" stroke-width="2.1"/><circle cx="20" cy="27" r="3" fill="#AB3925"/><path d="M20 17v8" stroke="#AB3925" stroke-width="2.4" stroke-linecap="round"/></svg>` },
-  'burn': { short: '가벼운 화상', icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#DCE6EF"/><path d="M20 9c-4.5 6.5-8 10.5-8 14.8a8 8 0 0 0 16 0C28 19.5 24.5 15.5 20 9Z" fill="#FFFDFB" stroke="#2F2A26" stroke-width="2.1"/><path d="M16.5 24.5a3.5 3.5 0 0 0 7 0" fill="none" stroke="#AB3925" stroke-width="2" stroke-linecap="round"/></svg>` },
-  'swallow': { short: '뭔가 삼킴', icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#E4DFEE"/><circle cx="20" cy="20" r="9" fill="#FFE27A" stroke="#2F2A26" stroke-width="2.1"/><path d="M16 17h8M16 23h8" stroke="#2F2A26" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="20" r="2" fill="#AB3925"/></svg>` }
+  'choke-infant': { short: '목에 걸림 (돌 전)', icon: icon('aid-choke-ring') },
+  'choke-child': { short: '목에 걸림 (돌 후)', icon: icon('aid-warning') },
+  'cpr': { short: '숨 안 쉼 · CPR', icon: icon('aid-heart-ecg') },
+  'fever': { short: '열이 날 때', icon: icon('aid-thermometer') },
+  'burn': { short: '가벼운 화상', icon: icon('aid-water-drop') },
+  'swallow': { short: '뭔가 삼킴', icon: icon('aid-swallow') }
 };
 
 // 이유식 단계별 작은 그릇 그림 (4~5 / 6~7 / 8~9 / 10~12개월)
 const STAGE_ICONS = [
-  `<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M8 21h20a10 10 0 0 1-20 0Z" fill="#F4DBCA" stroke="#2F2A26" stroke-width="1.9"/><path d="M18 11c-2 2.8-3.5 4.4-3.5 6.2a3.5 3.5 0 0 0 7 0C21.5 15.4 20 13.8 18 11Z" fill="#FFFDFB" stroke="#2F2A26" stroke-width="1.8"/></svg>`,
-  `<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M7 20h22a11 11 0 0 1-22 0Z" fill="#FF7A59" stroke="#2F2A26" stroke-width="1.9"/><path d="M11 20c0-3.2 3.1-5.5 7-5.5s7 2.3 7 5.5" fill="#FFFDFB" stroke="#2F2A26" stroke-width="1.8"/><path d="M23 14l6-6" stroke="#2F2A26" stroke-width="2" stroke-linecap="round"/></svg>`,
-  `<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M7 20h22a11 11 0 0 1-22 0Z" fill="#FFE27A" stroke="#2F2A26" stroke-width="1.9"/><circle cx="14" cy="17.5" r="2.2" fill="#FFFDFB" stroke="#2F2A26" stroke-width="1.6"/><circle cx="19" cy="15.5" r="2.2" fill="#FF7A59" stroke="#2F2A26" stroke-width="1.6"/><circle cx="23" cy="18" r="2" fill="#D7E8E3" stroke="#2F2A26" stroke-width="1.6"/></svg>`,
-  `<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="9" width="26" height="19" rx="5" fill="#FFFDFB" stroke="#2F2A26" stroke-width="1.9"/><path d="M18 9v19M18 18h13" stroke="#2F2A26" stroke-width="1.7"/><circle cx="11.5" cy="18.5" r="3" fill="#FFE27A"/><circle cx="24.5" cy="13.5" r="2" fill="#FF7A59"/><circle cx="24.5" cy="23" r="2" fill="#D7E8E3"/></svg>`
+  icon('stage-1'),
+  icon('stage-2'),
+  icon('stage-3'),
+  icon('stage-4')
 ];
 
-// 이유식 재료 18종 따뜻한 스팟 SVG 아이콘 (hero-start.webp 진갈색 둥근 선 + 브랜드/파스텔 채움)
+// 이유식 재료 18종 투톤 아이콘 (Ant Design 1024 그리드 통일 패밀리)
 const INGREDIENT_ICONS = {
-  '쌀': `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 22h24a12 12 0 0 1-24 0Z" fill="#F4DBCA" stroke="#2F2A26" stroke-width="2"/><path d="M11 22c1-5 4.5-8 9-8s8 3 9 8" fill="#FFFDFB" stroke="#2F2A26" stroke-width="2"/><circle cx="17" cy="18" r="1" fill="#2F2A26"/><circle cx="22" cy="17" r="1" fill="#2F2A26"/><circle cx="20" cy="20" r="1" fill="#2F2A26"/></svg>`,
-  '밀': `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 33V11" stroke="#2F2A26" stroke-width="2" stroke-linecap="round"/><ellipse cx="16" cy="14" rx="3" ry="4.5" transform="rotate(-25 16 14)" fill="#FFE27A" stroke="#2F2A26" stroke-width="1.8"/><ellipse cx="24" cy="14" rx="3" ry="4.5" transform="rotate(25 24 14)" fill="#FFE27A" stroke="#2F2A26" stroke-width="1.8"/><ellipse cx="16" cy="22" rx="3" ry="4.5" transform="rotate(-25 16 22)" fill="#FFE27A" stroke="#2F2A26" stroke-width="1.8"/><ellipse cx="24" cy="22" rx="3" ry="4.5" transform="rotate(25 24 22)" fill="#FFE27A" stroke="#2F2A26" stroke-width="1.8"/></svg>`,
-  '소고기': `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 22c0-7 5-11 12-11 6 0 10 3.5 10 8.5 0 6-4.5 10.5-11.5 10.5C13 30 9 27 9 22Z" fill="#FF7A59" stroke="#2F2A26" stroke-width="2"/><path d="M15 19c2-2 5-2 7 0s3 4 1 6-5 1-7-1" fill="none" stroke="#FFFDFB" stroke-width="2.2" stroke-linecap="round"/></svg>`,
-  '닭고기': `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 24c-2-5 1-11 7-13 5-1.5 10 1.5 10 7 0 5-4 9-10 9Z" fill="#F4DBCA" stroke="#2F2A26" stroke-width="2" stroke-linejoin="round"/><path d="M24 24l5 5" stroke="#2F2A26" stroke-width="2.6" stroke-linecap="round"/><circle cx="30" cy="30" r="2.2" fill="#FFFDFB" stroke="#2F2A26" stroke-width="1.8"/></svg>`,
-  '달걀': `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 8c-5.5 0-9.5 7-9.5 14a9.5 9.5 0 0 0 19 0c0-7-4-14-9.5-14Z" fill="#FFFDFB" stroke="#2F2A26" stroke-width="2"/><circle cx="20" cy="23" r="4.5" fill="#FFE27A" stroke="#2F2A26" stroke-width="1.8"/></svg>`,
-  '생선': `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 20c4-6 11-8 18-5l7-4v18l-7-4c-7 3-14 1-18-5Z" fill="#DCE6EF" stroke="#2F2A26" stroke-width="2" stroke-linejoin="round"/><circle cx="14" cy="19" r="1.6" fill="#2F2A26"/><path d="M19 16.5c1.5 2 1.5 5 0 7" fill="none" stroke="#2F2A26" stroke-width="1.7" stroke-linecap="round"/></svg>`,
-  '두부': `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="13" width="22" height="16" rx="3" fill="#FFFDFB" stroke="#2F2A26" stroke-width="2"/><path d="M9 19h22M16 13v16M24 13v16" stroke="#DFD5C8" stroke-width="1.6"/><rect x="9" y="13" width="22" height="16" rx="3" fill="none" stroke="#2F2A26" stroke-width="2"/></svg>`,
-  '감자': `<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="21" rx="12" ry="9" transform="rotate(-12 20 21)" fill="#F3E5B5" stroke="#2F2A26" stroke-width="2"/><circle cx="15" cy="19" r="1.2" fill="#2F2A26"/><circle cx="23" cy="23" r="1.2" fill="#2F2A26"/><circle cx="24" cy="18" r="1" fill="#2F2A26"/></svg>`,
-  '고구마': `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 27c2-9 11-16 22-14-2 10-10 17-22 14Z" fill="#C96A55" stroke="#2F2A26" stroke-width="2" stroke-linejoin="round"/><path d="M16 21l4-3" stroke="#FFE27A" stroke-width="2" stroke-linecap="round"/></svg>`,
-  '애호박': `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="14" y="10" width="12" height="22" rx="6" transform="rotate(20 20 21)" fill="#B5D8A8" stroke="#2F2A26" stroke-width="2"/><path d="M23 9l2-2" stroke="#2F2A26" stroke-width="2.2" stroke-linecap="round"/></svg>`,
-  '단호박': `<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="23" rx="12" ry="9" fill="#FFE27A" stroke="#2F2A26" stroke-width="2"/><ellipse cx="20" cy="23" rx="5.5" ry="9" fill="#FFD15C" stroke="#2F2A26" stroke-width="1.8"/><path d="M20 14v-4" stroke="#2F2A26" stroke-width="2.4" stroke-linecap="round"/></svg>`,
-  '당근': `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 14l-13 17 17-13Z" fill="#FF7A59" stroke="#2F2A26" stroke-width="2" stroke-linejoin="round"/><path d="M25 14l4-5M25 14l1-6M25 14l6-1" stroke="#5A8F69" stroke-width="2.2" stroke-linecap="round"/></svg>`,
-  '브로콜리': `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 22h6v10h-6Z" fill="#D7E8E3" stroke="#2F2A26" stroke-width="2"/><circle cx="14" cy="18" r="5.5" fill="#8CC099" stroke="#2F2A26" stroke-width="2"/><circle cx="26" cy="18" r="5.5" fill="#8CC099" stroke="#2F2A26" stroke-width="2"/><circle cx="20" cy="14" r="6" fill="#8CC099" stroke="#2F2A26" stroke-width="2"/></svg>`,
-  '양배추': `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="21" r="11" fill="#D7E8E3" stroke="#2F2A26" stroke-width="2"/><path d="M14 27c2-6 6-10 12-12M12 20c5 0 9 3 12 8" fill="none" stroke="#2F2A26" stroke-width="1.7" stroke-linecap="round"/></svg>`,
-  '오이': `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="15" y="8" width="10" height="24" rx="5" transform="rotate(-25 20 20)" fill="#9FD1A8" stroke="#2F2A26" stroke-width="2"/><circle cx="17" cy="16" r="1" fill="#2F2A26"/><circle cx="22" cy="22" r="1" fill="#2F2A26"/></svg>`,
-  '사과': `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 14c-4-2-10 0-10 7.5S15 32 20 30c5 2 10-1 10-8.5S24 12 20 14Z" fill="#FF7A59" stroke="#2F2A26" stroke-width="2"/><path d="M20 13V9" stroke="#2F2A26" stroke-width="2.2" stroke-linecap="round"/><path d="M20 11c3-3 6-2 6-2s-1 3-6 2Z" fill="#8CC099" stroke="#2F2A26" stroke-width="1.6"/></svg>`,
-  '배': `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 11c-3 0-4.5 3.5-5.5 7-2 2.5-3.5 5-3.5 7.5a9 9 0 0 0 18 0c0-2.5-1.5-5-3.5-7.5-1-3.5-2.5-7-5.5-7Z" fill="#F3E5B5" stroke="#2F2A26" stroke-width="2"/><path d="M20 11V7.5" stroke="#2F2A26" stroke-width="2.2" stroke-linecap="round"/></svg>`,
-  '바나나': `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 26c6 4 16 1 19-10 .5-2-.5-4-2-4-1 7-8 11-16 10-2 0-3 2.5-1 4Z" fill="#FFE27A" stroke="#2F2A26" stroke-width="2" stroke-linejoin="round"/></svg>`
+  '쌀': icon('ing-rice'),
+  '밀': icon('ing-wheat'),
+  '소고기': icon('ing-beef'),
+  '닭고기': icon('ing-chicken'),
+  '달걀': icon('ing-egg'),
+  '생선': icon('ing-fish'),
+  '두부': icon('ing-tofu'),
+  '감자': icon('ing-potato'),
+  '고구마': icon('ing-sweetpotato'),
+  '애호박': icon('ing-zucchini'),
+  '단호박': icon('ing-pumpkin'),
+  '당근': icon('ing-carrot'),
+  '브로콜리': icon('ing-broccoli'),
+  '양배추': icon('ing-cabbage'),
+  '오이': icon('ing-cucumber'),
+  '사과': icon('ing-apple'),
+  '배': icon('ing-pear'),
+  '바나나': icon('ing-banana')
 };
 
 const NIGHT_LINKS = [
@@ -1943,12 +1938,12 @@ function renderTools() {
     + tile('data-tab="firstaid"', 'firstaid', '응급처치', '목에 걸림·숨 안 쉼·열·화상', '119')
     + tile('data-night-view', 'night', '밤·휴일 진료', state.night?.sido ? `${regionSub} 달빛어린이병원` : '달빛어린이병원 · 약국')
     + tile('data-tab="money"', 'money', '받을 돈 달력', money ? `${moneyNames(money)} 신청 ${money.left === 0 ? '오늘 마감' : 'D-' + money.left}` : '부모급여·아동수당 신청 기한', money && money.left <= 30 ? (money.left === 0 ? '오늘' : 'D-' + money.left) : '')
-    + tile('data-tab="calc"', 'money', '받을 돈 계산기', '육아휴직·부모급여 합치면 얼마?')
-    + tile('data-tab="guide"', 'care', '신청 길잡이', '무슨 서류를 어디에? 순서대로')
+    + tile('data-tab="calc"', 'calc', '받을 돈 계산기', '육아휴직·부모급여 합치면 얼마?')
+    + tile('data-tab="guide"', 'guide', '신청 길잡이', '무슨 서류를 어디에? 순서대로')
     + tile('data-tab="care"', 'care', '검진·접종 챙기기', rows.length ? `${myBand().label} · ${completed}/${rows.length} 완료` : '개월별 챙길 것 확인')
     + tile('data-feeding-view', 'feeding', '이유식 도우미', inFeeding ? `${feedingStageFor(months).title} · 배죽·재료` : '단계·배죽 계산·재료 기록')
     + tile('data-supply-view', 'supplies', '우리 집 소모품', urgent ? `${SUPPLIES[urgent.id].name} ${supplyDayLabel(urgent.result.days)}` : '기저귀·분유 떨어질 날 알림', urgent ? (urgent.result.days <= 3 ? '3일 안' : '곧') : '')
-    + tile('data-tab="party"', 'care', '백일·돌잔치 준비', '테마·예산에 맞는 우리 가족 잔치')
+    + tile('data-tab="party"', 'party', '백일·돌잔치 준비', '테마·예산에 맞는 우리 가족 잔치')
     + tile('data-tab="weekend"', 'weekend', '이번 주말 우리 동네', state.night?.sido ? `${regionSub} · 아이랑 갈 곳` : '아이랑 갈 만한 곳 모음')
     + `</div>`;
 }
@@ -1958,7 +1953,7 @@ function moonlightHtml() {
   const pick = state.night || {}, rows = M.list.map(([name, addr, tel, hours]) => { const [sido, gu = ''] = addr.split(' '); return { name, addr, tel, hours, sido, gu }; });
   const sidos = [...new Set(rows.map((r) => r.sido))], inSido = rows.filter((r) => r.sido === pick.sido), gus = [...new Set(inSido.map((r) => r.gu))].sort(), noGu = pick.gu && !gus.includes(pick.gu), shown = inSido.filter((r) => !pick.gu || noGu || r.gu === pick.gu);
   const chip = (attr, v, label, on) => `<button type="button" class="chip" ${attr}="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
-  return `<section class="moonlight"><h2 data-ico="🌙" data-tone="lav">우리 동네 달빛어린이병원</h2><p class="note">평일 밤·휴일에 아이를 진료하는 곳이에요. 고른 지역은 이 폰에 기억해 둬요.</p>
+  return `<section class="moonlight"><h2 data-icon="tt-moon-clinic" data-tone="mint">${iconBadge('tt-moon-clinic', 'mint')}우리 동네 달빛어린이병원</h2><p class="note">평일 밤·휴일에 아이를 진료하는 곳이에요. 고른 지역은 이 폰에 기억해 둬요.</p>
 ${regionMapHtml(pick, 'data-moon-sido', 'data-moon-gu')}<details class="rmap-list"><summary>목록으로 고르기</summary><div class="chips" role="group" aria-label="시·도">${sidos.map((s) => chip('data-moon-sido', s, SIDO_SHORT[s] || s, s === pick.sido)).join('')}</div>
 ${pick.sido && gus.length > 1 ? `<div class="chips moon-gu" role="group" aria-label="시·군·구">${chip('data-moon-gu', '', '전체', !pick.gu)}${gus.map((g) => chip('data-moon-gu', g, g, g === pick.gu)).join('')}</div>` : ''}</details>
 ${pick.sido ? `<p class="moon-count">${noGu ? esc(pick.gu) + '에는 없어서 ' : ''}${esc(SIDO_SHORT[pick.sido] || pick.sido)}${pick.gu && !noGu ? ' ' + esc(pick.gu) : noGu ? ' 전체' : ''} · ${shown.length}곳 · 가기 전에 꼭 전화로 확인하세요</p>${shown.map((r) => { const td = HOURS.todayHours(r.hours, now()), week = HOURS.weekSummary(r.hours); return `<div class="moon-row"><div><b>${esc(r.name)}</b>${r.hours ? `<span class="moon-today">오늘(${td.day}) ${td.text ? esc(td.text) : '시간 정보 없음 · 전화로 확인'}</span>` : ''}<span>${esc(r.addr)}</span>${week.length ? `<details class="moon-week"><summary>요일별 진료시간</summary>${week.map((l) => `<span>${esc(l)}</span>`).join('')}</details>` : ''}</div><a class="moon-call" href="tel:${esc(r.tel)}" aria-label="${esc(r.name)} 전화 걸기 ${esc(r.tel)}">전화</a></div>`; }).join('')}` : '<p class="note">위에서 지역을 골라 주세요.</p>'}
@@ -1975,7 +1970,7 @@ function renderFirstAid() {
   $('firstaidContent').innerHTML = `
     <div class="night-urgent aid-urgent">
       <div><p><b>먼저 119에 전화해요</b><br><small>119에서 응급처치를 안내받을 수 있어요</small></p></div>
-      <a class="btn aid-call-btn" href="tel:119"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>119 전화하기</a>
+      <a class="btn aid-call-btn" href="tel:119">${icon('phone', 'icon')}119 전화하기</a>
     </div>
     <p class="note">상황을 누르면 순서별 대처법이 아래에 나와요. 그림이 있는 원문을 미리 한 번 봐 두세요.</p>
     <div class="aid-grid" role="group" aria-label="응급 상황 선택">
@@ -2061,7 +2056,7 @@ function renderFeeding() {
 
   const recordedCount = Object.keys(state.ingredients || {}).filter((name) => ingredientItems().includes(name)).length;
   $('ingredientSummary').innerHTML = `먹어 본 재료 <b>${recordedCount}</b> / ${ingredientItems().length}가지`;
-  $('ingredientList').innerHTML = `<p class="sample-source">종류별로 묶었을 뿐, 먹이는 순서나 권장 목록이 아니에요. ◇는 가공식품 알레르기 표시 대상 원재료예요.</p>${meta.ingredientGroups.map((group) => `
+  $('ingredientList').innerHTML = `<p class="sample-source">종류별로 묶었을 뿐, 먹이는 순서나 권장 목록이 아니에요. ${icon('alert-diamond')}는 가공식품 알레르기 표시 대상 원재료예요.</p>${meta.ingredientGroups.map((group) => `
     <section class="ing-group">
       <h3>${esc(group.title)}</h3>
       <div class="ingredient-grid ingredient-grid--visual">
@@ -2070,20 +2065,20 @@ function renderFeeding() {
           const isAllergen = !!allergenOf(name);
           const statusCls = rec ? (rec.reaction === 'issue' ? 'is-issue' : 'is-tried') : '';
           const isStamped = lastStampedIngredient === name;
-          const sticker = rec ? (rec.reaction === 'issue' ? `<span class="ing-sticker ing-sticker--issue ${isStamped ? 'is-stamping' : ''}">이상 있었어요</span>` : `<span class="ing-sticker ${isStamped ? 'is-stamping' : ''}">먹어 봤어요 ✓</span>`) : '<span class="ing-sub">기록하기</span>';
+          const sticker = rec ? (rec.reaction === 'issue' ? `<span class="ing-sticker ing-sticker--issue ${isStamped ? 'is-stamping' : ''}">이상 있었어요</span>` : `<span class="ing-sticker ${isStamped ? 'is-stamping' : ''}">먹어 봤어요 ${icon('check')}</span>`) : '<span class="ing-sub">기록하기</span>';
           return `<button type="button" class="ing-tile ${statusCls}" data-ingredient="${esc(name)}">
-            ${isAllergen ? '<span class="ing-allergen" aria-label="알레르기 표시 대상">◇ 표시</span>' : ''}
+            ${isAllergen ? `<span class="ing-allergen" aria-label="알레르기 표시 대상">${icon('alert-diamond')} 표시</span>` : ''}
             <span class="ing-tile__art">${INGREDIENT_ICONS[name] || ''}</span>
-            <b class="ing-tile__name">${isAllergen ? '◇ ' : ''}${esc(name)}</b>
+            <b class="ing-tile__name">${isAllergen ? icon('alert-diamond') + ' ' : ''}${esc(name)}</b>
             ${sticker}
           </button>`;
         }).join('')}
       </div>
-    </section>`).join('')}${al ? `<details class="allergen-details"><summary>◇ 알레르기 표시 대상 원재료 보기</summary><p>가공식품 포장에 꼭 표시해야 하는 원재료예요. 우리 아기에게 알레르기가 있다는 뜻은 아니에요.</p><p>${esc(al.current.join(', '))}</p><p>${esc(al.addedFrom.replace(/-/g, '.'))}부터 ${esc(al.added.join('·'))}가 추가돼요.</p>${sourceLine([al.source])}</details>` : ''}`;
+    </section>`).join('')}${al ? `<details class="allergen-details"><summary>${icon('alert-diamond')} 알레르기 표시 대상 원재료 보기</summary><p>가공식품 포장에 꼭 표시해야 하는 원재료예요. 우리 아기에게 알레르기가 있다는 뜻은 아니에요.</p><p>${esc(al.current.join(', '))}</p><p>${esc(al.addedFrom.replace(/-/g, '.'))}부터 ${esc(al.added.join('·'))}가 추가돼요.</p>${sourceLine([al.source])}</details>` : ''}`;
 
   const linked = data.deals.filter((d) => d.category === '수유·이유식' && (d.supply === 'babyfood' || d.product.includes('식판')) && JK.dealStatus(d, now())).slice(0, 2);
   $('feedingDeals').hidden = !linked.length;
-  $('feedingDeals').innerHTML = `<h2 data-ico="🛍️" data-tone="peach">이유식 관련 공구</h2><p class="sample-source">구매를 권하는 목록이 아니에요.</p>${linked.map((d) => dealCard(d, { row: true })).join('')}`;
+  $('feedingDeals').innerHTML = `<h2 data-icon="tt-shopping" data-tone="peach">${iconBadge('tt-shopping', 'peach')}이유식 관련 공구</h2><p class="sample-source">구매를 권하는 목록이 아니에요.</p>${linked.map((d) => dealCard(d, { row: true })).join('')}`;
 }
 
 function porridgeVisualHtml(ratioVal, result) {
@@ -2163,7 +2158,7 @@ function updatePorridge() {
 function openIngredient(name) {
   if (!ingredientItems().includes(name)) return;
   const old = state.ingredients?.[name];
-  openUtility(`${esc(name)} 기록`, `<form id="ingredientForm" novalidate><p class="sample-source">${allergenOf(name) ? `◇ 가공식품 알레르기 표시 대상이에요(${esc(allergenOf(name))}). ` : ''}새 재료는 한 번에 한 가지씩 넣고 3~7일쯤 지켜봐요.</p><label class="field"><span>처음 먹은 날</span><input type="date" name="firstDate" aria-describedby="ingredientDateError" max="${JK.iso(now())}" value="${esc(old?.firstDate || JK.iso(now()))}"><small class="form-err field-error" id="ingredientDateError" role="alert" hidden></small></label><label class="field"><span>직접 지켜본 날 수</span><input name="observedDays" inputmode="decimal" aria-describedby="ingredientDaysError" value="${esc(old?.observedDays || '')}" autocomplete="off"><small class="form-err field-error" id="ingredientDaysError" role="alert" hidden></small></label><div class="feature-segment" role="group" aria-label="직접 관찰한 상태" aria-describedby="ingredientError"><button type="button" data-reaction="okay" aria-pressed="${old?.reaction === 'okay'}">괜찮았어요</button><button type="button" data-reaction="issue" aria-pressed="${old?.reaction === 'issue'}">이상 있었어요</button></div><p class="form-err field-error" id="ingredientError" role="alert" hidden></p><p id="reactionAdvice" class="reaction-advice" ${old?.reaction === 'issue' ? '' : 'hidden'}>이런 경우 소아청소년과 상담을 권해요.</p><label class="field"><span>메모 (선택)</span><textarea name="memo" maxlength="300">${esc(old?.memo || '')}</textarea></label>${healthNote(['kdca', 'kpsFoods'])}<p class="note">${LOCAL_NOTE}</p><button type="submit" class="btn">기록 저장하기</button></form>`);
+  openUtility(`${esc(name)} 기록`, `<form id="ingredientForm" novalidate><p class="sample-source">${allergenOf(name) ? `${icon('alert-diamond')} 가공식품 알레르기 표시 대상이에요(${esc(allergenOf(name))}). ` : ''}새 재료는 한 번에 한 가지씩 넣고 3~7일쯤 지켜봐요.</p><label class="field"><span>처음 먹은 날</span><input type="date" name="firstDate" aria-describedby="ingredientDateError" max="${JK.iso(now())}" value="${esc(old?.firstDate || JK.iso(now()))}"><small class="form-err field-error" id="ingredientDateError" role="alert" hidden></small></label><label class="field"><span>직접 지켜본 날 수</span><input name="observedDays" inputmode="decimal" aria-describedby="ingredientDaysError" value="${esc(old?.observedDays || '')}" autocomplete="off"><small class="form-err field-error" id="ingredientDaysError" role="alert" hidden></small></label><div class="feature-segment" role="group" aria-label="직접 관찰한 상태" aria-describedby="ingredientError"><button type="button" data-reaction="okay" aria-pressed="${old?.reaction === 'okay'}">괜찮았어요</button><button type="button" data-reaction="issue" aria-pressed="${old?.reaction === 'issue'}">이상 있었어요</button></div><p class="form-err field-error" id="ingredientError" role="alert" hidden></p><p id="reactionAdvice" class="reaction-advice" ${old?.reaction === 'issue' ? '' : 'hidden'}>이런 경우 소아청소년과 상담을 권해요.</p><label class="field"><span>메모 (선택)</span><textarea name="memo" maxlength="300">${esc(old?.memo || '')}</textarea></label>${healthNote(['kdca', 'kpsFoods'])}<p class="note">${LOCAL_NOTE}</p><button type="submit" class="btn">기록 저장하기</button></form>`);
   $('ingredientForm').dataset.observationReaction = old?.reaction || '';
   $('ingredientForm').oninput = (e) => { const id = e.target.getAttribute('aria-describedby'); if (id && $(id)) $(id).hidden = true; e.target.removeAttribute('aria-invalid'); };
   $('ingredientForm').onsubmit = (e) => {
@@ -2179,12 +2174,12 @@ function openIngredient(name) {
 }
 
 function setupR6() {
-  document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="tab-supplies" class="tab" hidden><h1 class="page-title" data-ico="🧴" data-tone="blue">우리 집 소모품</h1><p class="note">' + LOCAL_NOTE + '</p><div id="supplyContent"></div></section><section id="tab-feeding" class="tab" hidden><h1 class="page-title" data-ico="🥣" data-tone="yellow">이유식 도우미</h1><p class="note">' + LOCAL_NOTE + '</p><section id="feedingStage"></section><section id="porridgeSection"><h2 data-ico="🧮" data-tone="mint">배죽 계산기</h2><form id="porridgeForm"></form></section><section id="ingredientsSection"><h2 data-ico="🥕" data-tone="peach">먹어 본 재료</h2><p id="ingredientSummary"></p><div id="ingredientList"></div></section><section id="feedingDeals"></section></section>');
+  document.querySelector('main').insertAdjacentHTML('beforeend', `<section id="tab-supplies" class="tab" hidden><h1 class="page-title" data-icon="tt-bottle" data-tone="blue">${iconBadge('tt-bottle', 'blue')}우리 집 소모품</h1><p class="note">${LOCAL_NOTE}</p><div id="supplyContent"></div></section><section id="tab-feeding" class="tab" hidden><h1 class="page-title" data-icon="tt-rice-bowl" data-tone="yellow">${iconBadge('tt-rice-bowl', 'yellow')}이유식 도우미</h1><p class="note">${LOCAL_NOTE}</p><section id="feedingStage"></section><section id="porridgeSection"><h2 data-icon="tt-calculator" data-tone="mint">${iconBadge('tt-calculator', 'mint')}배죽 계산기</h2><form id="porridgeForm"></form></section><section id="ingredientsSection"><h2 data-icon="ing-carrot" data-tone="peach">${iconBadge('ing-carrot', 'peach')}먹어 본 재료</h2><p id="ingredientSummary"></p><div id="ingredientList"></div></section><section id="feedingDeals"></section></section>`);
   if (!$('homeSupplyUrgent')) {
     document.querySelector('.summary-grid').insertAdjacentHTML('afterend', '<div id="homeSupplyUrgent" class="home-supply-urgent" hidden></div>');
     $('homeSupplyUrgent').insertAdjacentHTML('afterend', '<section id="homeSupplyDeals" aria-label="곧 떨어질 소모품 공구" hidden></section>');
   }
-  document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="tab-tools" class="tab" hidden><h1 class="page-title" data-ico="🧸" data-tone="peach">육아 도우미</h1><div id="toolsList"></div></section><section id="tab-night" class="tab" hidden><h1 class="page-title" data-ico="🌙" data-tone="lav">밤·휴일 진료 찾기</h1><div class="menu" id="nightContent"></div></section><section id="tab-firstaid" class="tab" hidden><h1 class="page-title" data-ico="🚑" data-tone="pink">응급처치</h1><div id="firstaidContent"></div></section>');
+  document.querySelector('main').insertAdjacentHTML('beforeend', `<section id="tab-tools" class="tab" hidden><h1 class="page-title" data-icon="tt-toolbox" data-tone="peach">${iconBadge('tt-toolbox', 'peach')}육아 도우미</h1><div id="toolsList"></div></section><section id="tab-night" class="tab" hidden><h1 class="page-title" data-icon="tt-moon-clinic" data-tone="mint">${iconBadge('tt-moon-clinic', 'mint')}밤·휴일 진료 찾기</h1><div class="menu" id="nightContent"></div></section><section id="tab-firstaid" class="tab" hidden><h1 class="page-title" data-icon="tt-emergency" data-tone="pink">${iconBadge('tt-emergency', 'pink')}응급처치</h1><div id="firstaidContent"></div></section>`);
   ['supplies', 'feeding', 'night', 'firstaid'].forEach((id) => $('tab-' + id).insertAdjacentHTML('afterbegin', '<button type="button" class="link-btn back-link" data-tab="tools">← 육아 도우미</button>'));
   document.addEventListener('click', (e) => {
     const m = e.target.closest('[data-moon-sido],[data-moon-gu]');
