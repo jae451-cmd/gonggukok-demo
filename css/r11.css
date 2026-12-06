@@ -71,7 +71,6 @@
 .calm-row .age-badge,.hero-calm__foot .age-badge{padding:0;background:none;border:0;font-size:12.5px;font-weight:700}
 .calm-row__like{position:absolute;left:66px;top:80px} /* 사진 오른쪽 아래 모서리: 글 칸을 넓게 */
 .calm-row__main:active .calm-row__thumb img,.hero-calm__photo .photo-open:active img{transform:scale(1.03);transition:transform .2s}
-@media(prefers-color-scheme:dark){.hero-calm__price em,.calm-row__price em{color:#FFA48D}.calm-chip{color:#2F2A26}.calm-chip:not([style]){background:var(--c-soft);color:var(--c-ink)}}
 
 /* 새벽 카드(0~5시): 어두운 바탕 + 큰 버튼 3개 */
 .dawn{margin:12px 0 4px;padding:16px;border-radius:20px;background:#2B2540;color:#F4EEFF;box-shadow:0 10px 24px #2b25402e}
@@ -108,6 +107,5 @@
 .mg-go:active{transform:scale(.97)}
 .mg-src{display:block;margin-top:8px;color:var(--c-muted);font-size:12px}
 @media(prefers-reduced-motion:reduce){.mg-go:active{transform:none}}
-@media(prefers-color-scheme:dark){.morning-tip{background:var(--c-card)!important;box-shadow:none!important}.mg-main{background:var(--c-soft)}.mg-main__ico{background:#F3EAD4}.mg-month{background:#9FC7B4;color:#211E1B}.mg-count,.mg-main__body small{color:#9FC7B4}.mg-bar{background:#39312B}.mg-bar i{background:#9FC7B4}.mg-dday{color:#211E1B}.mg-go{background:#F8EDDF;color:#211E1B}}
 .mg-sub{margin:14px 0 0;color:var(--c-muted);font-size:13px;font-weight:800}.mg-sub+.mg-list{margin-top:2px}
 .mg-main{align-items:flex-start}.mg-main__top{display:flex;align-items:center;justify-content:space-between;gap:8px}.mg-main .mg-dday{padding:3px 10px;border-radius:10px;font-size:17px}

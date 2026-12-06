@@ -43,4 +43,3 @@
 .gd-calls{display:grid;gap:8px}
 .gd-card>summary:active,.gd-done:active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){.gd-card>summary:active,.gd-done:active{transform:none}.gd-card>summary::after{transition:none}}
-@media(prefers-color-scheme:dark){.gd-ask{background:var(--c-card)}.gd-ico{background:#F3EAD4}.gd-warn{background:#4a4024;color:#FFE9A8}.gd-note{background:#2F3B48;color:#DCE8F5}.gd-progress{background:#3A322B}}

@@ -12,16 +12,9 @@
 .rmap__labels text.is-on{fill:#fff;stroke:#8f2b19}
 .rmap__src{margin:6px 0 0;color:var(--c-muted);font-size:11px;text-align:right}
 .rmap-list{margin:10px 0 0}.rmap-list>summary{display:flex;align-items:center;min-height:44px;color:var(--c-muted);font-size:14px;font-weight:600;cursor:pointer}
-@media(prefers-color-scheme:dark){
-  .rmap{box-shadow:none}.rmap__area path{stroke:var(--c-card)}
-  .rmap__area path,.rmap__area:nth-child(3n+1) path,.rmap__area:nth-child(3n+2) path{fill:#4a3d35}.rmap__area:nth-child(3n+1) path{fill:#43372f}
-  .rmap__area:hover path{fill:#6b4c40}.rmap__area.is-on path{fill:var(--c-main)}
-  .rmap__labels text{stroke:#2c2723d9}.rmap__labels text.is-on{fill:#2a1a14;stroke:#ffd2c4}
-}
 @media(prefers-reduced-motion:reduce){.rmap__area path{transition:none}}
 /* 광주처럼 작은 곳: 한 덩어리 + "광주 ›" 눌러서 확대 */
 .rmap__zoomable path{fill:#E9A58C!important;stroke:#fff}.rmap__zoomable:hover path{fill:#E08E72!important}
 .rmap__labels text.is-zoom{fill:#8f2b19;font-weight:800;font-size:1.2em}
 .rmap__labels text.is-sub{fill:var(--c-main);font-weight:800;font-size:.85em}
 .rmap__inner{pointer-events:none}.rmap__inner path{fill:#E9A58C;stroke:none}
-@media(prefers-color-scheme:dark){.rmap__zoomable path,.rmap__inner path{fill:#7a4436!important}.rmap__labels text.is-zoom{fill:#ffd2c4}}

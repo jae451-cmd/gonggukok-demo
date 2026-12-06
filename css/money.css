@@ -52,9 +52,3 @@
 
 .mn-done:active,.mn-where__link:active,.mn-129:active,.mn-cal-link:active{transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){.mn-done:active,.mn-where__link:active,.mn-129:active,.mn-cal-link:active{transform:none}}
-@media(prefers-color-scheme:dark){
-  .mn-ico,.mn-ico--child,.mn-ico--firstmeet,.mn-ico--mother,.mn-ico--card,.mn-ico--local{background:#F3EAD4}
-  .mn-dday,.mn-entry__dday{color:#211E1B;box-shadow:none}
-  .mn-when--late{background:#4a4024;color:#FFE9A8}
-  .mn-hero{box-shadow:none}
-}

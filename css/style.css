@@ -240,7 +240,6 @@ details.menu__item{padding-right:0}.menu__item summary{min-height:44px}
 .sort-label{display:flex;align-items:center;gap:12px;margin-bottom:12px}.sort-label select{min-width:0;flex:1;min-height:44px;max-width:100%;font-size:14px;background:var(--c-card)}.agenda-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}.agenda-tools button,.month-heading button{min-width:44px;min-height:44px;border:0;background:none;font-size:14px}.agenda-tools .toggle{margin:0;font-size:14px}.month-heading{display:flex;align-items:center;justify-content:space-between;margin:16px 0}.month-heading h2{font-size:23px}.month-heading button{font-size:28px}.week-labels,.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.week-labels{text-align:center;font-size:12px;color:var(--c-muted);margin-bottom:8px}.month-day{min-width:44px;min-height:84px;background:none;border:0;border-top:1px solid var(--c-line);padding:6px 1px;display:flex;flex-direction:column;gap:3px;align-items:stretch;font-size:12px}.month-day b{font-size:13px;text-align:center}.month-day.is-today b{background:var(--c-ink);color:var(--c-foundation);border-radius:50%;width:24px;height:24px;margin-inline:auto}.month-day[aria-pressed=true]{background:var(--c-soft)}.cal-bar{font-size:9px;line-height:1.6;border-radius:2px;color:#2F2A26;overflow:hidden;white-space:nowrap;text-align:center}.month-day i{font-style:normal;color:var(--c-main);font-size:8px;line-height:1}.day-heading{font-size:21px;margin:24px 0 8px}.agenda__row .product-photo{width:64px;height:64px;border-radius:8px}.agenda__row{flex-wrap:wrap}.like-summary{font-weight:700;margin:0 0 12px}.utility-link,.seller-link{display:flex;align-items:center;min-height:44px;width:100%;border:0;background:none;color:var(--c-ink);text-decoration:underline;text-underline-offset:4px;text-align:left;font-size:14px;padding:8px 0}.utility-title{margin:24px 0;font-size:26px}.app-interest{margin:0 0 16px;font-size:18px}.app-interest small{display:block;color:var(--c-muted);font-size:14px}
 .sheet__box{max-height:92dvh;padding-top:0;scroll-padding-bottom:20px}.detail-photo{margin:0 -24px 16px;border-radius:22px 22px 0 0;aspect-ratio:4/3}.sheet__close{z-index:3;background:var(--c-card);border-radius:50%;top:8px;right:8px}.sheet .deal>.actions{position:sticky;bottom:0;z-index:2;background:var(--c-card);padding-block:10px}.sheet .deal h3{font-size:24px}.sheet .save b{font-size:26px}.sheet .deal>.actions .act-go{order:-1;grid-column:1/-1}.sheet .deal>.actions .act-cal{grid-column:1/-1}.sheet .tag--ad{margin-left:8px}.sheet .deal__foot{padding-bottom:8px}.photo-row .actions .act-go{flex-basis:auto}.sheet .photo-row>.actions{position:static}
 button,a,select,summary{min-height:44px}.care-copy label{display:block;min-height:44px!important}summary{cursor:pointer}.toggle{min-height:44px}a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}#sellerFilterNote button{border:0;background:none;text-decoration:underline;min-width:44px}
-@media(prefers-color-scheme:dark){:root{--c-foundation:#211E1B;--c-card:#2C2723;--c-ink:#F8EDDF;--c-muted:#C7B7A6;--c-line:#51483F;--c-control:#B8A38D;--c-main:#FFA48D;--c-save:#FFA48D;--c-soft:#39312B;--c-tint:#493027;--c-closing:#493027}.btn,.btn--ghost,.act-go{background:#F8EDDF;color:#211E1B;border-color:#F8EDDF}.photo-deal .act-go{background:#F8EDDF;color:#211E1B}.band-control .band-pick,input,textarea,select{background:var(--c-card);color:var(--c-ink)}.detail-photo{background:#F3EAD4}.photo-wrap>.like{background:#FFFDFA;color:#AB3925}.photo-status{background:#2F2A26;color:#FFF}.tag--ad{color:var(--c-ink)}.cal-bar{color:#2F2A26}.care-tick:has(input:checked) .checkmark{stroke:#211E1B}.art--hero{background:transparent}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* 첫 화면은 검색·오늘 할 일·픽·카테고리 순서로 읽힌다. */
 .mini-deals .photo-wrap{aspect-ratio:2.35}.mini-deals .product-photo{aspect-ratio:2.35}.mini-deals .photo-deal .actions{flex-wrap:nowrap}.mini-deals .photo-deal .actions>*{flex:1 1 50%;font-size:12px}.mini-deals .price,.mini-deals .save{display:inline-block;vertical-align:baseline;margin-right:8px}.mini-deals .price-proof{font-size:11px;line-height:1.4}.mini-deals .price-proof br{display:none}.mini-deals .photo-copy{padding-top:2px}.mini-deals .tag--ad{font-size:10px;margin:0 4px 0 0;float:left}.mini-deals .product-name{min-height:44px}.mini-deals .product-name h3{font-size:15px}.mini-deals .actions{margin-top:0}.dashboard-upcoming .dashboard-ad-note{display:none}.home-date{margin:0}.hello{padding:0}.persistent-search{margin:0}.quick-care{font-size:13px;min-height:40px}.swipe-hint{margin-top:0}.category-rail{padding-block:4px}.dashboard-upcoming .cal-menu{float:none}
@@ -686,38 +685,6 @@ button.menu__item--icon::after,a.menu__item--icon::after{right:12px;top:50%;tran
 button,.act-go,.agenda__row,.photo-deal,.tool-tile,.summary-tile,.aid-tile,.ing-tile,.story-item,.region-chip,.daily-chip,.suggest-chip,.ratio-chip,.stage-stop{transition:transform var(--motion-press) var(--ease-out),box-shadow var(--motion-press) var(--ease-out)}
 button:active,.btn:active,.act-go:active,.agenda__row:active,.tool-tile:active,.summary-tile:active,.aid-tile:active,.ing-tile:active,.story-item:active,.region-chip:active,.daily-chip:active,.suggest-chip:active,.ratio-chip:active,.stage-stop:active{transform:scale(.97);box-shadow:var(--shadow-press)}
 
-/* ---------- 다크 모드 (그림자 대신 한 단계 밝은 면) ---------- */
-@media(prefers-color-scheme:dark){
-  :root{
-    --c-foundation:#1C1917;
-    --c-card:#292420;
-    --c-soft:#352E29;
-    --c-line:#463D36;
-    --c-ink:#F8EDDF;
-    --c-muted:#C7B7A6;
-    --c-main:#FFA48D;
-    --c-save:#FFA48D;
-    --c-sage:#98C4AC;
-    --c-sage-bg:#24332B;
-    --shadow-card:none;
-    --shadow-press:none;
-    --shadow-bar:0 -1px 0 var(--c-line);
-  }
-  .welcome__art{background:#FAF7EF}
-  .tabbar button[aria-current="page"] .icon{fill:var(--c-ink);stroke:var(--c-card)}
-  .aid-call-btn{background:#AB3925!important;color:#FFF!important;border-color:#AB3925!important}
-  .aid-urgent{border-color:#5E3C33}
-  .summary-tile--open .summary-tile__ico,.menu__badge--danger,.tool-tile__badge,.ing-sticker--issue{background:#493027;color:#FFA48D}
-  .summary-tile--closing .summary-tile__ico,.menu__badge--point,.ing-allergen{background:#473D26;color:#FFE27A}
-  .summary-tile--likes .summary-tile__ico{background:#46322A;color:#FFA48D}
-  .photo-status.is-close-today{background:#AB3925;color:#FFF}
-  .photo-status.is-open-today{background:#F8EDDF;color:#1C1917}
-  .story-ring__tag{background:#F8EDDF;color:#1C1917}
-  .daily-chip[aria-pressed="true"] .daily-chip__dot{background:#98C4AC;border-color:#98C4AC;color:#1C1917}
-  .aid-tile[aria-pressed="true"],.stage-stop[aria-pressed="true"],.ratio-chip[aria-pressed="true"],.region-chip[aria-pressed="true"]{background:#F8EDDF;border-color:#F8EDDF;color:#1C1917}
-  .aid-step__num{background:#F8EDDF;color:#1C1917}
-  .act-notify{background:#F8EDDF;color:#1C1917}
-}
 
 /* ---------- 동작 줄이기: 모든 모션·변형 끄기 ---------- */
 @media(prefers-reduced-motion:reduce){
@@ -923,41 +890,6 @@ button:active,.btn:active,.act-go:active,.agenda__row:active,.tool-tile:active,.
 /* 스토리 뷰어 안 비교 블록 간격 */
 .story-body .price-compare{margin-top:8px}
 
-/* 8차 다크 모드 */
-@media(prefers-color-scheme:dark){
-  .sec-badge{background:#493027;color:#FFA48D}
-  .hero-seg{background:var(--c-card);border-color:var(--c-line);color:var(--c-muted);box-shadow:none}
-  .hero-seg[aria-pressed="true"]{background:#F8EDDF;border-color:#F8EDDF;color:#1C1917;box-shadow:none}
-  .hero-seg[aria-pressed="true"] .hero-seg__n{color:#AB3925}
-  .hero-deal__photo .photo-caption{background:rgba(28,25,23,.82);color:#F8EDDF}
-  .live-countdown{background:rgba(28,25,23,.88);color:#F8EDDF}
-  .detail-timer-row .live-countdown{background:#352E29;color:#F8EDDF}
-  .price-compare{background:#231F1C;border-color:var(--c-line)}
-  .price-compare--cheaper{background:#32241F;border-color:#5A3A30}
-  .pc__chip--strong,.pc-mini__chip--strong{background:#4E2E24;color:#FFA48D}
-  .pc__chip--soft,.pc__chip--neutral,.pc-mini__chip--soft,.pc-mini__chip--neutral{background:#3B332D;color:#F8EDDF}
-  .pc__track{background:rgba(248,237,223,.12)}
-  .pc__bar--deal,.pc-mini__fill{background:#FF8A6B}
-  .pc__bar--low{background:#7A6E63}
-  .pc__bar--neutral{background:#A39689}
-  .pc-mini__track{background:#463D36}
-  .rank-num--1{color:#FFA48D}
-  .rank-num--2{color:#F8EDDF}
-  .kok-like,.photo-wrap>.like.kok-like{background:rgba(28,25,23,.76);border-color:rgba(248,237,223,.24);box-shadow:none}
-  .kok-like .kok-heart__shape,.kok-like .kok-heart__dot{stroke:#F8EDDF}
-  .kok-like[aria-pressed="true"],.photo-wrap>.like.kok-like[aria-pressed="true"]{background:rgba(41,36,32,.94);border-color:rgba(255,138,107,.55)}
-  .deal__head .kok-like,.story-foot .kok-like,.rank-item__like .kok-like{background:#352E29;border-color:var(--c-line)}
-  .deal__head .kok-like[aria-pressed="true"],.story-foot .kok-like[aria-pressed="true"],.rank-item__like .kok-like[aria-pressed="true"]{background:#493027;border-color:#7A4436}
-  .kok-like[aria-pressed="true"] .kok-heart__shape{fill:#FF7A59;stroke:#FFA48D}
-  .kok-like[aria-pressed="true"] .kok-heart__dot{fill:#FFE27A;stroke:#FFA48D}
-  .tabbar button[aria-current="page"][data-tab="likes"] .icon--kok path{fill:#FF7A59;stroke:#FFA48D}
-  .tabbar button[aria-current="page"][data-tab="likes"] .icon--kok .icon--kok-dot{fill:#FFE27A;stroke:#FFA48D}
-  .empty-kok-mark{background:#292420;border-color:var(--c-line)}
-  .kok-heart--empty .kok-heart__shape{fill:#493027;stroke:#FFA48D}
-  .kok-heart--empty .kok-heart__dot{fill:#FFE27A;stroke:#FFA48D}
-  .hero-empty__btn{background:#F8EDDF;color:#1C1917}
-  .hero-empty__btn--ghost{background:#292420;color:#F8EDDF;border-color:var(--c-line)}
-}
 
 /* 8차 동작 줄이기: 콕 찜 점 퍼짐·하트 톡·카운트다운 펄스 모두 끄기 */
 @media(prefers-reduced-motion:reduce){
@@ -1031,7 +963,6 @@ button:active,.btn:active,.act-go:active,.agenda__row:active,.tool-tile:active,.
 .empty-age-icon{display:inline-flex;margin-bottom:8px}.empty-age-icon .cat-circle i{display:none}
 .hero-empty .hero-empty__actions{flex-wrap:wrap}
 .home-summary-section .summary-grid{display:none}
-@media(prefers-color-scheme:dark){.overview-tile,.matched-category{background:none;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.overview-tile,.matched-category{transition:none}.overview-tile:active,.matched-category:active{transform:none}}
 /* 짧은 알약 글씨(마감·D-day·배지)는 절대 두 줄로 쪼개지 않음 — 자리가 없으면 통째로 다음 줄 (사장님 지적 2026-12-05 "오늘 마감" 잘림) */
 .tag,.badge,.age-badge,.menu__badge,.sec-badge,.tool-tile__badge,.morning-tip__badge,.story-ring__tag,.stage-card__tag,.pc__chip,.pc-mini__chip,.pc__none-tag,.pulse-pill,.live-countdown,.daily-chip,.kw-chip,.pv-card__tag,.ph-tile__count,.pimg__tag,.kt-count,.mn-dday,.mn-entry__dday,.avatar-pick__badge{white-space:nowrap}
@@ -1041,7 +972,6 @@ button:active,.btn:active,.act-go:active,.agenda__row:active,.tool-tile:active,.
 [data-ico]::before{content:attr(data-ico);content:attr(data-ico) / "";flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--hd-bg,#FFE9DF);box-shadow:inset 0 -2px 0 #2f2a2612;font:20px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 h1[data-ico]::before{width:46px;height:46px;border-radius:15px;font-size:25px}
 [data-tone=peach]{--hd-bg:#FFE9DF}[data-tone=yellow]{--hd-bg:#FFF1C9}[data-tone=mint]{--hd-bg:#DDEFE8}[data-tone=blue]{--hd-bg:#E2ECF6}[data-tone=lav]{--hd-bg:#ECE6F5}[data-tone=pink]{--hd-bg:#FCE1E4}
-@media(prefers-color-scheme:dark){[data-ico]::before{background:#F3EAD4;box-shadow:none}}
 
 /* 검진·접종 줄 정렬: 체크 | 제목·태그·기간·출처 한 줄로 | 캘린더 (제목 첫 줄에 맞춤) */
 .dashboard-care .info{align-items:start;padding:12px 0}

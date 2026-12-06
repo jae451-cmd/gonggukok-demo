@@ -77,11 +77,6 @@
 .pg-done{margin:14px 0 0;padding:12px;border-radius:14px;background:var(--c-tint);color:var(--c-main);font-weight:750;text-align:center;animation:pg-pop .4s ease-out}
 @keyframes pg-pop{from{transform:scale(.9);opacity:0}}
 
-@media(prefers-color-scheme:dark){
-  .r11-segments button[aria-pressed=true],.party-switch button[aria-pressed=true]{color:#2a1a14;box-shadow:none}
-  .ph-tile,.ph-guide,.ph-saved,.pimg--card{box-shadow:none}.ph-tile__count{background:#2c2723f0}
-  .pd-note{background:#3e3520;color:#f4e6c0}.pg-budget li:last-child .pg-bar{color:#2a1a14}.pg-bar{background:linear-gradient(90deg,var(--c-tint),#7a4436)}
-}
 @media(prefers-reduced-motion:reduce){
   .r11-segments button,.party-switch button{transition:none}
   .r11-segments button:active,.party-switch button:active,.care-entry:active,.ph-tile:active,.pv-card__open:active,.ph-guide:active,.ph-saved:active{transform:none}
@@ -90,4 +85,3 @@
 .pl-chips .chip{background:var(--c-card);border:1px solid var(--c-line);border-radius:99px;color:var(--c-ink);padding:9px 15px;text-decoration:none}
 #tab-party .back-link{min-width:44px}.party-foot a{display:inline-flex;align-items:center;min-height:44px}
 .r11-segments button,.party-switch button{background:#FBE0D5;box-shadow:inset 0 0 0 1px #F3CDBE}
-@media(prefers-color-scheme:dark){.r11-segments button,.party-switch button{background:var(--c-tint);box-shadow:none}}
