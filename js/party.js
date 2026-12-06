@@ -24,8 +24,23 @@ const manwon = (p) => p < 100000 ? p.toLocaleString('ko-KR') : `${+(p / 10000).t
 function partyPriceShort(v) { return v.priceFrom == null ? '가격 문의' : `${/^1인/.test(v.unit) ? '1인 ' : ''}${manwon(v.priceFrom)}원부터`; } // 1인 식대와 패키지 총액이 헷갈리지 않게
 function partyPriceFull(v) { return v.priceFrom == null ? '가격 문의' : v.priceTo ? `${manwon(v.priceFrom)}~${manwon(v.priceTo)}원` : `${manwon(v.priceFrom)}원부터`; }
 // 업체 그림이 없으면 종류 그림, 그것도 없으면 종류별 색 + 기호(onerror)
-function partyImg(id, kind, cls, label) {
-  return `<span class="pimg ${cls}" data-kind="${esc(kind)}"><span class="pimg__sym" aria-hidden="true">${PARTY_SYMBOLS[kind] || '✿'}</span><img src="assets/party/${esc(id)}.webp" alt="" loading="lazy" width="640" height="480" data-fb="assets/party/kind-${esc(kind)}.webp" onerror="if(this.dataset.fb&&!this.src.endsWith(this.dataset.fb)){this.src=this.dataset.fb;this.dataset.fb=''}else{this.nextElementSibling?.remove();this.remove()}">${label ? '<i class="pimg__tag">분위기 예시</i>' : ''}</span>`;
+// 사장님 결정(2026-12-06): 업체 대표 사진은 원래 주소로 띄우고 출처 표시(복사·저장 안 함). 못 불러오면 우리 그림 → 종류 그림 → 색+기호
+const partySrcName = (u) => /pstatic\.net/.test(u) ? '네이버 플레이스' : '업체 홈페이지';
+function partyImgErr(img) {
+  const next = (img.dataset.fb || '').split('|').filter(Boolean);
+  const tag = img.nextElementSibling;
+  if (!next.length) { tag?.remove(); img.remove(); return; }
+  img.dataset.fb = next.slice(1).join('|');
+  if (tag && img.dataset.real) { tag.textContent = '분위기 예시'; img.dataset.real = ''; img.alt = ''; }
+  img.src = next[0];
+}
+function partyImg(id, kind, cls, label, real) {
+  const own = `assets/party/${esc(id)}.webp`, kindArt = `assets/party/kind-${esc(kind)}.webp`;
+  const src = real && /^https:\/\//.test(real) ? real : '';
+  const fb = (src ? [own, kindArt] : [kindArt]).filter((u) => u !== own || !id.startsWith('kind-')).join('|');
+  const small = /row|q|chip/.test(cls), name = src ? partySrcName(src) : '';
+  const tag = src ? (small ? `출처 ${name.split(' ')[0].replace('업체', '업체')}` : `사진: ${name}`) : '분위기 예시';
+  return `<span class="pimg ${cls}" data-kind="${esc(kind)}"><span class="pimg__sym" aria-hidden="true">${PARTY_SYMBOLS[kind] || '✿'}</span><img src="${esc(src || own)}" alt="" loading="lazy" width="640" height="480" referrerpolicy="no-referrer" data-real="${src ? 1 : ''}" data-fb="${fb}" onerror="partyImgErr(this)">${label || src ? `<i class="pimg__tag">${tag}</i>` : ''}</span>`;
 }
 function partyHeart(v) {
   const on = (state.partySaved || []).includes(v.id);
@@ -33,10 +48,10 @@ function partyHeart(v) {
 }
 function partyBack(go, label) { return `<button type="button" class="link-btn back-link" ${go}>← ${esc(label)}</button>`; }
 function partyRow(v) {
-  return `<li class="pr-row"><button type="button" class="pr-open" data-party-vendor="${esc(v.id)}">${partyImg(v.id, v.kind, 'pimg--row', true)}<span class="pr-body"><small>${esc(PARTY_DATA.kinds[v.kind])} · ${esc(v.region)}</small><b>${esc(v.name)}</b><span class="pr-price">${esc(partyPriceShort(v))}</span>${v.themes.length ? `<span class="pr-tags">${v.themes.slice(0, 2).map((t) => `<i>${esc(t)}</i>`).join('')}</span>` : ''}</span></button>${partyHeart(v)}</li>`;
+  return `<li class="pr-row"><button type="button" class="pr-open" data-party-vendor="${esc(v.id)}">${partyImg(v.id, v.kind, 'pimg--row', true, v.image)}<span class="pr-body"><small>${esc(PARTY_DATA.kinds[v.kind])} · ${esc(v.region)}</small><b>${esc(v.name)}</b><span class="pr-price">${esc(partyPriceShort(v))}</span>${v.themes.length ? `<span class="pr-tags">${v.themes.slice(0, 2).map((t) => `<i>${esc(t)}</i>`).join('')}</span>` : ''}</span></button>${partyHeart(v)}</li>`;
 }
 const partyRows = (list) => `<ul class="pr-list">${list.map(partyRow).join('')}</ul>`;
-const partyFoot = () => `<p class="party-foot">${esc(checkedDate(JK.parseDate(PARTY_DATA.checkedAt)))} 확인 · 공개 정보로 지금콕이 정리 · 제휴·광고 아님</p>`;
+const partyFoot = () => `<p class="party-foot">${esc(checkedDate(JK.parseDate(PARTY_DATA.checkedAt)))} 확인 · 공개 정보로 지금콕이 정리 · 제휴·광고 아님<br>사진은 각 업체의 대표 사진(없으면 분위기 예시) · 빼길 원하시면 제보로</p>`;
 
 function renderParty() {
   if (!partyEvent) partyEvent = JK.ageMonths(birthDate(), now()) < 6 ? 'baek' : 'dol';
@@ -58,7 +73,7 @@ function partyHub() {
   return `${partyBack('data-tab="tools"', '육아 도우미')}
   <header class="ph-head"><p>우리 가족의 첫 기념일</p><h1 data-ico="🎂" data-tone="pink">${partyEvent === 'baek' ? '백일 준비' : '돌잔치 준비'}</h1></header>
   <div class="party-switch" role="group" aria-label="잔치 종류">${ev('baek', '백일')}${ev('dol', '돌잔치')}</div>
-  <div class="ph-quick${saved.length ? '' : ' is-one'}"><button type="button" class="ph-q" data-party-go="guide">${partyImg('guide', 'helper', 'pimg--q', false)}<span><b>준비 가이드</b><small>예산·일정·계약 확인</small></span></button>${saved.length ? `<button type="button" class="ph-q" data-party-go="saved">${partyImg(saved[0].id, saved[0].kind, 'pimg--q', false)}<span><b>저장한 업체</b><small>${saved.length}곳</small></span></button>` : ''}</div>
+  <div class="ph-quick${saved.length ? '' : ' is-one'}"><button type="button" class="ph-q" data-party-go="guide">${partyImg('guide', 'helper', 'pimg--q', false)}<span><b>준비 가이드</b><small>예산·일정·계약 확인</small></span></button>${saved.length ? `<button type="button" class="ph-q" data-party-go="saved">${partyImg(saved[0].id, saved[0].kind, 'pimg--q', false, saved[0].image)}<span><b>저장한 업체</b><small>${saved.length}곳</small></span></button>` : ''}</div>
   ${partySidoRow()}
   <div class="pk-chips" role="group" aria-label="종류 고르기">${kindChip('', '전체', partyInEvent('').length)}${kinds.map(([k, n]) => kindChip(k, D.kinds[k], n)).join('')}</div>
   ${themes.length + tiers.length > 1 ? `<div class="pl-chips" aria-label="테마·가격대 고르기">${filtered ? '<button type="button" class="chip pl-clear" data-party-reset>✕ 전체</button>' : ''}${themes.map((t) => chip('data-party-theme', t, partyThemes.includes(t))).join('')}<span class="pl-sep" aria-hidden="true"></span>${tiers.map((t) => chip('data-party-price', t, partyPrice === t)).join('')}</div>` : ''}
@@ -77,14 +92,14 @@ function partyDetail() {
   const D = PARTY_DATA, v = D.vendors.find((x) => x.id === partyVendor);
   if (!v) { partyView = 'hub'; return partyHub(); }
   return `${partyBack('data-party-go="back"', partyFrom === 'saved' ? '저장한 업체' : partyEvent === 'baek' ? '백일 준비' : '돌잔치 준비')}
-  <div class="pd-hero">${partyImg(v.id, v.kind, 'pimg--hero', true)}${partyHeart(v)}</div>
+  <div class="pd-hero">${partyImg(v.id, v.kind, 'pimg--hero', true, v.image)}${partyHeart(v)}</div>
   <p class="pd-meta">${esc(D.kinds[v.kind])} · ${esc(v.region)}</p><h1 class="pd-name">${esc(v.name)}</h1>
   <p class="pd-price">${esc(partyPriceFull(v))}${v.unit ? `<small>${esc(v.unit)}</small>` : ''}</p>
   ${v.themes.length ? `<div class="pd-tags">${v.themes.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
   ${v.includes ? `<h2 class="pd-sub">이런 게 들어 있어요</h2><ul class="pd-includes">${v.includes.split(/\s+·\s+/).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
   ${v.note ? `<div class="pd-note"><b>꼭 확인</b><p>${esc(v.note)}</p></div>` : ''}
   <a class="btn pd-official" href="${esc(v.url)}" target="_blank" rel="noopener">공식 페이지에서 사진·가격 보기 ↗</a>
-  <p class="pd-source">${esc(checkedDate(JK.parseDate(v.checkedAt)))} 확인 · 가격은 업체에서 다시 확인하세요<br>출처: ${esc(v.sourceName)} · 그림은 분위기 예시예요</p>`;
+  <p class="pd-source">${esc(checkedDate(JK.parseDate(v.checkedAt)))} 확인 · 가격은 업체에서 다시 확인하세요<br>출처: ${esc(v.sourceName)} · ${v.image ? `사진은 ${partySrcName(v.image)}의 대표 사진이에요(빼길 원하시면 제보로 알려 주세요)` : '그림은 분위기 예시예요'}</p>`;
 }
 function partySavedView() {
   const D = PARTY_DATA, list = (state.partySaved || []).map((id) => D.vendors.find((v) => v.id === id)).filter(Boolean);
