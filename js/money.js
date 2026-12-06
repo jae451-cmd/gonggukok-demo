@@ -88,8 +88,8 @@ function renderMoney() {
 function renderMoneyHome() {
   const box = $('moneyHomeLink'); if (!box) return;
   const g = moneyUrgent()[0], born = JK.ageMonths(birthDate(), now()) >= 0;
-  box.innerHTML = g ? `<button type="button" class="care-entry mn-entry" data-tab="money"><span class="mn-ico mn-ico--${esc(g.rows[0].it.icon)}">${MONEY_ICONS[g.rows[0].it.icon]}</span><span><b>${esc(moneyNames(g))} 신청 <em class="mn-entry__dday">${g.left === 0 ? '오늘 마감' : 'D-' + g.left}</em></b><small>${moneyDay(g.end)}${moneyWhy(g)}</small></span><span aria-hidden="true">→</span></button>`
-    : !born ? `<button type="button" class="care-entry mn-entry" data-tab="money"><span class="mn-ico mn-ico--parent">${MONEY_ICONS.parent}</span><span><b>태어나면 받을 돈 미리 보기</b><small>부모급여·아동수당은 출생일 포함 60일 안에</small></span><span aria-hidden="true">→</span></button>` : '';
+  box.innerHTML = g ? `<button type="button" class="care-entry mn-entry" data-tab="money"><span class="mn-ico mn-ico--${esc(g.rows[0].it.icon)}">${MONEY_ICONS[g.rows[0].it.icon]}</span><span><b>${esc(moneyNames(g))} 신청 <em class="mn-entry__dday">${g.left === 0 ? '오늘 마감' : 'D-' + g.left}</em></b><small>${moneyDay(g.end)}${moneyWhy(g)}</small></span><span class="ce-go" aria-hidden="true"></span></button>`
+    : !born ? `<button type="button" class="care-entry mn-entry" data-tab="money"><span class="mn-ico mn-ico--parent">${MONEY_ICONS.parent}</span><span><b>태어나면 받을 돈 미리 보기</b><small>부모급여·아동수당은 출생일 포함 60일 안에</small></span><span class="ce-go" aria-hidden="true"></span></button>` : '';
 }
 
 document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="tab-money" class="tab" hidden><button type="button" class="link-btn back-link" data-tab="tools">← 육아 도우미</button><div id="moneyContent"></div></section>');

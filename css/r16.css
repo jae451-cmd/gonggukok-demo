@@ -1,0 +1,35 @@
+/* 16차: 홈 다듬기 (Taste Skill 원칙 중 앱에 맞는 것만: 한 가지 카드 모양, 이모지·글자 아이콘 없음, 누르면 반응)
+   사장님 취향(깊이감·누름 반응)은 그대로 둔다. 항상 밝은 화면. */
+
+/* 인사 줄: 떠 있는 얇은 카드 대신 화면 바탕 위 한 줄 */
+#morningCard.morning-card--compact{background:none;border:0;box-shadow:none;padding:4px 2px 0}
+#morningCard .morning-card__hello{font-size:15px;color:var(--c-ink)}
+#morningCard .home-date{font-size:13px;color:var(--c-muted)}
+#morningCard .band-control summary{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin:0;border:1px solid var(--c-line);border-radius:999px;background:var(--c-card);font-size:13px;font-weight:700;color:var(--c-ink)}
+
+/* 두 칸 전환: 큰 버튼 두 개 → 한 트랙 안에서 고른 쪽만 떠오름 */
+.r11-segments,.party-switch{gap:4px;padding:4px;margin:12px 0 20px;border-radius:16px;background:#EADFCC}
+.r11-segments button,.party-switch button,
+.r11-segments button[aria-pressed=true],.party-switch button[aria-pressed=true]{min-height:46px;border-radius:12px;background:transparent;box-shadow:none;color:var(--c-muted);font-size:15px}
+.r11-segments button[aria-pressed=true],.party-switch button[aria-pressed=true]{background:var(--c-card);color:var(--c-ink);box-shadow:0 1px 2px #2f2a2614,0 4px 10px #2f2a260f}
+
+/* 오늘 체크: 한 줄 글자 → 세 칸 타일 */
+#homeCare .daily-check{margin:16px 0 20px;padding:0;border:0}
+#homeCare .daily-check__rail{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-height:32px;overflow:visible}
+#homeCare .daily-check__label{margin:0;font-size:14px;color:var(--c-ink)}
+#homeCare .daily-check__list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:0 0 100%;margin-top:8px}
+#homeCare .daily-check--inline .daily-chip{flex-direction:column;justify-content:center;gap:6px;min-height:76px;padding:10px 4px;border:1px solid var(--c-line);border-radius:16px;background:var(--c-card);box-shadow:0 1px 2px #2f2a260d;font-size:13px;font-weight:700;white-space:normal;text-align:center}
+#homeCare .daily-chip__dot{width:24px;height:24px;font-size:13px}
+#homeCare .daily-check--inline .daily-chip[aria-pressed=true]{background:var(--c-sage-bg,#E6EFEA);border-color:var(--c-sage,#3F6B5C);color:var(--c-sage,#3F6B5C)}
+
+/* 이번 달 가이드: 이모지 → 그림 아이콘 */
+.mg-main__ico svg{width:40px;height:40px}
+.mg-ico svg{width:28px;height:28px}
+
+/* 아래 입구 카드: 셋 다 같은 모양(같은 크기 그림 칸 + 같은 화살표) */
+.care-entry{min-height:84px;margin:12px 0;padding:14px 16px;gap:14px}
+.care-entry>svg,.care-entry .pimg--entry{width:56px;height:56px;flex:none;border-radius:16px;background:var(--c-tint);padding:6px}
+.care-entry .pimg--entry{padding:0;object-fit:cover;overflow:hidden}
+.care-entry b{font-size:16px}
+.care-entry small{margin-top:4px;font-size:13px}
+.ce-go{flex:none;width:9px;height:9px;margin-right:4px;border-top:2px solid var(--c-muted);border-right:2px solid var(--c-muted);transform:rotate(45deg)}

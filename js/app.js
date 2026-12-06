@@ -664,17 +664,19 @@ function renderDailyCheck() {
   }).join('');
 }
 /* 이번 달 가이드: 지금 받을 것 하나를 크게(D-day·기간 막대) + 이번 달 목록(체크 상태) + 바로가기. 문구는 챙길 것 데이터(출처 있음) 그대로 */
-const KIND_ICO = { 검진: '🩺', 접종: '💉', 생활: '🍼' };
+// 이모지 대신 앱 아이콘 세트와 같은 그림(Taste Skill: 이모지 아이콘은 AI 티)
+const SYRINGE_ICO = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#DCE6EF"/><path d="M15 33l4-4m-2-6l8 8 10-10-8-8Z" fill="#FFFDFA" stroke="#2F2A26" stroke-width="2.2" stroke-linejoin="round"/><path d="M27 13l8 8m-4-12l8 8" stroke="#2F2A26" stroke-width="2.2" stroke-linecap="round"/><path d="M21 25l4 4" stroke="#FF7A59" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+const kindIco = (k) => ({ 검진: TOOL_ICONS.care, 접종: SYRINGE_ICO, 생활: TOOL_ICONS.feeding })[k] || TOOL_ICONS.care;
 function monthGuide(rows, windows, tip, tipIdx) {
   const n = now(), done = state.done || {}, months = JK.ageMonths(birthDate(), n);
   const w = tipIdx >= 0 ? windows[tipIdx] : null;
   const left = w ? JK.daysBetween(w.end, n) : null;
   const pct = w ? Math.max(4, Math.min(100, JK.daysBetween(n, w.start) / Math.max(1, JK.daysBetween(w.end, w.start)) * 100)) : 0;
   const doneN = rows.filter((i) => done[i.kind + '|' + i.text]).length;
-  const list = rows.filter((i) => i !== tip).slice(0, 3).map((i) => { const ok = !!done[i.kind + '|' + i.text]; return `<li class="${ok ? 'is-done' : ''}"><span class="mg-ico" aria-hidden="true">${KIND_ICO[i.kind] || '✔️'}</span><span class="mg-txt">${esc(i.text)}</span><span class="mg-st">${ok ? '완료' : esc(i.kind)}</span></li>`; }).join('');
+  const list = rows.filter((i) => i !== tip).slice(0, 3).map((i) => { const ok = !!done[i.kind + '|' + i.text]; return `<li class="${ok ? 'is-done' : ''}"><span class="mg-ico" aria-hidden="true">${kindIco(i.kind)}</span><span class="mg-txt">${esc(i.text)}</span><span class="mg-st">${ok ? '완료' : esc(i.kind)}</span></li>`; }).join('');
   return `<div class="mg-head"><span class="mg-month">${months < 0 ? '출산 준비' : months + '개월'}</span><b>이번 달 콕 가이드</b><span class="mg-count">${doneN}/${rows.length} 완료</span></div>
     <div class="mg-main">
-      <span class="mg-main__ico" aria-hidden="true">${KIND_ICO[tip.kind] || '✔️'}</span>
+      <span class="mg-main__ico" aria-hidden="true">${kindIco(tip.kind)}</span>
       <div class="mg-main__body"><div class="mg-main__top"><small>${w && w.phase === 'now' ? '지금 챙길 때예요' : '이번 달 챙길 것'}</small>${w && w.phase === 'now' ? `<span class="mg-dday">${left === 0 ? '오늘' : 'D-' + left}</span>` : ''}</div><strong>${esc(tip.text)}</strong>
         ${w && w.phase === 'now' ? `<div class="mg-bar" aria-hidden="true"><i style="width:${pct}%"></i></div><span class="mg-when">${JK.md(w.end)}까지</span>` : ''}</div>
     </div>

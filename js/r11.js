@@ -32,8 +32,8 @@ function renderHomeR11(months) {
   $('homeCare').hidden = !care || homeView === 'deals';
   if (care && homeView !== 'deals') $('homeDashboard').hidden = true;
   const { rows, completed } = careDataFor(myBand());
-  $('careHomeLink').innerHTML = `${!urgentSupplies().length ? '<button type="button" class="care-entry" data-supply-view><span class="party-entry-art" aria-hidden="true">◇</span><span><b>소모품 떨어질 날 챙기기</b><small>기저귀·분유 사용량을 등록해 보세요</small></span></button>' : ''}<button type="button" class="care-entry" data-tab="care">${TOOL_ICONS.care}<span><b>검진·접종 시기 챙기기</b><small>${completed}/${rows.length} 완료 · 공식 출처로 확인해요</small></span><span aria-hidden="true">→</span></button>`;
-  $('partyHomeLink').innerHTML = months >= 0 && months <= 12 ? `<button type="button" class="care-entry" data-tab="party">${partyImg("kind-table", "table", "pimg--entry", false)}<span><b>${months >= 2 && months <= 4 ? '백일상 준비' : months >= 8 ? '돌잔치 준비 시작' : '백일·돌잔치 준비'}</b><small>우리 가족에게 맞는 잔치를 찾아요</small></span><span aria-hidden="true">→</span></button>` : '';
+  $('careHomeLink').innerHTML = `${!urgentSupplies().length ? `<button type="button" class="care-entry" data-supply-view>${TOOL_ICONS.supplies}<span><b>소모품 떨어질 날 챙기기</b><small>기저귀·분유 사용량을 등록해 보세요</small></span><span class="ce-go" aria-hidden="true"></span></button>` : ''}${$('morningTip').hidden ? `<button type="button" class="care-entry" data-tab="care">${TOOL_ICONS.care}<span><b>검진·접종 시기 챙기기</b><small>${completed}/${rows.length} 완료 · 공식 출처로 확인해요</small></span><span class="ce-go" aria-hidden="true"></span></button>` : ''}`;
+  $('partyHomeLink').innerHTML = months >= 0 && months <= 12 ? `<button type="button" class="care-entry" data-tab="party">${partyImg("kind-table", "table", "pimg--entry", false)}<span><b>${months >= 2 && months <= 4 ? '백일상 준비' : months >= 8 ? '돌잔치 준비 시작' : '백일·돌잔치 준비'}</b><small>우리 가족에게 맞는 잔치를 찾아요</small></span><span class="ce-go" aria-hidden="true"></span></button>` : '';
   renderMoneyHome();
   renderDawn();
   $('homeOverview').hidden = true; syncLowestButtons();
