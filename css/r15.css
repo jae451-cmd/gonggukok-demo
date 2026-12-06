@@ -104,3 +104,23 @@
 /* Claude: 360px에서 필터 글자가 잘려서 가로로 미는 줄로 */
 .filters15{display:flex!important;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.filters15::-webkit-scrollbar{display:none}
 .filters15>*{flex:0 0 auto!important;min-width:auto!important}.filters15 select,.filters15 button{width:auto!important;font-size:13px!important;padding:7px 12px!important;white-space:nowrap}
+/* 라방 상세 버튼(2026-12-06): 큰 주 버튼 + 같은 크기 세 칸 */
+.liveacts15 {margin-top:20px}
+.livego15 {display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--c-main);color:#fff;font-size:16px;font-weight:800;box-shadow:0 2px 0 #8f2b19,0 8px 18px #b83c2633}
+.livego15 svg {width:20px;height:20px;fill:currentColor}.livego15>span {opacity:.8;font-weight:600}
+.livesub15 {display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:10px}
+.livesub15 button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:66px;padding:8px 4px;border:1px solid var(--c-line);border-radius:14px;background:var(--c-card);color:var(--c-ink);font-size:13px;font-weight:700}
+.livesub15 svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.livesub15 button[aria-pressed=true] {border-color:#f0c4b6;background:var(--c-tint);color:var(--c-main)}
+.livesub15 [data-live-like][aria-pressed=true] svg {fill:currentColor}
+.livego15:active,.livesub15 button:active {transform:scale(.97)}
+.heroactions15>button:not(.heart15) {display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:1px solid var(--c-line)!important;border-radius:14px!important;background:var(--c-card)!important;color:var(--c-ink)!important;font-size:14px;font-weight:700}
+.heroactions15>button[aria-pressed=true] {border-color:#f0c4b6!important;background:var(--c-tint)!important;color:var(--c-main)!important}
+.heroactions15>button.herogo15:not(.heart15) {border:0!important;background:var(--c-main)!important;color:#fff!important}
+.heroactions15 svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.herogo15 svg {fill:currentColor;stroke:none}
+/* ON AIR 배지 */
+.onair15 {position:absolute;left:12px;top:12px;width:auto;height:30px;filter:drop-shadow(0 2px 6px #0004);animation:onair15 2.4s ease-in-out infinite}
+@keyframes onair15 {50% {transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce) {.onair15 {animation:none}}
+.onairdot15 {width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.onairrow15 {display:block;width:auto;height:15px;margin-top:4px}
