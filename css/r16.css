@@ -171,3 +171,35 @@ h1>.hd-ico svg.jk-ico{width:28px;height:28px}
 .pg-baek p::before{content:none!important}
 .pg-baek p{padding-left:0;display:flex;align-items:flex-start;gap:7px}
 .pg-baek p svg.jk-ico{width:15px;height:15px;margin-top:4px;color:var(--c-main)}
+
+/* ===== 18차: 공구 탭 다듬기 (Taste Skill: 9~10px 글씨 없애기, 한 가지 전환 모양, 상태 색은 '오늘 마감'만) ===== */
+#tab-deals .dealbar15{margin-top:8px;padding-bottom:8px}
+#tab-deals .view15{gap:2px;padding:3px;border-radius:12px;background:#EADFCC}
+#tab-deals .view15 button{min-height:44px;min-width:52px;border-radius:9px;color:var(--c-muted);font-size:13px;font-weight:700}
+#tab-deals .view15 button[aria-pressed=true]{background:var(--c-card);color:var(--c-ink);box-shadow:0 1px 2px #2f2a2614}
+#tab-deals .dates15 small{font-size:12px}
+#tab-deals .dates15 button:first-child[aria-pressed=true]{background:none;color:var(--c-ink);font-weight:800}
+#tab-deals .dates15 button:first-child[aria-pressed=true]::after{content:"";width:18px;height:3px;border-radius:2px;background:var(--c-main)}
+#tab-deals .filters15{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+#tab-deals .filters15::-webkit-scrollbar{display:none}
+#tab-deals .filters15 label{flex:0 0 auto}
+#tab-deals .filters15 select,#tab-deals .filters15 button{flex:0 0 auto;width:auto;min-height:44px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--c-ink)}
+#tab-deals .filters15 select{padding-right:30px}
+#tab-deals .dealrow15{min-height:96px;padding:10px 0;gap:6px;background:none}
+#tab-deals .dealrows15{padding:0 2px}
+#tab-deals .dealopen15{gap:12px}
+#tab-deals .dealopen15>.product-photo{width:72px;height:72px;flex-basis:72px;border-radius:14px}
+#tab-deals .dealcopy15{gap:3px}
+#tab-deals .meta15{gap:6px;font-size:12px}
+#tab-deals .meta15 .tag{font-size:11.5px;padding:2px 7px;border-radius:6px}
+#tab-deals .ad15{font-size:11.5px;font-weight:700;color:var(--c-muted)}
+#tab-deals .dealcopy15>strong{font-size:15px;font-weight:700}
+#tab-deals .dealbottom15{flex-direction:column;align-items:flex-start;gap:1px;white-space:normal}
+#tab-deals .dealbottom15 .price15{font-size:12px;color:var(--c-muted)}
+#tab-deals .dealbottom15 .price15 b{font-size:16px;color:var(--c-ink)}
+#tab-deals .dealbottom15 .price15 em{font-size:13px}
+#tab-deals .dealbottom15 small{font-size:12px;max-width:100%;white-space:nowrap}
+#tab-deals .dealright15{flex-basis:56px;gap:2px;font-size:12px}
+#tab-deals .status15{color:var(--c-muted);font-weight:700;white-space:nowrap}
+#tab-deals .status15--hot{padding:2px 7px;border-radius:999px;background:#FDE6DE;color:var(--c-main)}
+#tab-deals .heart15 svg{width:24px;height:24px}
