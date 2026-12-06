@@ -228,3 +228,13 @@ h1>.hd-ico svg.jk-ico{width:28px;height:28px}
 .kt-mode{font-size:12px!important}
 .kt-row-copy .kt-excerpt{font-size:14px}
 .kt-hot-card small{font-size:12px!important}
+
+/* ===== 21차: 마이 탭 다듬기 (Taste Skill: 카드 모양 하나로 — 위 세 칸도 아래 도우미 타일과 같은 흰 카드, 숫자는 크게, 설정 줄에 아이콘 + 같은 화살표) ===== */
+.mytiles15 button{gap:6px;padding:14px 6px;background:var(--c-card);border:1px solid var(--c-line);border-radius:18px;color:var(--c-ink);box-shadow:0 1px 2px #2f2a260d}
+.mytiles15 span{background:var(--c-tint)}
+.mytiles15 b{font-size:13px;font-weight:700}
+.mytiles15 em{font-style:normal;font:800 20px/1 var(--font-body);color:var(--c-main)}
+.tool-tile__badge{font-size:12px}
+.mysettings15>button{justify-content:flex-start;gap:12px;font-size:15px;color:var(--c-ink)}
+.mysettings15>button>svg{flex:none;width:22px;height:22px;color:var(--c-muted)}
+.mysettings15>button>.ce-go{margin-left:auto}
