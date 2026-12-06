@@ -203,3 +203,20 @@ h1>.hd-ico svg.jk-ico{width:28px;height:28px}
 #tab-deals .status15{color:var(--c-muted);font-weight:700;white-space:nowrap}
 #tab-deals .status15--hot{padding:2px 7px;border-radius:999px;background:#FDE6DE;color:var(--c-main)}
 #tab-deals .heart15 svg{width:24px;height:24px}
+
+/* ===== 19차: 라방 탭 다듬기 (Taste Skill: 10px 글씨 없애기, 시간 칸 따로 두지 않고 사진 옆 첫 줄로 → 제목 자리 넓게, 끝난 방송은 흐리게) ===== */
+#tab-live .liverow15{padding:14px 0;gap:4px}
+#tab-live .liveopen15,#tab-live .liveopen15{grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px;row-gap:2px}
+#tab-live .liveopen15>.art15{grid-column:1;grid-row:1/span 2;width:84px;height:84px;border-radius:14px}
+#tab-live .liveopen15 time{grid-column:2;grid-row:1;display:flex;align-items:center;gap:6px;padding:0;font-size:14px;font-weight:800;color:var(--c-ink)}
+#tab-live .livecopy15{grid-column:2;grid-row:2;gap:3px}
+#tab-live .livecopy15>strong{font-size:15px;font-weight:700}
+#tab-live .livecopy15>small{font-size:12px;color:var(--c-muted)}
+#tab-live .livecopy15 .price15{font-size:12px;color:var(--c-muted)}
+#tab-live .livecopy15 .price15 b{font-size:16px;color:var(--c-ink)}
+#tab-live .livecopy15 .price15 em{font-size:13px}
+#tab-live .liverow15>.heart15{align-self:center}
+#tab-live .ended15 .liveopen15{opacity:.55}
+#tab-live .ended15 .livecopy15>small:last-child{align-self:flex-start;padding:1px 8px;border-radius:999px;background:#EADFCC;color:var(--c-ink);font-weight:700}
+.artnote15{font-size:11px}
+.livedetail15 .price15{font-size:14px}.livedetail15 .price15 em{font-size:18px}
