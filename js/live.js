@@ -87,7 +87,7 @@ function renderMy15() {
 }
 function renderLiveLikes15() {
   const list = (data.lives || []).filter(l => liveLiked15(l.id));
-  $('tab-liveLikes').innerHTML = `<button type="button" data-tab="my" class="back-link">← 마이</button><h1>찜한 라방 <small>${list.length}</small></h1>${list.length ? liveList15(list) : empty15('live','아직 찜한 라방이 없어요')}<button type="button" class="btn" data-tab="live">라방 둘러보기</button>`;
+  $('tab-liveLikes').innerHTML = `<button type="button" data-tab="my" class="link-btn back-link">← 마이</button><h1>찜한 라방 <small>${list.length}</small></h1>${list.length ? liveList15(list) : empty15('live','아직 찜한 라방이 없어요')}<button type="button" class="btn" data-tab="live">라방 둘러보기</button>`;
 }
 function openLive15(id) {
   const l = (data.lives || []).find(l => l.id === id); if (!l) return;
@@ -147,7 +147,7 @@ document.addEventListener('change', (e) => {
   buttons[2].dataset.tab = 'my'; buttons[2].childNodes.forEach(n => { if(n.nodeType === Node.TEXT_NODE) n.textContent = '마이'; });
   nav.replaceChildren(buttons[0], make('deals','공구','shopping'), make('live','라방','live'), buttons[1], buttons[2]);
   nav.setAttribute('aria-label','주 메뉴');
-  document.querySelector('#tab-agenda h1')?.insertAdjacentHTML('afterend','<button type="button" class="back-link" data-tab="deals">← 공구 리스트</button>');
+  document.querySelector('#tab-agenda h1')?.insertAdjacentHTML('beforebegin','<button type="button" class="link-btn back-link" data-tab="deals">← 공구 리스트</button>');
   let returnFocus;
   const sheet = document.getElementById('sheet');
   let wasHidden = sheet.hidden;

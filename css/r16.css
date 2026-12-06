@@ -266,3 +266,10 @@ h1>.hd-ico svg.jk-ico{width:28px;height:28px}
 .pd-hero .pimg{border-radius:18px;overflow:hidden}
 .pd-hero .pimg:has(img[data-real="1"]) .pimg__tag{display:none}
 .pd-hero .pimg__tag{font-size:12px}
+
+/* ===== 25차: 공구 달력 (Taste Skill: 9~11px 글씨 없애기, 위 버튼 줄을 알약으로 통일, 뒤로 가기는 다른 화면과 같은 링크 모양) ===== */
+#tab-agenda .cal-bar{font-size:12px;line-height:1.5;border-radius:4px}
+#tab-agenda .photo-status,#tab-agenda .photo-caption,#tab-agenda .age-badge,#tab-agenda .tag,#tab-agenda .card-seller{font-size:12px}
+#tab-agenda .agenda-tools{justify-content:flex-start;gap:6px}
+#tab-agenda .agenda-tools button{padding:0 14px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-card);color:var(--c-ink);font-size:13px;font-weight:700}
+#tab-agenda .agenda-tools button[aria-pressed=true]{border-color:var(--c-ink);background:var(--c-ink);color:var(--c-card)}
