@@ -72,7 +72,7 @@ function renderGuide() {
     <details class="gd-words"><summary>${icon('book')} 어려운 말 풀이</summary><dl>${G.words.map((w) => `<dt>${esc(w.w)}</dt><dd>${esc(w.d)}</dd>`).join('')}</dl></details>` : ''}
     <div class="gd-calls"><a class="mn-129" href="tel:129"><span aria-hidden="true">${icon('phone')}</span><span><b>지원금은 129</b><small>보건복지상담센터</small></span></a>
       <a class="mn-129" href="tel:1350"><span aria-hidden="true">${icon('phone')}</span><span><b>휴가·휴직 급여는 1350</b><small>고용노동부 고객상담센터</small></span></a></div>
-    <p class="disclaimer">공식 안내를 지금콕이 쉬운 말로 줄였어요. 서류는 기관·상황마다 더 달라질 수 있으니 신청 전에 꼭 확인하세요.</p>
+    <p class="disclaimer">공식 안내를 공구콕이 쉬운 말로 줄였어요. 서류는 기관·상황마다 더 달라질 수 있으니 신청 전에 꼭 확인하세요.</p>
     <p class="party-foot">${esc(checkedDate(JK.parseDate(G.checkedAt)))} 확인</p>`;
   open.forEach((id) => { const d = document.querySelector(`.gd-card[data-guide-card="${CSS.escape(id)}"]`); if (d) d.open = true; });
 }

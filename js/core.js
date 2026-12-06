@@ -1,4 +1,4 @@
-/* 지금콕 핵심 계산 (화면과 무관한 순수 함수). 브라우저에서는 window.JK, node 테스트에서는 module.exports. */
+/* 공구콕 핵심 계산 (화면과 무관한 순수 함수). 브라우저에서는 window.JK, node 테스트에서는 module.exports. */
 (function (root) {
   const BANDS = [
     { id: 'pre', label: '임신·출산준비', min: -Infinity, max: -1 },
@@ -134,8 +134,8 @@
   function dealEvent(d, st) {
     return {
       uid: `${d.id}-${st.calWord}`,
-      title: `[지금콕] ${st.calWord}: ${d.product}`,
-      details: `공구 기간 ${d.openDate} ~ ${d.closeDate}\n공구가 ${Number(d.price).toLocaleString('ko-KR')}원\n${d.link || ''}\n\n날짜가 바뀔 수 있어요. 지금콕에서 다시 확인하세요.`,
+      title: `[공구콕] ${st.calWord}: ${d.product}`,
+      details: `공구 기간 ${d.openDate} ~ ${d.closeDate}\n공구가 ${Number(d.price).toLocaleString('ko-KR')}원\n${d.link || ''}\n\n날짜가 바뀔 수 있어요. 공구콕에서 다시 확인하세요.`,
       start: st.calDate, endExclusive: addDays(st.calDate, 1)
     };
   }

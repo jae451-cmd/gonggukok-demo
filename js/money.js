@@ -30,7 +30,7 @@ const moneyNames = (g) => g.rows.map((r) => r.it.name).join(' · ');
 const moneyDay = (d) => `${d.getMonth() + 1}월 ${d.getDate()}일`;
 function moneyWhy(g) { return g.rows.some((r) => r.it.rule === 'apply60') ? '까지 신청하면 태어난 달부터 받아요' : '까지 신청해야 해요'; }
 function moneyEvent(g, key) {
-  return { uid: 'money-' + key + '-' + JK.ymd(g.end), title: `[지금콕] ${moneyNames(g)} 신청 마감`, start: g.end, endExclusive: JK.addDays(g.end, 1),
+  return { uid: 'money-' + key + '-' + JK.ymd(g.end), title: `[공구콕] ${moneyNames(g)} 신청 마감`, start: g.end, endExclusive: JK.addDays(g.end, 1),
     details: `${moneyDay(g.end)}${moneyWhy(g)}.\n${[...new Set(g.rows.flatMap((r) => r.it.where))].map((k) => window.MONEY_DATA.apply[k]?.name || k).join('·')}에서 신청해요.\n금액·기한은 바뀔 수 있어요. 신청 전에 꼭 확인하세요.` };
 }
 function moneyWhere(key) {
@@ -81,7 +81,7 @@ function renderMoney() {
     ${moneyHero(born)}${!born || young ? moneyOnestop() : ''}
     <section class="mn-sec"><h2 data-icon="tt-gift" data-tone="peach">${iconBadge('tt-gift', 'peach')}${born ? '우리 아기가 받을 수 있는 돈' : '출산 전후에 받을 수 있는 돈'}</h2><p class="note">"신청했어요"는 이 폰에만 저장돼요.</p>${rows.map(moneyCard).join('')}</section>
     <a class="mn-129" href="tel:129"><span aria-hidden="true">${icon('phone')}</span><span><b>헷갈리면 129</b><small>보건복지상담센터에 물어보세요</small></span></a>
-    <p class="disclaimer">금액·기한은 바뀔 수 있어요. 신청 전에 복지로·주민센터에서 꼭 확인하세요. 공식 안내를 지금콕이 짧게 정리했어요.</p>
+    <p class="disclaimer">금액·기한은 바뀔 수 있어요. 신청 전에 복지로·주민센터에서 꼭 확인하세요. 공식 안내를 공구콕이 짧게 정리했어요.</p>
     <p class="party-foot">${esc(checkedDate(JK.parseDate(M.checkedAt)))} 확인</p>`;
 }
 // 홈 '○○의 오늘' 칸: 급한 마감이 있을 때(또는 출산 전) 맨 위에 한 줄

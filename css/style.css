@@ -1,4 +1,4 @@
-/* 지금콕 디자인 시안: 원본 JS와 문구 유지 */
+/* 공구콕 디자인 시안: 원본 JS와 문구 유지 */
 :root{--c-main:#B83C26;--c-brand:#FF7A59;--c-point:#FFE27A;--c-bg:#FFF4EC;--c-ink:#2F2A26;--c-muted:#706159;--c-line:#E9DCD3;--c-card:#FFF;--c-save:#B83C26;--c-soft:#F6F1ED;--c-tint:#FFF0EB;--c-control:#978477;--font-body:"Pretendard Variable",Pretendard,system-ui,sans-serif;--font-head:"Jua",var(--font-body);--radius:20px}
 *,*::before,*::after{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
 body{margin:0;background:var(--c-bg);color:var(--c-ink);font:16px/1.6 var(--font-body);word-break:keep-all;overflow-wrap:anywhere;padding-bottom:calc(100px + env(safe-area-inset-bottom))}

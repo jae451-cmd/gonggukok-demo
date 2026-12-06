@@ -1,4 +1,4 @@
-/* 지금콕 통합 아이콘 시스템 (Ant Design Icons 기반 + 지금콕 커스텀 투톤 패밀리)
+/* 공구콕 통합 아이콘 시스템 (Ant Design Icons 기반 + 공구콕 커스텀 투톤 패밀리)
  *
  * Includes SVG path data from @ant-design/icons-svg (MIT License)
  * Copyright (c) 2015-present Ant UED, https://xtech.antfin.com/

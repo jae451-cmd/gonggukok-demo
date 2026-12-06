@@ -1,4 +1,4 @@
-/* 이유식 도우미 문구 — 공식 출처 원문을 확인하고 지금콕 말투로 요약한 것.
+/* 이유식 도우미 문구 — 공식 출처 원문을 확인하고 공구콕 말투로 요약한 것.
  * 원문을 그대로 옮기지 않음(질병관리청 콘텐츠는 공공누리 4유형: 변경 금지) → 요약 + 출처 링크.
  * 문구를 고치면: 원문 다시 확인 → checkedAt 갱신 → node web/tests/core.test.js */
 (typeof window !== 'undefined' ? window : globalThis).FEEDING_DATA = {

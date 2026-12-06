@@ -220,3 +220,11 @@ h1>.hd-ico svg.jk-ico{width:28px;height:28px}
 #tab-live .ended15 .livecopy15>small:last-child{align-self:flex-start;padding:1px 8px;border-radius:999px;background:#EADFCC;color:var(--c-ink);font-weight:700}
 .artnote15{font-size:11px}
 .livedetail15 .price15{font-size:14px}.livedetail15 .price15 em{font-size:18px}
+
+/* ===== 20차: 콕톡 탭 다듬기 (Taste Skill: 10~11px 글씨 없애기, 인기글 줄 왼쪽 끝을 화면 여백에 맞춤) ===== */
+.kt-hot-track{scroll-padding-inline:20px}
+.kt-row-copy small{font-size:12px;line-height:1.7}
+.kt-tag{font-size:12px}
+.kt-mode{font-size:12px!important}
+.kt-row-copy .kt-excerpt{font-size:14px}
+.kt-hot-card small{font-size:12px!important}

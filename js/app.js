@@ -1,4 +1,4 @@
-/* 지금콕 웹 앱 — 화면 담당. 계산은 core.js(JK) */
+/* 공구콕 웹 앱 — 화면 담당. 계산은 core.js(JK) */
 const CONFIG = {
   // 구글 시트 Apps Script 웹앱 주소(…/exec). 비워 두면 샘플 데이터로 동작합니다.
   // 사장님 시트(2026-12-06 만듦·배포 완료): https://script.google.com/macros/s/AKfycbwBzWYYk7yAYUd03vjWEnz7U50RQiNL7aLL2FrbNKPemdn0vuSd0aaVo5FM8nyguKuK/exec
@@ -324,7 +324,7 @@ function detailCard(d, opts = {}) {
       ${calMenu(ev, key, d.id)}
     </div>
     <div class="deal__foot">
-      ${ad ? `<span class="ad-note">[광고] ${esc(d.ad)} · 이 링크로 구매하면 지금콕이 수수료를 받을 수 있어요.</span>` : '<span></span>'}
+      ${ad ? `<span class="ad-note">[광고] ${esc(d.ad)} · 이 링크로 구매하면 공구콕이 수수료를 받을 수 있어요.</span>` : '<span></span>'}
       ${opts.noShare ? '' : `<button type="button" class="share" data-share="${esc(d.id)}">공유</button>`}
     </div>
   </article>`;
@@ -421,7 +421,7 @@ function renderCare() {
     const src = i.sourceUrl ? `<a href="${esc(i.sourceUrl)}" target="_blank" rel="noopener">${esc(i.sourceName)}</a>` : esc(i.sourceName);
     let win = '';
     if (w) {
-      const ev = { uid: 'info-' + JK.ymd(w.start) + '-' + idx, title: `[지금콕] ${i.text}`, details: `기간 ${JK.iso(w.start)} ~ ${JK.iso(w.end)}\n출처: ${i.sourceName}\n일반 정보예요. 아이 상태는 소아청소년과 전문의와 상담하세요.`, start: w.start, endExclusive: JK.addDays(w.end, 1) };
+      const ev = { uid: 'info-' + JK.ymd(w.start) + '-' + idx, title: `[공구콕] ${i.text}`, details: `기간 ${JK.iso(w.start)} ~ ${JK.iso(w.end)}\n출처: ${i.sourceName}\n일반 정보예요. 아이 상태는 소아청소년과 전문의와 상담하세요.`, start: w.start, endExclusive: JK.addDays(w.end, 1) };
       win = `<div class="win win--${w.phase}">${esc(w.label)}</div>${w.phase !== 'after' ? calMenu(ev, 'i' + idx) : ''}`;
     }
     return `<div class="info">
@@ -756,7 +756,7 @@ function buildSellerGroups(deals) {
   deals.forEach((d) => {
     const st = JK.dealStatus(d, now());
     if (!st) return;
-    const seller = d.seller || '@지금콕';
+    const seller = d.seller || '@공구콕';
     if (!map.has(seller)) map.set(seller, { seller, deals: [], hasUnseen: false, openToday: false });
     const g = map.get(seller);
     g.deals.push({ d, st });
@@ -828,7 +828,7 @@ function renderStoryCard() {
         <h2 class="story-title">${esc(d.product)}</h2>
         ${future ? `<p class="story-price">${esc(JK.md(JK.parseDate(d.openDate)))} 10시 오픈 예정</p>` : ''}
         ${priceCompareHtml(d, 'full')}
-        ${ad ? `<p class="story-ad-note">[광고] ${esc(d.ad)} · 이 링크로 구매하면 지금콕이 수수료를 받을 수 있어요.</p>` : ''}
+        ${ad ? `<p class="story-ad-note">[광고] ${esc(d.ad)} · 이 링크로 구매하면 공구콕이 수수료를 받을 수 있어요.</p>` : ''}
       </div>
     </div>
     <div class="story-foot">
@@ -1012,7 +1012,7 @@ $('reportForm').onsubmit = async (ev) => {
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || 'failed');
     }
-    $('reportDoneNote').textContent = DEMO ? '샘플 화면이라 실제로 보내지지는 않았어요.' : '확인 후 지금콕에 올라가면 일정 탭에서 볼 수 있어요.';
+    $('reportDoneNote').textContent = DEMO ? '샘플 화면이라 실제로 보내지지는 않았어요.' : '확인 후 공구콕에 올라가면 일정 탭에서 볼 수 있어요.';
     $('reportForm').hidden = true; $('reportDone').hidden = false; $('reportDone').focus();
   } catch {
     $('reportErr').textContent = '보내지 못했어요. 잠시 뒤 다시 시도해 주세요.'; $('reportErr').hidden = false;
@@ -1029,7 +1029,7 @@ function applyReportMode() {
   const live = reportMode === 'live';
   document.querySelectorAll('[data-report-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.reportMode === reportMode));
   setHeadingText($('reportTitle'), live ? '라방 등록하기' : '공구 제보하기');
-  $('reportIntro').textContent = live ? '육아 라이브 방송을 하시는 셀러·브랜드님, 방송 일정을 알려 주세요. 등록은 무료이고, 확인 후 라방 탭에 올라가요.' : '셀러님이나 공구 소식을 아는 분이 알려 주세요. 제보는 무료이고, 확인 후 지금콕에 올릴지는 운영자가 정해요.';
+  $('reportIntro').textContent = live ? '육아 라이브 방송을 하시는 셀러·브랜드님, 방송 일정을 알려 주세요. 등록은 무료이고, 확인 후 라방 탭에 올라가요.' : '셀러님이나 공구 소식을 아는 분이 알려 주세요. 제보는 무료이고, 확인 후 공구콕에 올릴지는 운영자가 정해요.';
   $('reportForm').hidden = live; $('reportDone').hidden = true; $('liveForm').hidden = !live; $('liveDone').hidden = true;
   if (live && $('liveCat').options.length === 1) $('liveCat').insertAdjacentHTML('beforeend', Object.keys(LIVE_ART15).map((c) => `<option>${esc(c)}</option>`).join(''));
 }
@@ -1356,7 +1356,7 @@ function openProfileSheet() {
             <button type="button" class="link-btn" id="editPhotoChange">${draft.photo ? '사진 바꾸기' : '사진 고르기'}</button>
             <button type="button" class="link-btn link-btn--danger" id="editPhotoRemove" ${draft.photo ? '' : 'hidden'}>지우기</button>
           </div>
-          <p class="lock photo-lock">${icon('lock', 'icon')}<span>사진은 이 폰에만 저장돼요. 지금콕 서버로 보내지 않아요.</span></p>
+          <p class="lock photo-lock">${icon('lock', 'icon')}<span>사진은 이 폰에만 저장돼요. 공구콕 서버로 보내지 않아요.</span></p>
           <p class="form-err field-error" id="editPhotoErr" role="alert" hidden></p>
         </div>
       </div>
@@ -1517,14 +1517,14 @@ function familyText(kind) {
   if (kind === 'likes') {
     const ds = (state.likes || []).map(dealById).filter((d) => d && JK.dealStatus(d, n));
     if (!ds.length) return '';
-    return '[지금콕] 우리가 찜한 공구\n' + ds.map((d) => `· ${d.product} ${won(d.price)} (~${JK.md(JK.parseDate(d.closeDate))} 마감)`).join('\n');
+    return '[공구콕] 우리가 찜한 공구\n' + ds.map((d) => `· ${d.product} ${won(d.price)} (~${JK.md(JK.parseDate(d.closeDate))} 마감)`).join('\n');
   }
   const band = viewBand || myBand();
   const { rows, windows } = careDataFor(band);
   const done = state.done || {};
   const todo = rows.filter((i) => !done[i.kind + '|' + i.text]);
   if (!todo.length) return '';
-  return `[지금콕] ${band.label} 챙길 것\n` + todo.map((i) => { const w = windows[rows.indexOf(i)]; return `· ${i.text}${w && w.phase !== 'after' ? ` (~${JK.md(w.end)})` : ''}`; }).join('\n');
+  return `[공구콕] ${band.label} 챙길 것\n` + todo.map((i) => { const w = windows[rows.indexOf(i)]; return `· ${i.text}${w && w.phase !== 'after' ? ` (~${JK.md(w.end)})` : ''}`; }).join('\n');
 }
 function shareFamily(kind) {
   const text = familyText(kind);
@@ -1533,7 +1533,7 @@ function shareFamily(kind) {
 }
 async function shareText(text, url) {
   try {
-    if (navigator.share) { await navigator.share({ title: '지금콕', text, url }); return; }
+    if (navigator.share) { await navigator.share({ title: '공구콕', text, url }); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   try {
     if (!navigator.clipboard) throw new Error('no clipboard');

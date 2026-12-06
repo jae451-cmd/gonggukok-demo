@@ -1,7 +1,7 @@
 /* 12차: 백일·돌잔치 — 한 화면 목록(종류 칩 + 작은 사진 리스트) → 업체 상세 → 준비 가이드.
  * 2026-12-06 사장님: 종류별 큰 타일이 너무 커서 들어갔다 나왔다 불편 → 공구·라방처럼 칩으로 거르고 바로 목록.
  * 사용자 피드백: 한 페이지에 다 몰려 불편 + 글씨만 많음 → 화면마다 사진이 먼저, 긴 글은 상세에만.
- * 섬네일 assets/party/<id>.webp 는 지금콕이 만든 '분위기 예시' 그림(업체 사진 아님) → 업체 그림에 라벨 필수. */
+ * 섬네일 assets/party/<id>.webp 는 공구콕이 만든 '분위기 예시' 그림(업체 사진 아님) → 업체 그림에 라벨 필수. */
 let partySido = null; // 장소 지역(null = 아직 안 고름 → 내 지역)
 let partyEvent = null, partyView = 'hub', partyKind = '', partyVendor = '', partyThemes = [], partyPrice = '';
 const PARTY_SYMBOLS = { venue: icon('home'), table: icon('cake'), snap: icon('camera'), hanbok: icon('skin'), helper: icon('star'), favor: icon('gift') };
@@ -51,7 +51,7 @@ function partyRow(v) {
   return `<li class="pr-row"><button type="button" class="pr-open" data-party-vendor="${esc(v.id)}">${partyImg(v.id, v.kind, 'pimg--row', true, v.image)}<span class="pr-body"><small>${esc(PARTY_DATA.kinds[v.kind])} · ${esc(v.region)}</small><b>${esc(v.name)}</b><span class="pr-price">${esc(partyPriceShort(v))}</span>${v.themes.length ? `<span class="pr-tags">${v.themes.slice(0, 2).map((t) => `<i>${esc(t)}</i>`).join('')}</span>` : ''}</span></button>${partyHeart(v)}</li>`;
 }
 const partyRows = (list) => `<ul class="pr-list">${list.map(partyRow).join('')}</ul>`;
-const partyFoot = () => `<p class="party-foot">${esc(checkedDate(JK.parseDate(PARTY_DATA.checkedAt)))} 확인 · 공개 정보로 지금콕이 정리 · 제휴·광고 아님<br>사진은 각 업체의 대표 사진(없으면 분위기 예시) · 빼길 원하시면 제보로</p>`;
+const partyFoot = () => `<p class="party-foot">${esc(checkedDate(JK.parseDate(PARTY_DATA.checkedAt)))} 확인 · 공개 정보로 공구콕이 정리 · 제휴·광고 아님<br>사진은 각 업체의 대표 사진(없으면 분위기 예시) · 빼길 원하시면 제보로</p>`;
 
 function renderParty() {
   if (!partyEvent) partyEvent = JK.ageMonths(birthDate(), now()) < 6 ? 'baek' : 'dol';
