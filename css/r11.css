@@ -16,7 +16,7 @@
 .view-toggle button[aria-pressed=true]{background:var(--c-card);color:var(--c-ink);box-shadow:0 1px 2px #2f2a2614,0 4px 10px #2f2a260f}
 .view-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .ig-note{margin:0 0 10px;font-size:13px}
-#dealList.ig-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;width:calc(100% + 40px);margin-left:-20px} /* .wrap 좌우 여백 20px만큼 화면 끝까지 */
+.ig-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}#dealList.ig-grid{width:calc(100% + 40px);margin-left:-20px} /* .wrap 좌우 여백 20px만큼 화면 끝까지 */
 .ig-tile{position:relative;display:block;aspect-ratio:3/4;padding:0;border:0;overflow:hidden;background:var(--c-soft);text-align:left;color:#fff}
 .ig-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .25s}
 .ig-tile:active img{transform:scale(1.04)}

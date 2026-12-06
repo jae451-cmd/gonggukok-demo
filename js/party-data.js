@@ -2,6 +2,7 @@
  * 가격은 업체 공식 페이지·스토어에 적힌 값만 옮김(할인가 기준). 바뀔 수 있으니 화면에 "확인일"과 "업체에서 다시 확인" 문구를 꼭 같이 보여 줄 것.
  * 업체 사진·소개글은 옮기지 않음(저작권). 우리 글로 짧게 요약 + 공식 링크.
  * 섬네일: assets/party/<id>.webp (종류 kind-<kind>.webp, 가이드 guide.webp) = 지금콕이 만든 '분위기 예시' 그림. 업체 실제 사진 아님 → 화면에 라벨 필수.
+ * sido: 장소(venue)만 — 지역 고르기용 시·도(지도와 같은 이름). 나머지는 전국 택배·출장이라 지역 안 거름.
  * price: null = 공개 가격 없음(문의). 금액 단위 원. unit = 가격 기준.
  * 조사 근거·시세 출처: research/08_dol-party-vendors.md */
 (function () {
@@ -28,23 +29,23 @@
     },
     vendors: [
       // ---- 장소 ----
-      v({ id: 'atome', kind: 'venue', name: '아토메', region: '서울 금천', events: ['dol'], themes: ['모던', '올인원'],
+      v({ id: 'atome', kind: 'venue', sido: '서울특별시', name: '아토메', region: '서울 금천', events: ['dol'], themes: ['모던', '올인원'],
         priceFrom: 1600000, unit: '10인 기본 패키지(VAT 별도)', includes: '3시간 단독 공간 · 돌상 · 10인 식사',
         note: '10명 미만도 10인 금액. 성인 추가 1인 6만원', url: 'https://www.atomestudio.co.kr/birthday', sourceName: '아토메 공식 홈페이지' }),
-      v({ id: 'partysignal', kind: 'venue', name: '파티앳더시그널', region: '경기 수원·고양(일산)', events: ['dol'], themes: ['전통·한옥', '자연광', '올인원'],
+      v({ id: 'partysignal', kind: 'venue', sido: '경기도', name: '파티앳더시그널', region: '경기 수원·고양(일산)', events: ['dol'], themes: ['전통·한옥', '자연광', '올인원'],
         priceFrom: 1590000, priceTo: 3290000, unit: '패키지', includes: '돌상 · 스냅 · 한복/드레스 (프리미엄부터 헤어메이크업)',
         note: '식사는 외부 케이터링. 기준 인원 넘으면 1인 2만원 추가', url: 'https://partysignal.imweb.me/events_doljanchi', sourceName: '파티앳더시그널 공식 홈페이지' }),
-      v({ id: 'hanchaedang', kind: 'venue', name: '한채당', region: '경기 하남', events: ['dol', 'baek'], themes: ['전통·한옥'],
+      v({ id: 'hanchaedang', kind: 'venue', sido: '경기도', name: '한채당', region: '경기 하남', events: ['dol', 'baek'], themes: ['전통·한옥'],
         priceFrom: 58000, unit: '1인(사대부정식)', includes: '한옥 한정식 · 단체 예약',
         note: '돌상은 따로 준비하거나 문의. 메뉴 가격 기준', url: 'https://map.naver.com/p/entry/place/12039603', sourceName: '네이버 플레이스 메뉴' }),
-      v({ id: 'courtyard-myeongdong', kind: 'venue', name: '코트야드 메리어트 서울 명동', region: '서울 중구', events: ['dol'], themes: ['호텔'],
+      v({ id: 'courtyard-myeongdong', kind: 'venue', sido: '서울특별시', name: '코트야드 메리어트 서울 명동', region: '서울 중구', events: ['dol'], themes: ['호텔'],
         unit: '최소 10인', includes: '프라이빗 연회장(한양룸) 단독 대관 · 대관료 포함',
         note: '2026년 12월 31일 행사까지 돌잔치 프로모션. 가격은 호텔 문의', url: 'https://www.marriott.com/ko/offers/celebrate-the-10th-OFF-205033/SELSN-courtyard-seoul-myeongdong', sourceName: '메리어트 공식 프로모션' }),
-      v({ id: 'parkcafe', kind: 'venue', name: '여의도 메리어트 파크카페', region: '서울 영등포', events: ['dol', 'baek'], themes: ['호텔', '자연광'],
+      v({ id: 'parkcafe', kind: 'venue', sido: '서울특별시', name: '여의도 메리어트 파크카페', region: '서울 영등포', events: ['dol', 'baek'], themes: ['호텔', '자연광'],
         includes: '통유리 공원 전망 · 백일·돌잔치 가족연', note: '돌잔치 패키지 가격은 호텔 문의(02-2090-8000)', url: 'https://www.measeoul-parkcafe.com/groups', sourceName: '파크카페 공식 홈페이지' }),
-      v({ id: 'gracelamb', kind: 'venue', name: '그레이스램 강서점', region: '서울 강서', events: ['dol', 'baek'], themes: ['모던', '가성비'],
+      v({ id: 'gracelamb', kind: 'venue', sido: '서울특별시', name: '그레이스램 강서점', region: '서울 강서', events: ['dol', 'baek'], themes: ['모던', '가성비'],
         unit: '10인부터', includes: '소규모 단독홀 · 뷔페', note: '가격은 카카오톡 채널 문의', url: 'http://pf.kakao.com/_zxjEUn', sourceName: '그레이스램 카카오톡 채널' }),
-      v({ id: 'partyhouse-pangyo', kind: 'venue', name: '더파티하우스 인 판교', region: '경기 성남', events: ['dol', 'baek'], themes: ['모던'],
+      v({ id: 'partyhouse-pangyo', kind: 'venue', sido: '경기도', name: '더파티하우스 인 판교', region: '경기 성남', events: ['dol', 'baek'], themes: ['모던'],
         unit: '10명부터', includes: '프라이빗 돌잔치 · 가족모임', note: '가격은 문의', url: 'https://cafe.naver.com/thefirstpartypangyo', sourceName: '더파티하우스 공식 카페' }),
 
       // ---- 돌상·백일상 ----

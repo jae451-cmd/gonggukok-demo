@@ -2,6 +2,7 @@
  * 2026-12-06 사장님: 종류별 큰 타일이 너무 커서 들어갔다 나왔다 불편 → 공구·라방처럼 칩으로 거르고 바로 목록.
  * 사용자 피드백: 한 페이지에 다 몰려 불편 + 글씨만 많음 → 화면마다 사진이 먼저, 긴 글은 상세에만.
  * 섬네일 assets/party/<id>.webp 는 지금콕이 만든 '분위기 예시' 그림(업체 사진 아님) → 업체 그림에 라벨 필수. */
+let partySido = null; // 장소 지역(null = 아직 안 고름 → 내 지역)
 let partyEvent = null, partyView = 'hub', partyKind = '', partyVendor = '', partyThemes = [], partyPrice = '';
 const PARTY_SYMBOLS = { venue: '⌂', table: '✿', snap: '▣', hanbok: '◇', helper: '✧', favor: '❀' };
 const PARTY_EVENT_ICONS = {
@@ -13,7 +14,9 @@ function partyTier(v) {
   const tier = PARTY_DATA.tiers[v.kind];
   return v.priceFrom < tier.cheap ? '실속' : v.priceFrom >= tier.premium ? '프리미엄' : '보통';
 }
-function partyInEvent(kind) { return PARTY_DATA.vendors.filter((v) => v.events.includes(partyEvent) && (!kind || v.kind === kind)); }
+const partySidoNow = () => partySido ?? (state.night?.sido || '');
+// 장소만 지역으로 거름(돌상·스냅·한복은 전국 택배·출장)
+function partyInEvent(kind, anySido) { const sd = anySido ? '' : partySidoNow(); return PARTY_DATA.vendors.filter((v) => v.events.includes(partyEvent) && (!kind || v.kind === kind) && (v.kind !== 'venue' || !sd || v.sido === sd)); }
 function partyResults() {
   return partyInEvent(partyKind).filter((v) => (!partyThemes.length || partyThemes.some((t) => v.themes.includes(t))) && (!partyPrice || partyTier(v) === partyPrice));
 }
@@ -56,11 +59,19 @@ function partyHub() {
   <header class="ph-head"><p>우리 가족의 첫 기념일</p><h1 data-ico="🎂" data-tone="pink">${partyEvent === 'baek' ? '백일 준비' : '돌잔치 준비'}</h1></header>
   <div class="party-switch" role="group" aria-label="잔치 종류">${ev('baek', '백일')}${ev('dol', '돌잔치')}</div>
   <div class="ph-quick${saved.length ? '' : ' is-one'}"><button type="button" class="ph-q" data-party-go="guide">${partyImg('guide', 'helper', 'pimg--q', false)}<span><b>준비 가이드</b><small>예산·일정·계약 확인</small></span></button>${saved.length ? `<button type="button" class="ph-q" data-party-go="saved">${partyImg(saved[0].id, saved[0].kind, 'pimg--q', false)}<span><b>저장한 업체</b><small>${saved.length}곳</small></span></button>` : ''}</div>
+  ${partySidoRow()}
   <div class="pk-chips" role="group" aria-label="종류 고르기">${kindChip('', '전체', partyInEvent('').length)}${kinds.map(([k, n]) => kindChip(k, D.kinds[k], n)).join('')}</div>
   ${themes.length + tiers.length > 1 ? `<div class="pl-chips" aria-label="테마·가격대 고르기">${filtered ? '<button type="button" class="chip pl-clear" data-party-reset>✕ 전체</button>' : ''}${themes.map((t) => chip('data-party-theme', t, partyThemes.includes(t))).join('')}<span class="pl-sep" aria-hidden="true"></span>${tiers.map((t) => chip('data-party-price', t, partyPrice === t)).join('')}</div>` : ''}
   ${partyKind === 'venue' ? '<p class="pl-tip">장소는 1인 식대 × 보증인원 + 대관료로 비교해요</p>' : ''}
   ${vendors.length ? groups.map(([k, l]) => `<section class="pr-group"><h2>${esc(D.kinds[k])} <small>${l.length}곳</small></h2>${partyRows(l)}</section>`).join('') : '<div class="empty panel"><h2>조건에 맞는 곳이 없어요</h2><button type="button" class="btn" data-party-reset>조건 지우기</button></div>'}
   ${partyFoot()}`;
+}
+function partySidoRow() {
+  const sd = partySidoNow(), venues = PARTY_DATA.vendors.filter((v) => v.kind === 'venue' && v.events.includes(partyEvent));
+  const sidos = [...new Set([...venues.map((v) => v.sido), ...(sd ? [sd] : [])])].sort((a, b) => venues.filter((v) => v.sido === b).length - venues.filter((v) => v.sido === a).length);
+  const name = (x) => (typeof SIDO_SHORT !== 'undefined' && SIDO_SHORT[x]) || x;
+  const n = venues.filter((v) => v.sido === sd).length;
+  return `<div class="pr-sido"><label><span>📍 장소 지역</span><select data-party-sido aria-label="장소 지역">${`<option value="" ${!sd ? 'selected' : ''}>전국 ${venues.length}곳</option>`}${sidos.map((x) => `<option value="${esc(x)}" ${x === sd ? 'selected' : ''}>${esc(name(x))} ${venues.filter((v) => v.sido === x).length}곳${x === state.night?.sido ? ' · 우리 동네' : ''}</option>`).join('')}</select></label>${sd && !n ? `<p>${esc(name(sd))} 장소는 아직 정리 중이에요. 아는 곳이 있으면 제보해 주세요.</p>` : ''}</div>`;
 }
 function partyDetail() {
   const D = PARTY_DATA, v = D.vendors.find((x) => x.id === partyVendor);
@@ -125,6 +136,7 @@ document.addEventListener('click', (e) => {
   }
 });
 document.addEventListener('change', (e) => {
+  if (e.target.matches('[data-party-sido]')) { const box = $('partyContent'); box.style.minHeight = box.offsetHeight + 'px'; const y = window.scrollY; partySido = e.target.value; renderParty(); window.scrollTo(0, y); return; }
   if (!e.target.matches('[data-party-check]')) return;
   state.partyChecks = { ...state.partyChecks, [e.target.dataset.partyCheck]: e.target.checked };
   if (!save().ok) toast('저장 공간이 부족해요.');
