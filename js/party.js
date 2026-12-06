@@ -40,7 +40,7 @@ function partyImg(id, kind, cls, label, real) {
   const fb = (src ? [own, kindArt] : [kindArt]).filter((u) => u !== own || !id.startsWith('kind-')).join('|');
   const small = /row|q|chip/.test(cls), name = src ? partySrcName(src) : '';
   const tag = src ? (small ? `출처 ${name.split(' ')[0].replace('업체', '업체')}` : `사진: ${name}`) : '분위기 예시';
-  return `<span class="pimg ${cls}" data-kind="${esc(kind)}"><span class="pimg__sym" aria-hidden="true">${PARTY_SYMBOLS[kind] || icon('star')}</span><img src="${esc(src || own)}" alt="" loading="lazy" width="640" height="480" referrerpolicy="no-referrer" data-real="${src ? 1 : ''}" data-fb="${fb}" onerror="partyImgErr(this)">${label || src ? `<i class="pimg__tag">${tag}</i>` : ''}</span>`;
+  return `<span class="pimg ${cls}" data-kind="${esc(kind)}"><span class="pimg__sym" aria-hidden="true">${PARTY_SYMBOLS[kind] || icon('star')}</span><img src="${esc(src || own)}" alt="" loading="lazy" width="640" height="480" referrerpolicy="no-referrer" data-real="${src ? 1 : ''}" data-fb="${fb}" onerror="partyImgErr(this)">${(label || src) && cls !== 'pimg--row' ? `<i class="pimg__tag">${tag}</i>` : ''}</span>`; // 목록 줄은 출처를 사진 위 9px 대신 글 줄에(partyRow)
 }
 function partyHeart(v) {
   const on = (state.partySaved || []).includes(v.id);
@@ -48,7 +48,7 @@ function partyHeart(v) {
 }
 function partyBack(go, label) { return `<button type="button" class="link-btn back-link" ${go}>← ${esc(label)}</button>`; }
 function partyRow(v) {
-  return `<li class="pr-row"><button type="button" class="pr-open" data-party-vendor="${esc(v.id)}">${partyImg(v.id, v.kind, 'pimg--row', true, v.image)}<span class="pr-body"><small>${esc(PARTY_DATA.kinds[v.kind])} · ${esc(v.region)}</small><b>${esc(v.name)}</b><span class="pr-price">${esc(partyPriceShort(v))}</span>${v.themes.length ? `<span class="pr-tags">${v.themes.slice(0, 2).map((t) => `<i>${esc(t)}</i>`).join('')}</span>` : ''}</span></button>${partyHeart(v)}</li>`;
+  return `<li class="pr-row"><button type="button" class="pr-open" data-party-vendor="${esc(v.id)}">${partyImg(v.id, v.kind, 'pimg--row', true, v.image)}<span class="pr-body"><small>${esc(PARTY_DATA.kinds[v.kind])} · ${esc(v.region)}${/^https:\/\//.test(v.image || '') ? ` · 사진 ${esc(partySrcName(v.image).split(' ')[0])}` : ''}</small><b>${esc(v.name)}</b><span class="pr-price">${esc(partyPriceShort(v))}</span>${v.themes.length ? `<span class="pr-tags">${v.themes.slice(0, 2).map((t) => `<i>${esc(t)}</i>`).join('')}</span>` : ''}</span></button>${partyHeart(v)}</li>`;
 }
 const partyRows = (list) => `<ul class="pr-list">${list.map(partyRow).join('')}</ul>`;
 const partyFoot = () => `<p class="party-foot">${esc(checkedDate(JK.parseDate(PARTY_DATA.checkedAt)))} 확인 · 공개 정보로 공구콕이 정리 · 제휴·광고 아님<br>사진은 각 업체의 대표 사진(없으면 분위기 예시) · 빼길 원하시면 제보로</p>`;

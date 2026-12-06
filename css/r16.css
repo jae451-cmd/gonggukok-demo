@@ -238,3 +238,11 @@ h1>.hd-ico svg.jk-ico{width:28px;height:28px}
 .mysettings15>button{justify-content:flex-start;gap:12px;font-size:15px;color:var(--c-ink)}
 .mysettings15>button>svg{flex:none;width:22px;height:22px;color:var(--c-muted)}
 .mysettings15>button>.ce-go{margin-left:auto}
+
+/* ===== 22차: 육아 도우미 안쪽 화면 (Taste Skill: 12px 밑 글씨 없애기) ===== */
+.pr-tags i{font-size:12px}
+.pr-body small{font-size:12px}
+#tab-feeding .stage-stop__now,#tab-feeding .porridge-ratio-pill,#tab-feeding .photo-status,#tab-feeding .age-badge,#tab-feeding .tag,#tab-feeding .card-seller{font-size:12px}
+#tab-feeding .photo-caption{font-size:12px}
+.aid-tile__title small{font-size:12px}
+.rmap__src{font-size:12px}
