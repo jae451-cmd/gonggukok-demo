@@ -185,6 +185,17 @@
     return null;
   }
 
+  // 셀러 라방 직접 등록. Code.gs liveReportError_와 같은 규칙
+  function checkLive(r) {
+    const need = [['brand', '브랜드·스토어 이름을 적어 주세요.'], ['title', '방송 제목을 적어 주세요.'], ['start', '시작 날짜·시간을 골라 주세요.'], ['url', '방송 페이지 링크를 적어 주세요.']];
+    for (const [f, msg] of need) if (!String(r[f] || '').trim()) return { field: f, msg };
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(r.start)) return { field: 'start', msg: '시작 날짜·시간을 다시 골라 주세요.' };
+    if (!/^https:\/\/\S+$/i.test(String(r.url).trim())) return { field: 'url', msg: '링크는 https:// 로 시작하는 주소로 적어 주세요.' };
+    if (r.price && !(Number(String(r.price).replace(/[^\d]/g, '')) > 0)) return { field: 'price', msg: '방송가는 숫자로 적어 주세요.' };
+    if (String(r.contact || '').trim() && !r.agree) return { field: 'agree', msg: '연락처를 남기려면 개인정보 수집·이용에 동의해 주세요.' };
+    return null;
+  }
+
   // 소모품·이유식(6차). 숫자 입력: 빈칸·NaN·무한대·음수 거부, 0은 allowZero일 때만
   function inputNumber(value, allowZero = false) {
     if (value === null || value === undefined || String(value).trim() === '') return null;
@@ -314,7 +325,7 @@
     return null;
   }
 
-  const api = { searchDeals, checkReport, BANDS, CATS, STRONG_SAVE_PCT, parseDate, startOfDay, addDays, addMonths, daysBetween, ymd, iso, md,
+  const api = { searchDeals, checkReport, checkLive, BANDS, CATS, STRONG_SAVE_PCT, parseDate, startOfDay, addDays, addMonths, daysBetween, ymd, iso, md,
     ageMonths, bandOf, bandIds, dealStatus, savings, parsePrices, priceCompare, parseSpan, windowOf, gcalUrl, icsText, dealEvent, agenda,
     inputNumber, supplyDaysLeft, porridgeCalc, weekendOf, weekendPicks, moneyStatus, leavePay, benefitPlan, guideDue };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JK = api;

@@ -991,6 +991,7 @@ function renderReport() {
   const draw = () => renderChips($('reportBands'), BANDS.map((b) => b.label), (l) => reportBands.has(l), (l) => { reportBands.has(l) ? reportBands.delete(l) : reportBands.add(l); draw(); });
   draw();
   if ($('reportCat').options.length === 1) $('reportCat').insertAdjacentHTML('beforeend', CATS.map((c) => `<option>${esc(c)}</option>`).join(''));
+  applyReportMode();
 }
 $('reportForm').addEventListener('input', (ev) => { ev.target.removeAttribute('aria-invalid'); $('reportErr').hidden = true; });
 $('reportForm').onsubmit = async (ev) => {
@@ -1025,6 +1026,52 @@ $('reportForm').onsubmit = async (ev) => {
 $('reportAgain').onclick = () => {
   $('reportForm').reset(); reportBands.clear(); $('reportErr').hidden = true;
   $('reportForm').querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid')); renderReport(); $('reportDone').hidden = true; $('reportForm').hidden = false;
+};
+
+/* ---------- 셀러 라방 등록 (같은 화면, 위 스위치로 바꿈) ---------- */
+let reportMode = 'deal';
+function applyReportMode() {
+  const live = reportMode === 'live';
+  document.querySelectorAll('[data-report-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.reportMode === reportMode));
+  $('reportTitle').textContent = live ? '라방 등록하기' : '공구 제보하기';
+  $('reportIntro').textContent = live ? '육아 라이브 방송을 하시는 셀러·브랜드님, 방송 일정을 알려 주세요. 등록은 무료이고, 확인 후 라방 탭에 올라가요.' : '셀러님이나 공구 소식을 아는 분이 알려 주세요. 제보는 무료이고, 확인 후 지금콕에 올릴지는 운영자가 정해요.';
+  $('reportForm').hidden = live; $('reportDone').hidden = true; $('liveForm').hidden = !live; $('liveDone').hidden = true;
+  if (live && $('liveCat').options.length === 1) $('liveCat').insertAdjacentHTML('beforeend', Object.keys(LIVE_ART15).map((c) => `<option>${esc(c)}</option>`).join(''));
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-report-mode],[data-tab="report"]'); // 그냥 '제보' 버튼은 공구 제보로
+  if (b) { reportMode = b.dataset.reportMode || 'deal'; applyReportMode(); }
+});
+$('liveForm').addEventListener('input', (ev) => { ev.target.removeAttribute('aria-invalid'); $('liveErr').hidden = true; });
+$('liveForm').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const f = $('liveForm').elements, btn = $('liveBtn');
+  if (btn.disabled || f.website.value) return;
+  const r = { brand: f.brand.value.trim(), title: f.title.value.trim(), start: f.start.value, platform: f.platform.value, url: f.url.value.trim(),
+    price: f.price.value.trim(), benefit: f.benefit.value.trim(), category: f.category.value, contact: f.contact.value.trim(), agree: f.agree.checked };
+  const bad = JK.checkLive(r);
+  if (bad) {
+    $('liveErr').textContent = bad.msg; $('liveErr').hidden = false;
+    const el = f[bad.field]; if (el) { el.setAttribute('aria-invalid', 'true'); el.focus({ preventScroll: false }); }
+    return;
+  }
+  if (!r.contact) r.agree = false;
+  btn.disabled = true; const label = btn.textContent; btn.textContent = '보내는 중…';
+  try {
+    if (CONFIG.LIVE_URL) { // 라방 시트와 같은 Apps Script. 노출이 빈 채로 들어가 운영자가 확인 후 Y
+      const res = await fetch(CONFIG.LIVE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ type: 'live', ...r }) });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'failed');
+    }
+    $('liveDoneNote').textContent = CONFIG.LIVE_URL ? '확인 후 라방 탭 일정에 올라가요. 보통 하루 안에 확인해요.' : '샘플 화면이라 실제로 보내지지는 않았어요.';
+    $('liveForm').hidden = true; $('liveDone').hidden = false; $('liveDone').focus();
+  } catch {
+    $('liveErr').textContent = '보내지 못했어요. 잠시 뒤 다시 시도해 주세요.'; $('liveErr').hidden = false;
+  } finally { btn.disabled = false; btn.textContent = label; }
+};
+$('liveAgain').onclick = () => {
+  $('liveForm').reset(); $('liveErr').hidden = true;
+  $('liveForm').querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid')); $('liveDone').hidden = true; $('liveForm').hidden = false;
 };
 
 /* ---------- 탭: 더보기 ---------- */

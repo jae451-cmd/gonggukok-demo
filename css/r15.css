@@ -1,6 +1,7 @@
 /* 날짜와 상품을 빠르게 훑는 목록. 기존 지금콕 브랜드 토큰을 유지합니다. */
 :root {color-scheme:light}
 #tab-deals,#tab-live,#tab-my,#tab-liveLikes {padding-bottom:90px; min-width:0}
+#tab-deals,#tab-live {padding-bottom:150px} /* 떠 있는 제보·라방 등록 버튼(bottom 92px+48px)이 맨 아래 글을 가리지 않게 */
 .head15 {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
 .head15 h1,#tab-liveLikes h1 {font-family:Jua,sans-serif;font-size:28px;margin:0}
 .head15 h1 small {font:600 14px Pretendard,sans-serif;color:#82776e}

@@ -407,8 +407,9 @@
 
     <!-- 셀러 제보 -->
     <section id="tab-report" class="tab" hidden>
-      <h1 class="page-title" data-ico="📮" data-tone="yellow">공구 제보하기</h1>
-      <p class="note top-note">셀러님이나 공구 소식을 아는 분이 알려 주세요. 제보는 무료이고, 확인 후 지금콕에 올릴지는 운영자가 정해요.</p>
+      <h1 id="reportTitle" class="page-title" data-ico="📮" data-tone="yellow">공구 제보하기</h1>
+      <div class="r11-segments" role="group" aria-label="무엇을 알려 주실지"><button type="button" data-report-mode="deal" aria-pressed="true">공구 제보</button><button type="button" data-report-mode="live" aria-pressed="false">라방 등록</button></div>
+      <p class="note top-note" id="reportIntro">셀러님이나 공구 소식을 아는 분이 알려 주세요. 제보는 무료이고, 확인 후 지금콕에 올릴지는 운영자가 정해요.</p>
       <form id="reportForm" class="panel" novalidate>
         <label class="field"><span>셀러 인스타 아이디 <em>*</em></span><input name="seller" placeholder="@아이디" autocomplete="off"></label>
         <label class="field"><span>상품 이름 <em>*</em></span><input name="product" placeholder="예: 실리콘 이유식 식판 세트"></label>
@@ -432,6 +433,27 @@
         <h2>고마워요! 제보가 들어왔어요.</h2>
         <p class="note" id="reportDoneNote">확인 후 지금콕에 올라가면 일정 탭에서 볼 수 있어요.</p>
         <button type="button" class="btn btn--ghost" id="reportAgain">하나 더 제보하기</button>
+      </div>
+      <form id="liveForm" class="panel" novalidate hidden>
+        <label class="field"><span>브랜드·스토어 이름 <em>*</em></span><input name="brand" maxlength="60" placeholder="예: 앙블랑" autocomplete="off"></label>
+        <label class="field"><span>방송 제목 <em>*</em></span><input name="title" maxlength="120" placeholder="예: 아기 물티슈 연말 특가 라방"></label>
+        <label class="field"><span>시작 날짜·시간 <em>*</em></span><input type="datetime-local" name="start"></label>
+        <label class="field"><span>플랫폼 <em>*</em></span><select name="platform"><option>네이버</option><option>카카오</option><option>쿠팡</option><option>인스타</option><option>유튜브</option><option>기타</option></select></label>
+        <label class="field"><span>방송 페이지 링크 <em>*</em></span><input type="url" name="url" placeholder="https://..." inputmode="url"></label>
+        <label class="field"><span>방송가 <small>(선택)</small></span><input name="price" inputmode="numeric" placeholder="예: 29900"></label>
+        <label class="field"><span>방송 혜택 <small>(선택 · 한 줄)</small></span><input name="benefit" maxlength="80" placeholder="예: 구매 인증 시 휴대 물티슈 증정"></label>
+        <label class="field"><span>카테고리 <small>(선택)</small></span><select name="category" id="liveCat"><option value="">고르지 않음</option></select></label>
+        <label class="field"><span>연락받을 곳 <small>(선택 · 이메일 또는 카톡 아이디)</small></span><input name="contact" autocomplete="off"></label>
+        <label class="agree"><input type="checkbox" name="agree"> <span>(연락처를 남길 때만) 등록 확인 연락을 위해 연락처를 받고, 확인 후 3개월 안에 지우는 데 동의해요.</span></label>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="form-err" id="liveErr" role="alert" hidden></p>
+        <button class="btn" type="submit" id="liveBtn">라방 등록하기</button>
+      </form>
+      <div class="panel done" id="liveDone" tabindex="-1" hidden>
+        <div class="art art--done" aria-hidden="true"></div>
+        <h2>라방 등록이 들어왔어요!</h2>
+        <p class="note" id="liveDoneNote">확인 후 라방 탭 일정에 올라가요.</p>
+        <button type="button" class="btn btn--ghost" id="liveAgain">하나 더 등록하기</button>
       </div>
     </section>
 
