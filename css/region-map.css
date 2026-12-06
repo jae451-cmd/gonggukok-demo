@@ -18,3 +18,4 @@
 .rmap__labels text.is-zoom{fill:#8f2b19;font-weight:800;font-size:1.2em}
 .rmap__labels text.is-sub{fill:var(--c-main);font-weight:800;font-size:.85em}
 .rmap__inner{pointer-events:none}.rmap__inner path{fill:#E9A58C;stroke:none}
+.rmap,.rmap svg,.rmap__area{-webkit-tap-highlight-color:transparent}.rmap__area:focus{outline:none} /* 폰에서 누르면 파란 네모가 덮이던 것 */
