@@ -45,7 +45,10 @@
       deal('o', '보온 텀블러와 파우치', '임신·출산준비, 0~3, 4~6', '엄마템', -1, 0, 27000, 32000, '예시 가격비교', '협찬'),
       deal('p', '원목 쌓기 링', '7~12, 13~24, 25~36', '발달·장난감', 12, 16, 31000, 36000, '예시 가격비교', '없음'),
       deal('q', '유아 외출 가방', '13~24, 25~36', '외출·카시트', 18, 22, 25000, 0, '', '없음'),
-      deal('r', '밤 수유 코튼 상의', '임신·출산준비, 0~3, 4~6', '엄마템', -8, -2, 29000, 35000, '예시 가격비교', '없음')
+      deal('r', '밤 수유 코튼 상의', '임신·출산준비, 0~3, 4~6', '엄마템', -8, -2, 29000, 35000, '예시 가격비교', '없음'),
+      // 실제 행사(2026-12-06 공식 페이지 확인, research/10_deal-sources.md). 가격 없음 = 무료 입장
+      { id: 'fair-momsholic-2701', product: '맘스홀릭베이비 페어 · 무료 입장 (코엑스)', bands: '임신·출산준비, 0~3, 4~6, 7~12', category: '엄마템', openDate: '2027-01-14', closeDate: '2027-01-17', price: '', prices: '', link: 'https://www.coex.co.kr/exhibitions/2027-%EB%A7%98%EC%8A%A4%ED%99%80%EB%A6%AD%EB%B2%A0%EC%9D%B4%EB%B9%84-%ED%8E%98%EC%96%B4/', seller: '맘스홀릭베이비', ad: '없음', createdAt: '2026-12-06', lowestCheckedAt: '2026-12-06', supply: '', image: 'assets/sample/cat-mom.webp' },
+      { id: 'fair-befe-2704', product: '제51회 베페 베이비페어 · 사전 신청 무료 (코엑스)', bands: '임신·출산준비, 0~3, 4~6, 7~12', category: '엄마템', openDate: '2027-04-01', closeDate: '2027-04-04', price: '', prices: '', link: 'https://www.befe.co.kr/exhibition', seller: '베페', ad: '없음', createdAt: '2026-12-06', lowestCheckedAt: '2026-12-06', supply: '', image: 'assets/sample/cat-mom.webp' }
     ],
     info: [
       info('임신·출산준비', '생활', '출산 가방·신생아 용품 목록 점검', '(출처 정리 전)', ''),

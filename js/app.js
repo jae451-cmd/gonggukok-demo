@@ -16,7 +16,8 @@ const LS_KEY = 'jigeumkok.v1';
 const DEMO = !CONFIG.DATA_URL;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const won = (n) => Number(n).toLocaleString('ko-KR') + '원';
+// shortcut: 가격 없는 줄은 베이비페어 같은 무료 행사뿐이라 '무료 입장', 유료 행사가 생기면 칸을 따로 둘 것
+const won = (n) => Number(n) > 0 ? Number(n).toLocaleString('ko-KR') + '원' : '무료 입장';
 
 /* ---------- 저장 (이 브라우저에만) ---------- */
 function load() { try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch { return {}; } }
@@ -219,7 +220,7 @@ function likeBtn(d) {
 
 function priceCompareHtml(d, mode = 'full') {
   const c = JK.priceCompare(d);
-  if (!c) return mode === 'lg' ? '<p class="note">가격 비교 확인 전이에요.</p>' : '';
+  if (!c) return mode === 'lg' && Number(d.price) > 0 ? '<p class="note">가격 비교 확인 전이에요.</p>' : '';
   // "에서"는 받침과 상관없이 붙어서(이마트·@셀러) 조사 틀릴 일이 없다
   const label = !c.isLowest ? `${c.cheapest.source}에서 ${won(c.gap)} 더 싸요`
     : c.gap ? `최저가 ✓ · ${won(c.gap)} 더 저렴 · ${c.rows.length}곳 비교` : `최저가와 같아요 · ${c.rows.length}곳 비교`;
