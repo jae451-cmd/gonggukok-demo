@@ -5,7 +5,7 @@
 .r11-segments button,.party-switch button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:54px;border:0;border-radius:16px;background:var(--c-tint);color:var(--c-ink);font-size:16px;font-weight:750;transition:background-color .2s,color .2s,transform .12s,box-shadow .2s}
 .r11-segments button[aria-pressed=true],.party-switch button[aria-pressed=true]{background:var(--c-main);color:#fff;box-shadow:0 2px 0 #8f2b19,0 8px 18px #b83c2633}
 .party-switch svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.r11-segments button:active,.party-switch button:active,.care-entry:active,.ph-tile:active,.pv-card__open:active,.ph-guide:active,.ph-saved:active{transform:scale(.97)}
+.r11-segments button:active,.party-switch button:active,.care-entry:active,.pr-open:active,.ph-q:active,.pk-chip:active{transform:scale(.97)}
 
 /* 그림: 종류별 색 + 기호가 바탕(그림 없을 때), 그 위에 사진 */
 .pimg{position:relative;display:block;overflow:hidden;background:linear-gradient(135deg,#fde3d6,#f6d1c4);isolation:isolate}
@@ -17,34 +17,37 @@
 
 /* 허브 */
 .ph-head{margin:8px 0 0}.ph-head p{margin:0;color:var(--c-main);font-size:14px;font-weight:700}.ph-head h1{margin:4px 0 0;font:30px/1.3 var(--font-head);letter-spacing:-.5px}
-.ph-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ph-tile{position:relative;display:block;aspect-ratio:1;padding:0;border:0;border-radius:20px;overflow:hidden;background:none;text-align:left;box-shadow:0 2px 4px #2f2a260d,0 10px 22px #2f2a260f}
-.ph-tile:first-child{grid-column:1/-1;aspect-ratio:16/9}
-.ph-tile .pimg{position:absolute;inset:0}
-.ph-tile::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#2f2a26b3);pointer-events:none}
-.ph-tile b{position:absolute;left:14px;bottom:12px;z-index:1;color:#fff;font-size:18px;letter-spacing:-.3px;text-shadow:0 1px 6px #0006}
-.ph-tile:first-child b{font-size:22px}
-.ph-tile__count{position:absolute;right:10px;top:10px;z-index:1;padding:3px 10px;border-radius:99px;background:#fffffff0;color:var(--c-ink);font-size:13px;font-weight:750}
-.ph-guide,.ph-saved{display:flex;align-items:center;gap:14px;width:100%;margin:14px 0 0;padding:10px 18px 10px 10px;border:1px solid var(--c-line);border-radius:20px;background:var(--c-card);color:var(--c-ink);text-align:left;box-shadow:0 2px 4px #2f2a260a,0 8px 18px #2f2a2608}
-.ph-guide .pimg{width:84px;height:84px;flex-shrink:0;border-radius:14px}
-.ph-guide>span:nth-child(2),.ph-saved>span:nth-child(2){flex:1;min-width:0}.ph-guide b,.ph-saved b{display:block;font-size:17px}.ph-guide small,.ph-saved small{display:block;margin-top:4px;color:var(--c-muted);font-size:13px}
-.ph-saved{min-height:72px}.ph-saved__stack{display:flex;padding-left:10px}.ph-saved__stack .pimg{width:44px;height:44px;margin-left:-12px;border-radius:50%;border:2px solid var(--c-card)}
 .party-foot{margin:28px 0 8px;color:var(--c-muted);font-size:12px;line-height:1.7;text-align:center}.party-foot a{color:var(--c-muted)}
 
-/* 종류 목록 */
+/* 한 화면 목록(2026-12-06): 작은 전환 버튼 · 가이드/저장 두 칸 · 종류 칩 · 리스트 */
+.party-switch{margin:14px 0 12px}.party-switch button{min-height:44px;border-radius:14px;font-size:15px}
+.ph-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}.ph-quick.is-one{grid-template-columns:1fr}
+.ph-q{display:flex;align-items:center;gap:10px;min-width:0;height:62px;padding:8px 10px;border:1px solid var(--c-line);border-radius:16px;background:var(--c-card);color:var(--c-ink);text-align:left}
+.pimg--q{width:42px;height:42px;flex-shrink:0;border-radius:12px}.pimg--q .pimg__sym{font-size:20px}
+.ph-q>span:last-child{min-width:0}.ph-q b{display:block;font-size:15px}.ph-q small{display:block;margin-top:2px;color:var(--c-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-chips{display:flex;gap:7px;overflow-x:auto;margin:0 -16px 10px;padding:2px 16px 6px;scrollbar-width:none}.pk-chips::-webkit-scrollbar{display:none}
+.pk-chip{display:flex;align-items:center;gap:6px;flex-shrink:0;min-height:40px;padding:4px 12px 4px 5px;border:1px solid var(--c-line);border-radius:99px;background:var(--c-card);color:var(--c-ink);font-size:14px;font-weight:650}
+.pk-chip:first-child{padding-left:14px}.pk-chip small{color:var(--c-muted);font-size:12px;font-weight:600}
+.pk-chip[aria-pressed=true]{background:var(--c-ink);border-color:var(--c-ink);color:var(--c-card)}.pk-chip[aria-pressed=true] small{color:inherit;opacity:.75}
+.pimg--chip{width:30px;height:30px;flex-shrink:0;border-radius:50%}.pimg--chip .pimg__sym{font-size:14px}
+.pr-group{margin:8px 0 0}.pr-group h2{margin:12px 0 2px;font-size:16px}.pr-group h2 small{color:var(--c-muted);font-size:13px;font-weight:600}
+.pr-list{margin:0;padding:0;list-style:none}
+.pr-row{position:relative;border-bottom:1px solid var(--c-line)}.pr-row:last-child{border-bottom:0}
+.pr-open{display:flex;gap:12px;width:100%;padding:12px 44px 12px 0;border:0;background:none;color:var(--c-ink);text-align:left}
+.pimg--row{width:76px;height:76px;flex-shrink:0;border-radius:14px}.pimg--row .pimg__sym{font-size:24px}.pimg--row .pimg__tag{left:4px;bottom:4px;padding:1px 4px;font-size:9px}
+.pr-body{display:flex;flex-direction:column;min-width:0}.pr-body small{color:var(--c-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-body b{margin-top:2px;font-size:15px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pr-price{margin-top:2px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.pr-tags{display:flex;gap:4px;margin-top:5px}.pr-tags i{padding:1px 7px;border-radius:6px;background:var(--c-soft);color:var(--c-muted);font-size:11px;font-style:normal;white-space:nowrap}
+.pr-row .pv-like{top:50%;right:0;transform:translateY(-50%);color:var(--c-muted)}.pr-row .pv-like::before{filter:none}.pr-row .pv-like[aria-pressed=true]{color:#ff6b5a}
+
+/* 테마·가격 칩 */
 .pl-head{display:flex;align-items:center;gap:10px;margin:4px 0 14px}.pl-head h1{margin:0;font:28px/1.3 var(--font-head)}
 .pl-ev{padding:3px 10px;border-radius:99px;background:var(--c-tint);color:var(--c-main);font-size:13px;font-weight:700}
 .pl-chips{display:flex;gap:7px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px 6px;scrollbar-width:none}.pl-chips::-webkit-scrollbar{display:none}
 .pl-chips .chip{flex-shrink:0;border-color:var(--c-line);font-size:14px}.pl-chips .chip[aria-pressed=true]{background:var(--c-ink);border-color:var(--c-ink);color:var(--c-card)}
 .pl-sep{flex:0 0 1px;margin:8px 2px;background:var(--c-line)}.pl-clear{color:var(--c-main)}
 .pl-tip{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:var(--c-soft);color:var(--c-muted);font-size:13px;line-height:1.6}
-.pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 10px}
-.pv-card{position:relative;min-width:0}
-.pv-card__open{display:block;width:100%;padding:0;border:0;background:none;color:var(--c-ink);text-align:left}
-.pimg--card{aspect-ratio:1;border-radius:16px;box-shadow:0 2px 4px #2f2a260d,0 8px 16px #2f2a260d}
-.pv-card__open b{display:block;margin:9px 2px 0;font-size:15px;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.pv-card__price{display:block;margin:3px 2px 0;font-size:16px;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
-.pv-card__tag{display:inline-block;margin:6px 2px 0;padding:2px 8px;border-radius:6px;background:var(--c-soft);color:var(--c-muted);font-size:12px}
 .pv-like{position:absolute;right:4px;top:4px;margin:0;color:#fff}.pv-like::before{filter:drop-shadow(0 1px 3px #0008)}.pv-like[aria-pressed=true]{color:#ff6b5a}
 
 /* 업체 상세 */
@@ -79,7 +82,7 @@
 
 @media(prefers-reduced-motion:reduce){
   .r11-segments button,.party-switch button{transition:none}
-  .r11-segments button:active,.party-switch button:active,.care-entry:active,.ph-tile:active,.pv-card__open:active,.ph-guide:active,.ph-saved:active{transform:none}
+  .r11-segments button:active,.party-switch button:active,.care-entry:active,.pr-open:active,.ph-q:active,.pk-chip:active{transform:none}
   .pg-done{animation:none}
 }
 .pl-chips .chip{background:var(--c-card);border:1px solid var(--c-line);border-radius:99px;color:var(--c-ink);padding:9px 15px;text-decoration:none}

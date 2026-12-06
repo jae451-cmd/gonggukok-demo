@@ -67,6 +67,21 @@ function regionMapHtml(cur, sAttr, gAttr, zoomKey, big = !!regionMapHtml.big) { 
 }
 // 작은 시·도 이름이 겹치지 않게 화면 px만큼 옮김 [오른쪽, 아래]
 const REGION_LABEL_FIX = { '경기도': [18, 26], '인천광역시': [-14, 4], '서울특별시': [2, -2], '세종특별자치시': [-14, -6], '대전광역시': [6, 6], '대구광역시': [4, 4], '울산광역시': [8, 0], '부산광역시': [4, 6], '전남광주통합특별시': [-14, 22] };
+// 지도를 누르면 화면을 다시 그려도 지도가 눌렀던 자리에 그대로 있게(위로 튀지 않게)
+document.addEventListener('click', (e) => {
+  const old = e.target.closest('.rmap');
+  if (!old) return;
+  const top = old.getBoundingClientRect().top, sel = `.rmap[data-sattr="${old.dataset.sattr}"]`;
+  setTimeout(() => {
+    const now = [...document.querySelectorAll(sel)].find((m) => m.offsetParent);
+    if (!now) return;
+    const dy = now.getBoundingClientRect().top - top;
+    if (!dy) return;
+    let sc = now.parentElement; // 시트 안이면 시트를, 아니면 페이지를 굴림
+    while (sc && !(sc.scrollHeight > sc.clientHeight && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+    if (sc) sc.scrollTop += dy; else window.scrollBy(0, dy);
+  });
+}, true);
 // 확대/되돌리기는 지도만 다시 그림(고른 동네는 그대로)
 document.addEventListener('click', (e) => {
   const mag = e.target.closest('[data-rmap-magnify]');
@@ -75,7 +90,7 @@ document.addEventListener('click', (e) => {
     const tmp = document.createElement('div'); tmp.innerHTML = regionMapHtml({ sido: d.sido, gu: d.gu }, d.sattr, d.gattr, d.zoom || undefined, big);
     const next = tmp.firstElementChild; box.replaceWith(next);
     const canvas = next.querySelector('.rmap__canvas'); if (big) { canvas.scrollLeft = canvas.clientWidth / 2; canvas.scrollTop = canvas.clientHeight / 2; }
-    next.querySelector('[data-rmap-magnify]').focus();
+    next.querySelector('[data-rmap-magnify]').focus({ preventScroll: true });
     return;
   }
   const z = e.target.closest('[data-rmap-zoom]'), box = z && z.closest('.rmap');
