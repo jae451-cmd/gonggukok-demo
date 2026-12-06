@@ -448,6 +448,7 @@ function updateHomeProgress() {
 
 /* ---------- 탭: 우리 아기 (7차 내 아기 중심 + 공구 집중) ---------- */
 function renderHome() {
+  if (homeView === 'deals') { homeView = 'dashboard'; showTab('deals'); return; }
   const n = now(), birth = birthDate();
   const months = JK.ageMonths(birth, n);
   const mine = myBand(), band = viewBand || mine;
@@ -1049,12 +1050,12 @@ function showTab(name) {
   document.body.classList.remove('is-onboarding');
   $('start').hidden = true; $('tabbar').hidden = false;
   document.querySelectorAll('.tab').forEach((s) => { s.hidden = s.id !== 'tab-' + name; });
-  const navName = ['supplies', 'feeding', 'night', 'firstaid', 'weekend', 'care', 'party', 'money', 'calc', 'guide'].includes(name) ? 'tools' : name;
+  const navName = name === 'agenda' ? 'deals' : ['likes', 'liveLikes', 'tools', 'more', 'report', 'supplies', 'feeding', 'night', 'firstaid', 'weekend', 'care', 'party', 'money', 'calc', 'guide'].includes(name) ? 'my' : name;
   document.querySelectorAll('.tabbar button').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === navName ? 'page' : 'false'));
   $('searchBtn').hidden = false;
   $('recentBtn').hidden = false; $('alertsBtn').hidden = false;
   ({
-    home: renderHome, agenda: renderAgenda, likes: renderLikes, more: renderMore, koktalk: () => window.renderKoktalk(),
+    home: renderHome, deals: renderDeals15, live: renderLive15, my: renderMy15, liveLikes: renderLiveLikes15, agenda: renderAgenda, likes: renderLikes, more: renderMore, koktalk: () => window.renderKoktalk(),
     search: renderSearch, report: renderReport, supplies: renderSupplies, feeding: renderFeeding,
     party: renderParty, money: renderMoney, calc: () => window.renderCalc(), guide: () => window.renderGuide(), tools: renderTools, night: renderNight, firstaid: renderFirstAid, weekend: renderWeekend, care: renderCare
   })[name]();
@@ -1436,6 +1437,7 @@ function openProfileSheet() {
 
 /* ---------- 공구 하나 보기 (공유 링크 #d=ID) ---------- */
 function openSheet(id) {
+  delete $('sheet').dataset.liveId;
   const d = dealById(id);
   if (!d) { toast('공구를 찾을 수 없어요. 끝났거나 내려간 공구예요.'); return; }
   openSheet.id = id;
@@ -1695,7 +1697,7 @@ function renderAgenda() {
   $('agendaList').innerHTML = `<h2 class="day-heading">${JK.md(JK.parseDate(selectedDay))} 오픈·마감 ${items.length}개</h2>` + (items.map(({ d }) => dealCard(d, { row: true })).join('') || '<p class="note">이날 일정은 없어요. 다른 날짜를 눌러 보세요.</p>');
 }
 
-function openUtility(title, html) { openSheet.id = null; $('sheetBody').innerHTML = `<h2 class="utility-title">${title}</h2>${html}`; $('sheet').hidden = false; }
+function openUtility(title, html) { openSheet.id = null; delete $('sheet').dataset.liveId; $('sheetBody').innerHTML = `<h2 class="utility-title">${title}</h2>${html}`; $('sheet').hidden = false; }
 const SORT_LABELS = { closing: '마감 임박순', saving: '최저가보다 많이 싼 순', new: '새로 올라온 순' };
 
 function alertRow(d) {
@@ -1762,7 +1764,7 @@ function setupR5() {
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-category],[data-week],[data-date],[data-query],[data-seller],[data-clear-seller],[data-request],[data-dismiss-swipe]'); if (!b) return;
     if (b.hasAttribute('data-category')) { filterCat = b.dataset.category === '전체' ? null : b.dataset.category; sellerFilter = null; homeView = 'deals'; dealScope = 'all'; renderHome(); window.scrollTo(0, 0); }
-    else if (b.dataset.week) { weekDay = b.dataset.week; renderHome(); }
+    else if (b.dataset.week) { weekDay = b.dataset.week; dealDay15 = b.dataset.week; showTab('deals'); window.scrollTo(0, 0); }
     else if (b.dataset.date) { selectedDay = b.dataset.date; renderAgenda(); }
     else if (b.dataset.query) { showTab('search'); $('searchInput').value = b.dataset.query; rememberQuery(b.dataset.query); renderSearch(); }
     else if (b.dataset.seller) { sellerFilter = b.dataset.seller; allAges = true; homeView = 'deals'; closeSheet(); showTab('home'); homeView = 'deals'; renderHome(); window.scrollTo(0, 0); }
