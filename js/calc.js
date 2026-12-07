@@ -80,7 +80,7 @@ function renderCalc() {
           <li><b>빼요</b>: 야근·연장·휴일수당, 성과급, 달마다 금액이 달라지는 돈</li>
           <li>급여명세서에서 <b>매달 똑같이 찍히는 항목</b>만 더하면 돼요. 정기 상여금·식대는 회사마다 달라서 인사팀에 물어보세요.</li>
           <li>모르면 세전 월급에서 야근수당·성과급만 빼고 넣어 보세요.</li></ul></details>
-      <p class="cc-hint">육아휴직을 안 하면 월급 칸을 비워 두세요. 육아휴직 급여는 고용보험에 180일 이상 가입했을 때 받아요. 엄마 시작 개월을 넣으면 아빠도 같은 개월로 채워져요(따로 바꿀 수 있어요).</p>
+      <p class="cc-hint">육아휴직을 안 하면 월급 칸을 비워 두세요. 육아휴직 급여는 고용보험에 180일 이상 가입했을 때 받아요. 시작 개월은 엄마·아빠 중 한쪽을 바꾸면 다른 쪽도 같이 바뀌어요.</p>
       ${`<fieldset class="cc-person cc-person--quit"><legend><span class="cc-person__ico" aria-hidden="true">${icon('wallet')}</span>그만두고 실업급여를 받는다면 <small>(선택)</small></legend>
         <label class="cc-field"><span>퇴사 전 월급 <small>세전 평균 · 야근수당·상여 포함 · 만 원</small></span><input type="number" inputmode="numeric" min="0" step="10" placeholder="예: 300" data-calc="quit.wage" value="${esc(c.quit?.wage)}"></label>
         <label class="cc-field"><span>고용보험 가입한 기간</span><select data-calc="quit.band">${C.jobseek.bands.map((l, i) => `<option value="${i}" ${Number(c.quit?.band ?? 1) === i ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
@@ -126,15 +126,13 @@ function renderCalcResult() {
 
 document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="tab-calc" class="tab" hidden><button type="button" class="link-btn back-link" data-tab="money">← 받을 돈 달력</button><div id="calcContent"></div></section>');
 function calcSet(path, value) { // 입력 중엔 초안만 바꿈(저장 버튼 전까지 state에 안 씀)
-  const [a, b] = path.split('.'), prevStart = calcDraft[a]?.start;
+  const [a, b] = path.split('.');
   if (b) calcDraft[a] = { ...calcDraft[a], [b]: value }; else calcDraft[a] = value;
   if (path !== 'mom.start' && path !== 'dad.start') return;
-  // 한쪽 시작 개월을 넣으면 다른 쪽도 같이 채움(다른 쪽을 직접 바꿨으면 그대로 둠)
-  const other = a === 'mom' ? 'dad' : 'mom', cur = calcDraft[other]?.start;
-  if (cur === '' || cur === undefined || String(cur) === String(prevStart)) {
-    calcDraft[other] = { ...calcDraft[other], start: value };
-    const el = document.querySelector(`[data-calc="${other}.start"]`); if (el) el.value = value;
-  }
+  // 한쪽 시작 개월을 바꾸면 다른 쪽도 항상 같이 바뀜(저장돼 있던 값이 달라도 맞춤)
+  const other = a === 'mom' ? 'dad' : 'mom';
+  calcDraft[other] = { ...calcDraft[other], start: value };
+  const el = document.querySelector(`[data-calc="${other}.start"]`); if (el) el.value = value;
 }
 document.addEventListener('input', (e) => {
   const el = e.target.closest('[data-calc]'); if (!el || !calcDraft) return;
