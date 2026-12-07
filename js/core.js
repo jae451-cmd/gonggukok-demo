@@ -306,7 +306,8 @@
     const dad = p.single ? { wage: 0, months: 0, start: 0 } : { ...p.dad, months: Math.min(max, Math.max(0, p.dad.months | 0)), start: Math.max(0, p.dad.start | 0) };
     const special = !p.single && mom.months && dad.months && mom.start < 18 && dad.start < 18 ? Math.min(mom.months, dad.months, 6) : 0;
     const momPay = leavePay(mom.wage, mom.months, special, p.single, L), dadPay = leavePay(dad.wage, dad.months, special, false, L);
-    const len = Math.max(24, mom.start + mom.months, dad.start + dad.months);
+    const Q = p.quit && p.quit.days ? p.quit : null, qs = Q ? Math.max(0, Q.start | 0) : 0, qm = Q ? Math.ceil(Q.days / 30) : 0; // 실업급여: 퇴사 시점부터 30일씩
+    const len = Math.max(24, mom.start + mom.months, dad.start + dad.months, qs + qm);
     const care = (m) => p.daycareFrom != null && p.daycareFrom !== '' && m >= Number(p.daycareFrom);
     const rows = Array.from({ length: len }, (_, m) => ({
       m,
@@ -314,11 +315,12 @@
       dad: dadPay[m - dad.start] || 0,
       parent: m < 12 ? (care(m) ? C.parent0Daycare : C.parent0) : m < 24 ? (care(m) ? C.parent1Daycare : C.parent1) : 0,
       child: p.child || 0,
-      voucher: m === 0 ? C.firstmeet[p.order >= 2 ? 1 : 0] : 0
+      voucher: m === 0 ? C.firstmeet[p.order >= 2 ? 1 : 0] : 0,
+      quit: Q && m >= qs && m < qs + qm ? Q.perDay * Math.min(30, Q.days - 30 * (m - qs)) : 0
     }));
-    rows.forEach((r) => { r.total = r.mom + r.dad + r.parent + r.child + r.voucher; });
+    rows.forEach((r) => { r.total = r.mom + r.dad + r.parent + r.child + r.voucher + r.quit; });
     const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
-    return { rows, special, max, mom, dad, totals: { mom: sum('mom'), dad: sum('dad'), parent: sum('parent'), child: sum('child'), voucher: sum('voucher'), all: sum('total') } };
+    return { rows, special, max, mom, dad, totals: { mom: sum('mom'), dad: sum('dad'), parent: sum('parent'), child: sum('child'), voucher: sum('voucher'), quit: sum('quit'), all: sum('total') } };
   }
 
   // 실업급여(구직급여): 월급 → 하루 금액(월급÷30×60%, 상·하한) × 소정급여일수. 평균임금은 퇴직 전 3개월 총액 기준이라 월급은 야근·상여 포함 평균으로 받음
