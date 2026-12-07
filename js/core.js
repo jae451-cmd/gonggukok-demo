@@ -73,6 +73,11 @@
     const diff = low - p, pct = Math.round((diff / low) * 100);
     return { diff, pct, low, strong: pct >= STRONG_SAVE_PCT, source: best.source, checkedAt: parseDate(d.lowestCheckedAt) };
   }
+  // 인스타 게시물·릴스 링크 → 공식 임베드 주소. 시트 링크를 그대로 iframe에 넣지 않으려고 코드만 뽑아 다시 만든다
+  function igEmbed(link) {
+    const m = /^https:\/\/(?:www\.)?instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(p|reels?|tv)\/([A-Za-z0-9_-]+)\/?(?:[?#]\S*)?$/.exec(String(link || '').trim());
+    return m ? `https://www.instagram.com/${m[1].startsWith('reel') ? 'reel' : 'p'}/${m[2]}/embed/` : '';
+  }
   // 시트 "가격 비교" 칸: "네이버쇼핑 24,500 https://… | 쿠팡 23900원 | 인스타 @셀러 22000" (줄바꿈도 됨)
   function parsePrices(text) {
     return String(text || '').split(/[|\n]/).map((part) => {
@@ -326,7 +331,7 @@
   }
 
   const api = { searchDeals, checkReport, checkLive, BANDS, CATS, STRONG_SAVE_PCT, parseDate, startOfDay, addDays, addMonths, daysBetween, ymd, iso, md,
-    ageMonths, bandOf, bandIds, dealStatus, savings, parsePrices, priceCompare, parseSpan, windowOf, gcalUrl, icsText, dealEvent, agenda,
+    igEmbed, ageMonths, bandOf, bandIds, dealStatus, savings, parsePrices, priceCompare, parseSpan, windowOf, gcalUrl, icsText, dealEvent, agenda,
     inputNumber, supplyDaysLeft, porridgeCalc, weekendOf, weekendPicks, moneyStatus, leavePay, benefitPlan, guideDue };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JK = api;
 })(typeof window !== 'undefined' ? window : this);

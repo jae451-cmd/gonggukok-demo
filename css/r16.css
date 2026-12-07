@@ -273,3 +273,8 @@ h1>.hd-ico svg.jk-ico{width:28px;height:28px}
 #tab-agenda .agenda-tools{justify-content:flex-start;gap:6px}
 #tab-agenda .agenda-tools button{padding:0 14px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-card);color:var(--c-ink);font-size:13px;font-weight:700}
 #tab-agenda .agenda-tools button[aria-pressed=true]{border-color:var(--c-ink);background:var(--c-ink);color:var(--c-card)}
+/* 26차: 공구 상세 셀러 인스타 게시물(누르면 불러옴). 칸 높이 고정 → 불러온 뒤 화면 안 튐 */
+.ig-embed{padding:14px 0;border-top:1px solid var(--c-line)}
+.ig-embed__load{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-card);color:var(--c-ink);font-size:14px;font-weight:700}
+.ig-embed__load svg{width:20px;height:20px}
+.ig-embed iframe{display:block;width:100%;height:560px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-card)}

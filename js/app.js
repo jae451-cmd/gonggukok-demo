@@ -318,6 +318,7 @@ function detailCard(d, opts = {}) {
     ${future ? `<p class="opening-copy">${esc(JK.md(JK.parseDate(d.openDate)))} 10시 오픈 예정</p>` : ''}
     ${priceCompareHtml(d, 'lg')}
     <div class="meta">${esc(JK.md(JK.parseDate(d.openDate)))} ~ ${esc(JK.md(JK.parseDate(d.closeDate)))}</div>
+    ${JK.igEmbed(d.link) ? `<div class="ig-embed"><button type="button" class="ig-embed__load" data-ig-embed="${esc(JK.igEmbed(d.link))}">${icon('camera')}셀러 인스타 게시물 보기</button></div>` : ''}
     <div class="actions">
       <button type="button" class="act-cal" data-toggle="${esc(key)}"><span class="cal-label">${st.calWord}일 캘린더에</span></button>
       ${future ? '' : `<a class="act-go" href="${esc(d.link)}" target="_blank" rel="noopener${ad ? ' sponsored' : ''}">공구 보러 가기</a>`}
@@ -730,6 +731,13 @@ function renderMatchedCategories(matched) {
     return `<button type="button" class="matched-category ${count ? '' : 'is-empty'}" data-matched-category="${esc(cat)}">${catIcon(cat)}<span>${esc(cat)}</span><b>${count}<small>개</small></b></button>`;
   }).join('');
 }
+// 셀러 인스타 게시물: 누를 때만 불러온다(인스타 추적·데이터 아끼기). 칸 높이를 고정해 불러온 뒤에도 화면이 튀지 않게
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ig-embed]');
+  if (!b) return;
+  b.parentNode.classList.add('is-loaded');
+  b.outerHTML = `<iframe src="${esc(b.dataset.igEmbed)}" title="셀러 인스타그램 게시물" loading="lazy" scrolling="no" allowtransparency="true"></iframe>`;
+});
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-age-scope],[data-matched-category],[data-overview-deals],[data-overview-alerts]');
   if (!b) return;
