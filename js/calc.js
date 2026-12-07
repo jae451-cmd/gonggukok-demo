@@ -70,6 +70,7 @@ function renderCalc() {
       <h2 data-icon="tt-edit" data-tone="peach">${iconBadge('tt-edit', 'peach')}조건 넣기</h2>
       <div class="cc-row"><span class="cc-label">몇째예요?</span>${seg('order', [[1, '첫째'], [2, '둘째 이상']])}</div>
       <div class="cc-row"><span class="cc-label">사는 곳 <small>아동수당</small></span>${seg('region', C.childByRegion.map((r) => [r.id, r.label]))}</div>
+      <div class="cc-row"><label class="cc-field"><span>육아휴직 시작 <small>엄마·아빠 칸이 같이 바뀌어요</small></span><span class="cc-unit"><em>생후</em><input type="number" inputmode="numeric" min="0" max="36" data-calc="leaveAll" value="${esc(c.mom?.start)}"><em>개월</em></span></label></div>
       <div class="cc-row"><label class="cc-field"><span>어린이집 시작 <small>안 보내면 비워 두세요</small></span><span class="cc-unit"><em>생후</em><input type="number" inputmode="numeric" min="0" max="23" placeholder="-" data-calc="daycare" value="${esc(c.daycare)}"><em>개월</em></span></label></div>
       <label class="cc-check"><input type="checkbox" data-calc="single" ${c.single ? 'checked' : ''}> 한부모 가정이에요</label>
       ${calcPersonFields('mom', c.single ? '육아휴직하는 부모' : '엄마', c.mom)}
@@ -81,7 +82,7 @@ function renderCalc() {
           <li>급여명세서에서 <b>매달 똑같이 찍히는 항목</b>만 더하면 돼요. 정기 상여금·식대는 회사마다 달라서 인사팀에 물어보세요.</li>
           <li>모르면 세전 월급에서 야근수당·성과급만 빼고 넣어 보세요.</li></ul></details>
       <p class="cc-hint">육아휴직을 안 하면 월급 칸을 비워 두세요. 육아휴직 급여는 고용보험에 180일 이상 가입했을 때 받아요. 시작 개월은 엄마·아빠 중 한쪽을 바꾸면 다른 쪽도 같이 바뀌어요.</p>
-      ${`<fieldset class="cc-person cc-person--quit"><legend><span class="cc-person__ico" aria-hidden="true">${icon('wallet')}</span>그만두고 실업급여를 받는다면 <small>(선택)</small></legend>
+      ${`<fieldset class="cc-person cc-person--quit"><legend><span class="cc-person__ico" aria-hidden="true">${icon('wallet')}</span><span>그만두고 실업급여를 받는다면 <small>(선택)</small></span></legend>
         <label class="cc-field"><span>퇴사 전 월급 <small>세전 평균 · 야근수당·상여 포함 · 만 원</small></span><input type="number" inputmode="numeric" min="0" step="10" placeholder="예: 300" data-calc="quit.wage" value="${esc(c.quit?.wage)}"></label>
         <label class="cc-field"><span>고용보험 가입한 기간</span><select data-calc="quit.band">${C.jobseek.bands.map((l, i) => `<option value="${i}" ${Number(c.quit?.band ?? 1) === i ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <label class="cc-check"><input type="checkbox" data-calc="quit.over50" ${c.quit?.over50 ? 'checked' : ''}> 만 50세 이상이에요</label></fieldset>`}
@@ -126,6 +127,10 @@ function renderCalcResult() {
 
 document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="tab-calc" class="tab" hidden><button type="button" class="link-btn back-link" data-tab="money">← 받을 돈 달력</button><div id="calcContent"></div></section>');
 function calcSet(path, value) { // 입력 중엔 초안만 바꿈(저장 버튼 전까지 state에 안 씀)
+  if (path === 'leaveAll') { // 맨 위 '육아휴직 시작' → 엄마·아빠 시작 둘 다
+    ['mom', 'dad'].forEach((k) => { calcDraft[k] = { ...calcDraft[k], start: value }; const el = document.querySelector(`[data-calc="${k}.start"]`); if (el) el.value = value; });
+    return;
+  }
   const [a, b] = path.split('.');
   if (b) calcDraft[a] = { ...calcDraft[a], [b]: value }; else calcDraft[a] = value;
   if (path !== 'mom.start' && path !== 'dad.start') return;
@@ -133,6 +138,7 @@ function calcSet(path, value) { // 입력 중엔 초안만 바꿈(저장 버튼 
   const other = a === 'mom' ? 'dad' : 'mom';
   calcDraft[other] = { ...calcDraft[other], start: value };
   const el = document.querySelector(`[data-calc="${other}.start"]`); if (el) el.value = value;
+  const top = document.querySelector('[data-calc="leaveAll"]'); if (top) top.value = value;
 }
 document.addEventListener('input', (e) => {
   const el = e.target.closest('[data-calc]'); if (!el || !calcDraft) return;
