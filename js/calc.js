@@ -29,7 +29,7 @@ function calcInput(c = calcSaved()) {
 }
 
 function calcPersonFields(who, label, v) {
-  return `<fieldset class="cc-person cc-person--${who}"><legend><span class="cc-person__ico" aria-hidden="true">${icon(who === 'dad' ? 'tt-user-sage' : 'tt-user-warm')}</span>${label}</legend>
+  return `<fieldset class="cc-person cc-person--${who}"><legend><span class="cc-person__ico" aria-hidden="true"><img src="assets/img/kok-${who === 'dad' ? 'dad' : 'mom'}.webp" alt="" width="40" height="40"></span>${label}</legend>
     <label class="cc-field"><span>월 통상임금 <small>세전 · 만 원</small></span><input type="number" inputmode="numeric" min="0" step="10" placeholder="예: 300" data-calc="${who}.wage" value="${esc(v.wage)}"></label>
     <div class="cc-two">
       <label class="cc-field"><span>육아휴직</span><span class="cc-unit"><input type="number" inputmode="numeric" min="0" max="18" data-calc="${who}.months" value="${esc(v.months)}"><em>개월</em></span></label>
@@ -107,7 +107,7 @@ function renderCalcResult() {
       <p class="cc-quit__sum">하루 <b>${q.perDay.toLocaleString('ko-KR')}원</b> × <b>${q.days}일</b> = 최대 <strong>${ccWon(q.total)}</strong> <small>(한 달 약 ${ccWon(q.perDay * 30)})</small></p>
       <ul><li>월급의 60%를 받되 하루 ${J.floorDay.toLocaleString('ko-KR')}~${J.capDay.toLocaleString('ko-KR')}원 안에서 정해져요. 육아휴직 급여와 같이 받을 수는 없어요.</li>
         <li><b>스스로 그만두면 원칙적으로 못 받아요.</b> 육아 때문이면 휴가·휴직을 신청했는데 회사가 안 해 줘서 그만둔 경우처럼 정해진 사유만 인정돼요. 휴직이 가능했는데 그만두면 대상이 아닐 수 있어요.</li>
-        <li>퇴사 전 18개월 중 고용보험 가입 180일 이상이어야 해요. 아이 키우느라 바로 구직이 어려우면 신청을 미뤄 최대 4년까지 늘릴 수 있어요.</li>
+        <li>퇴사 전 18개월 중 고용보험 가입 180일 이상이어야 해요. 아이 키우느라 바로 구직이 어려우면 퇴사 후 12개월 안에 고용센터에 알려서 최대 4년까지 늘릴 수 있어요.</li>
         <li>정확한 자격은 퇴사 전에 고용센터(1350)에 물어보세요. ${esc(checkedDate(JK.parseDate(J.checkedAt)))} 확인 · <a href="${esc(J.source.url)}" target="_blank" rel="noopener">${esc(J.source.name)}</a></li></ul></section>` : '';
   box.innerHTML = `<section class="cc-sum">
       <span class="cc-sum__ico" aria-hidden="true">${icon('wallet')}</span>

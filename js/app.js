@@ -98,8 +98,7 @@ function avatarInner(photoUrl, rawName, showCameraWhenEmpty = false) {
   if (showCameraWhenEmpty && !trimmed) {
     return icon('camera', 'avatar__cam');
   }
-  const initial = (trimmed || '우리 아기').charAt(0);
-  return `<span class="avatar__initial">${esc(initial)}</span>`;
+  return '<img class="avatar__kok" src="assets/img/kok-baby.webp" alt="">';
 }
 function daysSinceBirth(birth, today) {
   return Math.max(1, JK.daysBetween(today, birth) + 1);

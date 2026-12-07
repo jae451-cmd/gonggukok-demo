@@ -71,3 +71,4 @@
 .cc-quit__sum{margin:10px 0 0;font-size:15px;line-height:1.7}
 .cc-quit__sum strong{font:22px/1.3 var(--font-head)}
 .cc-quit ul{margin:10px 0 0;padding-left:18px;font-size:14px;line-height:1.7}
+.cc-person__ico img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
