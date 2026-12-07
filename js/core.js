@@ -73,6 +73,13 @@
     const diff = low - p, pct = Math.round((diff / low) * 100);
     return { diff, pct, low, strong: pct >= STRONG_SAVE_PCT, source: best.source, checkedAt: parseDate(d.lowestCheckedAt) };
   }
+  // 셀러가 캡션에 적은 정가 대비 할인(최저가 비교와 따로). 정가가 공구가보다 클 때만
+  function listOff(d) {
+    const p = Number(d.price), l = Number(d.listPrice);
+    return p > 0 && l > p ? { list: l, pct: Math.round(((l - p) / l) * 100) } : null;
+  }
+  // 앱에서 '공구 보러 가기'가 열 주소: 구매 링크(https)가 있으면 그것, 없으면 인스타 글
+  function buyLink(d) { return /^https:\/\//.test(String(d.buyUrl || '')) ? d.buyUrl : d.link; }
   // 인스타 게시물·릴스 링크 → 공식 임베드 주소. 시트 링크를 그대로 iframe에 넣지 않으려고 코드만 뽑아 다시 만든다
   function igEmbed(link) {
     const m = /^https:\/\/(?:www\.)?instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(p|reels?|tv)\/([A-Za-z0-9_-]+)\/?(?:[?#]\S*)?$/.exec(String(link || '').trim());
@@ -314,6 +321,14 @@
     return { rows, special, max, mom, dad, totals: { mom: sum('mom'), dad: sum('dad'), parent: sum('parent'), child: sum('child'), voucher: sum('voucher'), all: sum('total') } };
   }
 
+  // 실업급여(구직급여): 월급 → 하루 금액(월급÷30×60%, 상·하한) × 소정급여일수. 평균임금은 퇴직 전 3개월 총액 기준이라 월급은 야근·상여 포함 평균으로 받음
+  function jobseekPay(wage, band, over50, J) {
+    if (!(wage > 0)) return { perDay: 0, days: 0, total: 0 };
+    const perDay = Math.round(Math.max(J.floorDay, Math.min(J.capDay, wage / 30 * J.rate)));
+    const days = J.days[over50 ? 1 : 0][Math.min(4, Math.max(0, band | 0))];
+    return { perDay, days, total: perDay * days };
+  }
+
   /* ---- 신청 길잡이 날짜 (guide-data.js의 when) ---- */
   // 태어나기 전(birth = 예정일)엔 바뀌는 날짜라 세지 않음(산모·신생아 시작일만). leaveStart = 육아휴직 시작 생후 개월(계산기에 저장한 값)
   function guideDue(when, birth, now, leaveStart) {
@@ -331,7 +346,7 @@
   }
 
   const api = { searchDeals, checkReport, checkLive, BANDS, CATS, STRONG_SAVE_PCT, parseDate, startOfDay, addDays, addMonths, daysBetween, ymd, iso, md,
-    igEmbed, ageMonths, bandOf, bandIds, dealStatus, savings, parsePrices, priceCompare, parseSpan, windowOf, gcalUrl, icsText, dealEvent, agenda,
-    inputNumber, supplyDaysLeft, porridgeCalc, weekendOf, weekendPicks, moneyStatus, leavePay, benefitPlan, guideDue };
+    igEmbed, listOff, buyLink, ageMonths, bandOf, bandIds, dealStatus, savings, parsePrices, priceCompare, parseSpan, windowOf, gcalUrl, icsText, dealEvent, agenda,
+    inputNumber, supplyDaysLeft, porridgeCalc, weekendOf, weekendPicks, moneyStatus, leavePay, benefitPlan, jobseekPay, guideDue };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JK = api;
 })(typeof window !== 'undefined' ? window : this);
